@@ -24,6 +24,11 @@ const SEGS:any={hard:(t:Tok)=>t.hardRejects.length>0,asset:(t:Tok)=>!!t.assetCla
  small:(t:Tok)=>t.reserve&&t.reserve<1e4,young:(t:Tok)=>t.ageH!=null&&t.ageH<1,conc:(t:Tok)=>t.top10>40,
  imp:(t:Tok)=>t.flags.some((f:any)=>f.code==='IMPERSONATION_RISK')};
 const toast=(m:string)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function staggerIn(sel:string,root:ParentNode=document,dy=14){if(reducedMotion())return;const els=$$(sel,root);if(!els.length)return;
+ gsap.fromTo(els,{y:dy,opacity:0},{y:0,opacity:1,duration:.5,stagger:Math.min(.045,1.1/Math.max(els.length,1)),ease:'power3.out',clearProps:'transform,opacity',overwrite:'auto'})}
+function revealScan(){if(reducedMotion())return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
+ $$('.card,.heat button,details,.tile').forEach(el=>{if(!el.classList.contains('reveal')){el.classList.add('reveal');io.observe(el)}})}
 
 const FLAGDEF:any={FREEZE_AUTHORITY_LIVE:'The creator can freeze your wallet — you may never be able to sell. Classic honeypot.',
 MINT_AUTHORITY_COMPOUND:'Mint authority is live with other risk — supply can be inflated against holders.',
@@ -67,12 +72,12 @@ function renderTable(){const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PE
  $('#tblmeta').textContent=`${a.length} of ${T.length} enriched tokens${seg?' · segment: '+seg:''} · page ${page+1}/${pages}`;
  $('#pager').innerHTML=`<button class="chip" id="prev" ${page===0?'disabled':''}>← Prev</button><span>Page ${page+1} of ${pages}</span><button class="chip" id="next" ${page>=pages-1?'disabled':''}>Next →</button>`;
  const pv=$('#prev'),nx=$('#next');if(pv)pv.onclick=()=>{page--;renderTable()};if(nx)nx.onclick=()=>{page++;renderTable()};
- bindRows($('#tbody'))}
+ bindRows($('#tbody'));staggerIn('#tbody tr:nth-child(-n+18)',document,10)}
 function bindRows(r:ParentNode){$$('tr[data-mint]',r).forEach(tr=>tr.onclick=e=>{if((e.target as HTMLElement).dataset.star)return;openDossier(tr.dataset.mint!)});
  $$('[data-star]',r).forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.dataset.star!;
   watch.has(m)?watch.delete(m):watch.add(m);saveWatch();renderTable();renderWatch();toast(watch.has(m)?'Added to watchlist':'Removed from watchlist')})}
 
-function chart(el:HTMLElement,opt:any){const c=echarts.init(el,null,{renderer:'canvas'});c.setOption(opt);return c}
+function chart(el:HTMLElement,opt:any){const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1100,animationDurationUpdate:650,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
 const axis={axisLine:{lineStyle:{color:'rgba(255,255,255,.12)'}},axisLabel:{color:'#8b95a5',fontFamily:'monospace',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
 const tip={backgroundColor:'#10141b',borderColor:'rgba(255,255,255,.15)',textStyle:{color:'#e8ecf1',fontSize:12}};
 
@@ -121,7 +126,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <button class="btn" id="share">Share verdict</button>
  <button class="btn ghost" id="star2">${watch.has(t.mint)?'★ Watching':'☆ Watch'}</button></div>`;
  $('#drawer').classList.add('open');$('#sheet').scrollTop=0;
- gsap.from('#sheet > *',{y:14,opacity:0,duration:.45,stagger:.035,ease:'power3.out',clearProps:'all'});
+ staggerIn('#sheet > *',document,18);staggerIn('#sheet .tile',document,12);staggerIn('#sheet .flag',document,10);
  $('#close').onclick=closeDossier;
  $('#copymint').onclick=()=>{navigator.clipboard?.writeText(t.mint);toast('Mint copied')};
  $('#star2').onclick=()=>{watch.has(t.mint)?watch.delete(t.mint):watch.add(t.mint);saveWatch();renderTable();renderWatch();openDossier(t.mint)};
@@ -325,7 +330,9 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
 function setView(v:string){view=v;$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.view===v));
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));location.hash=v;
  if(v==='market')renderMarket();if(v==='watch')renderWatch();if(v==='ledger')renderLedger();if(v==='trace')renderTrace();if(v==='compare')renderCompare();
- gsap.from('#view-'+v,{y:12,opacity:0,duration:.4,ease:'power3.out',clearProps:'all'});scrollTo({top:0,behavior:'smooth'})}
+ scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});
+ staggerIn('#view-'+v+' > h2, #view-'+v+' > .sub, #view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,16);
+ requestAnimationFrame(revealScan)}
 
 async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const c=D.denominators.console;
  const ago=Math.max(0,Math.round((Date.now()-Date.parse(D.patrolAt))/60000));
@@ -455,7 +462,8 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    :`Last patrol ${ageMin}m ago · refresh due (hourly cadence) — snapshot age is shown, never hidden`};
  fresh();setInterval(fresh,30000);
  renderTable();radar();setView(['patrol','market','trace','compare','watch','ledger','method'].includes(location.hash.slice(1))?location.hash.slice(1):'patrol');
- gsap.from('.hero > div',{y:22,opacity:0,duration:.7,stagger:.12,ease:'power3.out',clearProps:'all'});
+ staggerIn('.rail .nav',document,10);staggerIn('.hero > div',document,26);
+ staggerIn('.hero .eyebrow,.hero h1,.hero .lede,.hero .search,.hero .stat',document,18);
  const stats=$$('.stat b');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  stats.forEach(el=>{const final=el.textContent!;const end=parseInt(final.replace(/\D/g,''));if(!end||reduced)return;
   const o={v:0};gsap.to(o,{v:end,duration:1.1,ease:'power2.out',
