@@ -230,3 +230,17 @@ tbody tr:hover{transform:translateX(4px)}
 .alert:hover{transform:translateX(5px)}
 dialog[open]{animation:dlg .45s var(--ease2)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ===== performance pass: cheap ambient motion, pause off-screen ===== */
+.drawer{backdrop-filter:none;background:rgba(0,0,0,.72)} /* blur over animated page = full-screen repaint */
+#radar{animation:none;box-shadow:0 0 46px rgba(52,211,153,.10),inset 0 0 80px rgba(52,211,153,.05);contain:layout paint}
+.ticker{contain:layout paint}
+.ticker .track{will-change:transform} /* transform-only marquee, compositor thread */
+body.paused .ticker .track,body.paused .dot,body.paused .logo i,
+body.paused .nav.on::before,body.paused .hero h1 .g,body.paused .hero h1 .r{animation-play-state:paused}
+.riskbar i{width:100%;transform-origin:left;animation:riskgrow .9s var(--ease)}
+@keyframes riskgrow{from{transform:scaleX(0)}}
+.tok img{flex:0 0 26px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+.toast{max-width:min(92vw,560px);text-align:center}

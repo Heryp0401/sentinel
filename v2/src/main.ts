@@ -34,10 +34,19 @@ const SEGS:any={hard:(t:Tok)=>t.hardRejects.length>0,asset:(t:Tok)=>!!t.assetCla
  imp:(t:Tok)=>t.flags.some((f:any)=>f.code==='IMPERSONATION_RISK')};
 const toast=(m:string)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion gate: ambient loops (radar, ticker, bubbles) pause when the tab is
+// hidden or the dossier drawer covers the page — no CPU/GPU burn off-screen.
+let drawerOpen=false,radarKick:(()=>void)|null=null;
+const motionPaused=()=>document.hidden||drawerOpen;
+function syncMotion(){document.body.classList.toggle('paused',motionPaused());
+ if(!motionPaused())radarKick?.()}
+document.addEventListener('visibilitychange',syncMotion);
 function staggerIn(sel:string,root:ParentNode=document,dy=24,dur=.75){if(reducedMotion())return;const els=$$(sel,root);if(!els.length)return;
  gsap.fromTo(els,{y:dy,opacity:0,scale:.985},{y:0,opacity:1,scale:1,duration:dur,stagger:Math.min(.07,1.6/Math.max(els.length,1)),ease:'power3.out',clearProps:'transform,opacity',overwrite:'auto'})}
-function revealScan(){if(reducedMotion())return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
- $$('.card,.heat button,details,.tile').forEach(el=>{if(!el.classList.contains('reveal')){el.classList.add('reveal');io.observe(el)}})}
+let revealIO:IntersectionObserver|null=null;
+function revealScan(){if(reducedMotion())return;
+ revealIO??=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealIO!.unobserve(e.target)}}),{threshold:.08});
+ $$('.card,.heat button,details,.tile').forEach(el=>{if(!el.classList.contains('reveal')){el.classList.add('reveal');revealIO!.observe(el)}})}
 
 const FLAGDEF:any={FREEZE_AUTHORITY_LIVE:'The creator can freeze your wallet — you may never be able to sell. Classic honeypot.',
 MINT_AUTHORITY_COMPOUND:'Mint authority is live with other risk — supply can be inflated against holders.',
@@ -80,11 +89,11 @@ function filtered(){let a=T.filter(t=>(filter==='ALL'||t.verdict===filter)&&(src
  if(filter==='WATCHLIST')a=T.filter(t=>watch.has(t.mint)&&(!query||(t.symbol+' '+t.name+' '+t.mint).toLowerCase().includes(query)));
  return a.sort((x,y)=>{const A=x[sortK],B=y[sortK];return (typeof A==='string'?String(A).localeCompare(String(B)):((A??-1e18)-(B??-1e18)))*sortD})}
 function row(t:Tok){return `<tr data-mint="${t.mint}" style="--vc:${VC[t.verdict]}">
- <td><div class="tok">${t.img?`<img src="${esc(t.img)}" alt="" loading="lazy" onerror="this.remove()">`:''}
+ <td><div class="tok">${t.img?`<img src="${esc(t.img)}" alt="" width="26" height="26" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
  <div><b>${esc(t.symbol)} ${t.assetClass?`<span class="dim" title="asset class">· ${t.assetClass}</span>`:''}</b>
  <small>${esc(t.name)} · ${short(t.mint)} · ${esc(t.dex)}</small></div></div></td>
  <td><span class="v ${t.verdict}">${t.verdict}</span></td>
- <td class="num"><b>${t.risk}</b><span class="riskbar"><i style="--w:${t.risk}%;background:${VC[t.verdict]}"></i></span></td>
+ <td class="num"><b>${t.risk}</b><span class="riskbar"><i style="transform:scaleX(${t.risk/100});background:${VC[t.verdict]}"></i></span></td>
  <td class="num" title="confidence = data completeness, not safety">${Math.round(t.confidence*100)}%</td>
  <td class="num">${price(t.price)}</td><td class="num">${pct(t.ch24)}</td>
  <td class="num">${usd(t.reserve)}</td><td class="num">${usd(t.vol24)}</td><td class="num">${usd(t.mcap)}</td>
@@ -102,12 +111,12 @@ function renderTable(){const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PE
  $('#tblmeta').textContent=`${a.length} of ${T.length} enriched tokens${seg?' · segment: '+seg:''} · page ${page+1}/${pages}`;
  $('#pager').innerHTML=`<button class="chip" id="prev" ${page===0?'disabled':''}>← Prev</button><span>Page ${page+1} of ${pages}</span><button class="chip" id="next" ${page>=pages-1?'disabled':''}>Next →</button>`;
  const pv=$('#prev'),nx=$('#next');if(pv)pv.onclick=()=>{page--;renderTable()};if(nx)nx.onclick=()=>{page++;renderTable()};
- bindRows($('#tbody'));staggerIn('#tbody tr:nth-child(-n+18)',document,22,.7)}
+ bindRows($('#tbody'));staggerIn('#tbody tr:nth-child(-n+12)',document,22,.7)}
 function bindRows(r:ParentNode){$$('tr[data-mint]',r).forEach(tr=>tr.onclick=e=>{if((e.target as HTMLElement).dataset.star)return;openDossier(tr.dataset.mint!)});
  $$('[data-star]',r).forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.dataset.star!;
   watch.has(m)?watch.delete(m):watch.add(m);saveWatch();renderTable();renderWatch();const nb=$(`[data-star="${m}"]`);if(nb)nb.classList.add('pop');toast(watch.has(m)?'Added to watchlist':'Removed from watchlist')})}
 
-function chart(el:HTMLElement,opt:any){echarts.getInstanceByDom(el)?.dispose();const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1600,animationDurationUpdate:800,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
+function chart(el:HTMLElement,opt:any){echarts.getInstanceByDom(el)?.dispose();const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1100,animationDurationUpdate:600,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
 const axis={axisLine:{lineStyle:{color:'rgba(255,255,255,.12)'}},axisLabel:{color:'#8b95a5',fontFamily:'monospace',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
 const tip={backgroundColor:'#10141b',borderColor:'rgba(255,255,255,.15)',textStyle:{color:'#e8ecf1',fontSize:12}};
 
@@ -132,7 +141,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  </div>
  ${t.ohlcv.length>2?`<h2>Price — real hourly candles</h2><div class="sub">CoinGecko OHLCV, ${t.ohlcv.length} candles. Not derived.</div><div id="dchart" class="chart"></div>`
   :`<h2>Price</h2><div class="sub">No OHLCV candles fetched for this pool — shown honestly, never fabricated. 1h ${pct(t.ch1)} · 24h ${pct(t.ch24)}</div>`}
- <h2>Why this verdict</h2>
+ <h2>Why this verdict</h2>${t.assetClass?`<p class="mut">Asset-class branch (${t.assetClass}): flags below are pre-branch evidence; issuer authorities and concentration are scored as counterparty risk, so final risk ${t.risk} is capped below the raw flag weights.</p>`:''}
  ${t.hardRejects.map((h:string)=>`<div class="flag hard"><b>⛔ ${h}</b><p>${flagDef(h)}</p></div>`).join('')}
  ${t.flags.map((f:any)=>`<div class="flag ${f.code==='ASSET_CLASS'?'info':''}"><b>${f.code}${f.weight?` · +${f.weight}`:''}</b><p>${esc(f.detail)}</p><p>${flagDef(f.code)}</p></div>`).join('')||'<p class="mut">No flags raised.</p>'}
  <div class="grid g2"><div><h2>Risk axes</h2><div id="dradar" class="chart sm"></div></div>
@@ -155,7 +164,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
  <button class="btn" id="share">Share verdict</button>
  <button class="btn ghost" id="star2">${watch.has(t.mint)?'★ Watching':'☆ Watch'}</button></div>`;
- $('#drawer').classList.add('open');$('#sheet').scrollTop=0;
+ $('#drawer').classList.add('open');drawerOpen=true;syncMotion();$('#sheet').scrollTop=0;
  staggerIn('#sheet .tile, #sheet .flag',document,26,.7);
  $('#close').onclick=closeDossier;
  $('#copymint').onclick=()=>{navigator.clipboard?.writeText(t.mint);toast('Mint copied')};
@@ -178,31 +187,41 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
   series:[{type:'candlestick',data:t.ohlcv.map((c:any)=>[c[1],c[4],c[3],c[2]]),
    itemStyle:{color:'#34d399',color0:'#fb7185',borderColor:'#34d399',borderColor0:'#fb7185'}}]});
  const b=t.breakdown||{};
- chart($('#dradar'),{tooltip:tip,radar:{indicator:AXES.map(([,n])=>({name:n,max:50})),radius:'62%',center:['50%','54%'],
+ const rmax=Math.max(15,Math.ceil(Math.max(...AXES.map(([k])=>b[k]||0))/5)*5);
+ chart($('#dradar'),{tooltip:tip,radar:{indicator:AXES.map(([,n])=>({name:n,max:rmax})),radius:'62%',center:['50%','54%'],
   axisName:{color:'#8b95a5',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},splitArea:{show:false}},
   series:[{type:'radar',data:[{value:AXES.map(([k])=>b[k]||0)}],
    lineStyle:{color:VC[t.verdict]},itemStyle:{color:VC[t.verdict]},areaStyle:{color:VC[t.verdict]+'33'}}]});
- if(t.dist)chart($('#dbands'),{tooltip:tip,series:[{type:'pie',radius:['45%','72%'],label:{color:'#8b95a5',fontSize:11},
+ if(t.dist)chart($('#dbands'),{tooltip:tip,legend:{bottom:0,textStyle:{color:'#8b95a5',fontSize:11}},series:[{type:'pie',radius:['42%','68%'],center:['50%','44%'],label:{color:'#0a0c10',fontWeight:700,formatter:'{c}%',position:'inside',fontSize:11},
   data:[{name:'Top 10',value:t.dist.top10,itemStyle:{color:'#fb7185'}},{name:'Next band',value:t.dist.b11||0,itemStyle:{color:'#fbbf24'}},
   {name:'Rest',value:t.dist.rest||0,itemStyle:{color:'#34d399'}}]}]});
  if(t.dist)bubbles($('#dbubble') as HTMLCanvasElement,t);
 }
-function closeDossier(){const d=$('#drawer');if(reducedMotion()){d.classList.remove('open');return}
+function closeDossier(){const d=$('#drawer');drawerOpen=false;syncMotion();
+ if(reducedMotion()){d.classList.remove('open');return}
  gsap.to('#sheet',{x:160,opacity:0,duration:.4,ease:'power2.in',onComplete:()=>{d.classList.remove('open');gsap.set('#sheet',{clearProps:'all'})}})}
 
 function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
  const bands=[['Top 10 holders',t.dist.top10,'#fb7185'],['Next band',t.dist.b11||0,'#fbbf24'],['Everyone else',t.dist.rest||0,'#34d399']];
- const draw=(hi=-1,dy=0)=>{const w=cv.width=cv.clientWidth*2,h=cv.height=340;ctx.clearRect(0,0,w,h);
-  let x=30;bands.forEach(([n,v,c]:any,i:number)=>{const r=Math.max(16,Math.sqrt(v)*7.2);const cx=x+r,cy=h/2+(i%2?26:-26)+dy*(i%2?-1:1);
+ const draw=(hi=-1,dy=0)=>{const W=cv.clientWidth;if(cv.width!==W*2){cv.width=W*2;cv.height=340}
+  const w=cv.width,h=cv.height;ctx.clearRect(0,0,w,h);
+  const radii=bands.map((b:any)=>Math.max(16,Math.sqrt(b[1])*7.2));
+  const need=radii.reduce((a:number,r:number)=>a+r*2+26,60),sc=Math.min(1,w/need);
+  let x=30*sc;bands.forEach(([n,v,c]:any,i:number)=>{const r=radii[i]*sc;const cx=x+r,cy=h/2+(i%2?26:-26)+dy*(i%2?-1:1);
    ctx.beginPath();ctx.arc(cx,cy,r,0,6.29);ctx.fillStyle=c+(hi===i?'':'55');ctx.fill();
    ctx.strokeStyle=c;ctx.lineWidth=hi===i?4:2;ctx.stroke();
    ctx.fillStyle='#e8ecf1';ctx.font='700 24px monospace';ctx.textAlign='center';
    ctx.fillText(v.toFixed(1)+'%',cx,cy+8);ctx.font='19px sans-serif';ctx.fillStyle='#8b95a5';
-   ctx.fillText(n,cx,cy+r+30);x+=r*2+26})};
- let bt=0;const anim=()=>{bt+=.03;draw(-1,Math.sin(bt)*7);if(!reducedMotion()&&document.body.contains(cv))requestAnimationFrame(anim)};anim();
+   ctx.fillText(n,cx,cy+r+30);x+=r*2+26*sc})};
+ let bt=0,last=0;const anim=(ts=0)=>{if(reducedMotion()||!document.body.contains(cv))return;
+  if(document.hidden||!drawerOpen){requestAnimationFrame(anim);return} // bubbles live in the drawer: pause when it closes or tab hides
+  if(ts-last<33){requestAnimationFrame(anim);return}last=ts; // ~30fps is plenty for a float
+  bt+=.06;draw(-1,Math.sin(bt)*7);requestAnimationFrame(anim)};anim();
  cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*2;
-  let x=30,hi=-1;bands.forEach((b:any,i:number)=>{const rad=Math.max(16,Math.sqrt(b[1])*7.2);
-   if(Math.abs(mx-(x+rad))<rad)hi=i;x+=rad*2+26});draw(hi);
+  const radii=bands.map((b:any)=>Math.max(16,Math.sqrt(b[1])*7.2));
+  const need=radii.reduce((a:number,r:number)=>a+r*2+26,60),sc=Math.min(1,(r.width*2)/need);
+  let x=30*sc,hi=-1;bands.forEach((b:any,i:number)=>{const rad=radii[i]*sc;
+   if(Math.abs(mx-(x+rad))<rad)hi=i;x+=rad*2+26*sc});draw(hi);
   cv.title=hi>=0?`${bands[hi][0]}: ${bands[hi][1].toFixed(2)}% of supply`:'Bubble size = share of supply per holder band'}}
 
 function tokenOptions(sel:string){return T.map(t=>`<option value="${t.mint}" ${t.mint===sel?'selected':''}>${esc(t.symbol)} · ${short(t.mint)} · ${t.verdict} ${t.risk}</option>`).join('')}
@@ -225,7 +244,7 @@ function renderTrace(){const sel=($('#tracesel') as HTMLSelectElement).value||T[
   xAxis:{...axis,max:50,name:'risk points per axis (scale 0–50)',nameLocation:'middle',nameGap:26,
    nameTextStyle:{color:'#5b6575',fontSize:10}},
   yAxis:{type:'category',inverse:true,data:AXES.map(([,n])=>n),...axis},
-  series:[{type:'bar',data:AXES.map(([k])=>({value:b[k]||0,itemStyle:{color:VC[t.verdict],borderRadius:[0,4,4,0]}})),
+  series:[{type:'bar',barCategoryGap:'32%',data:AXES.map(([k])=>({value:b[k]||0,itemStyle:{color:VC[t.verdict],borderRadius:[0,4,4,0]}})),
    label:{show:true,position:'right',color:'#8b95a5'}}]})}
 
 function renderCompare(){const a=T.find(x=>x.mint===($('#cmpa') as HTMLSelectElement).value)||T[0];
@@ -237,7 +256,7 @@ function renderCompare(){const a=T.find(x=>x.mint===($('#cmpa') as HTMLSelectEle
   ['GT score',t=>t.gt==null?'unknown':t.gt.toFixed(1),t=>t.gt??-1,false],
   ['Exit slippage $1k (lower wins)',t=>t.exitSlippage.k1k==null?'—':(t.exitSlippage.k1k*100).toFixed(2)+'%',t=>t.exitSlippage.k1k??9,true],
   ['24h change (context, no winner)',t=>t.ch24==null?'—':t.ch24.toFixed(1)+'%',t=>0,false]];
- $('#cmpbody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">Risk axes overlay</h2><div class="sub">Each axis 0–50 normalized risk points summing to final risk; bigger shape = riskier.</div><div id="cmpradar" class="chart" style="height:360px"></div></div>
+ $('#cmpbody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">Risk axes overlay</h2><div class="sub">Normalized risk points summing to final risk; axis scale fits the larger token so shapes stay readable; bigger shape = riskier.</div><div id="cmpradar" class="chart" style="height:360px"></div></div>
  <div class="card"><h2 style="margin-top:0">Head to head</h2><table><thead><tr><th>Metric</th><th>${esc(a.symbol)} ${short(a.mint)}</th><th>${esc(b.symbol)} ${short(b.mint)}</th></tr></thead>
  <tbody>${metrics.map(([n,f,v,low])=>{const wa=low?v(a)<v(b):v(a)>v(b),wb=low?v(b)<v(a):v(b)>v(a);
   return `<tr><td class="mut" style="text-align:left">${n}</td><td class="num" style="${wa?'color:var(--grn);font-weight:700':''}">${f(a)}${wa?' ✓':''}</td><td class="num" style="${wb?'color:var(--grn);font-weight:700':''}">${f(b)}${wb?' ✓':''}</td></tr>`}).join('')}
@@ -245,8 +264,9 @@ function renderCompare(){const a=T.find(x=>x.mint===($('#cmpa') as HTMLSelectEle
  </tbody></table><div style="display:flex;gap:8px;margin-top:12px"><button class="btn ghost" id="cmpopen-a">Dossier ${esc(a.symbol)}</button>
  <button class="btn ghost" id="cmpopen-b">Dossier ${esc(b.symbol)}</button></div></div></div>`;
  $('#cmpopen-a').onclick=()=>openDossier(a.mint);$('#cmpopen-b').onclick=()=>openDossier(b.mint);
+ const cmax=Math.max(15,Math.ceil(Math.max(...[a,b].flatMap(t=>AXES.map(([k])=>(t.breakdown||{})[k]||0)))/5)*5);
  chart($('#cmpradar'),{tooltip:tip,legend:{bottom:0,textStyle:{color:'#8b95a5'}},
-  radar:{indicator:AXES.map(([,n])=>({name:n,max:50})),radius:'66%',center:['50%','48%'],
+  radar:{indicator:AXES.map(([,n])=>({name:n,max:cmax})),radius:'66%',center:['50%','48%'],
   axisName:{color:'#aeb8c6',fontSize:11},splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},splitArea:{show:false}},
   series:[{type:'radar',data:[a,b].map((t,i)=>({name:t.symbol+' '+short(t.mint),
    value:AXES.map(([k])=>(t.breakdown||{})[k]||0),lineStyle:{color:i?'#a78bfa':VC[a.verdict]},
@@ -276,7 +296,7 @@ function renderWatch(){const w=T.filter(t=>watch.has(t.mint));
 
 function renderMarket(){const c=D.denominators.console;
  chart($('#donut'),{tooltip:tip,legend:{bottom:0,textStyle:{color:'#8b95a5'}},
-  series:[{type:'pie',radius:['48%','74%'],label:{color:'#e8ecf1',formatter:'{b} {c}'},
+  series:[{type:'pie',radius:['48%','74%'],label:{color:'#0a0c10',fontWeight:700,formatter:'{c}',position:'inside'},
   data:[['CLEAR',c.CLEAR],['WATCH',c.WATCH],['AVOID',c.AVOID]].map(([n,v]:any)=>({name:n,value:v,itemStyle:{color:VC[n]}}))}]});
  const edges=[0,15,30,45,60,80,101],bins=Array(6).fill(0);
  T.forEach(t=>{for(let i=0;i<6;i++)if(t.risk>=edges[i]&&t.risk<edges[i+1])bins[i]++});
@@ -288,7 +308,7 @@ function renderMarket(){const c=D.denominators.console;
   ['Hard rejects','seg:hard',T.filter(SEGS.hard)],['Impersonation risk','seg:imp',T.filter(SEGS.imp)],
   ['Asset-class branch','seg:asset',T.filter(SEGS.asset)],['Reserve > $1M','seg:big',T.filter(SEGS.big)],
   ['Reserve < $10K','seg:small',T.filter(SEGS.small)],['Age < 1h','seg:young',T.filter(SEGS.young)],
-  ['Top-10 > 40% (of 193 known)','seg:conc',T.filter(SEGS.conc)]];
+  ['Top-10 > 40% (of '+D.coverage.holderDistribution+' known)','seg:conc',T.filter(SEGS.conc)]];
  $('#heat').innerHTML=bands.map(([n,k,a])=>{const avoid=a.filter(t=>t.verdict==='AVOID').length;
   const heat=a.length?avoid/a.length:0;
   return `<button data-heat="${k}" data-label="${esc(n)}" style="background:linear-gradient(160deg,rgba(251,113,133,${(heat*.35).toFixed(2)}),var(--panel2))">
@@ -324,35 +344,45 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
  // can clip outside the radar ring on any canvas aspect ratio.
  const blips=T.slice(0,400).map((t,i)=>{const a=(i*2.399)%6.283,r=.12+.8*((t.risk*37+i*13)%100)/100;
   return{a,r,c:VC[t.verdict],s:t.symbol,m:t.mint,risk:t.risk,v:t.verdict}});
- let ang=0,hover:any=null;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const draw=()=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){requestAnimationFrame(draw);return}
-  const w=cv.width=W*2,h=cv.height=H*2,cx=w/2,cy=h/2,R=Math.min(w,h)*.47;ctx.clearRect(0,0,w,h);
+ let ang=0,hover:any=null,running=false,lastDraw=0,cw=0,ch=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const DPR=Math.min(devicePixelRatio||1,1.5); // cap: 2x bitmap + per-frame realloc was the jank
+ const draw=(ts=0)=>{running=true;
+  if((motionPaused()||view!=='patrol')&&!reduced){running=false;return} // fully stop off-view/hidden/drawer; radarKick restarts
+  if(!reduced&&ts-lastDraw<33){requestAnimationFrame(draw);return}lastDraw=ts; // ~30fps sweep
+  const W=cv.clientWidth,H=cv.clientHeight;
+  if(!W||!H){requestAnimationFrame(draw);return}
+  if(W!==cw||H!==ch){cw=W;ch=H;cv.width=W*DPR;cv.height=H*DPR} // resize bitmap only on real size change
+  const w=cv.width,h=cv.height,cx=w/2,cy=h/2,R=Math.min(w,h)*.47;ctx.clearRect(0,0,w,h);
   const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
   bg.addColorStop(0,'rgba(52,211,153,.14)');bg.addColorStop(.7,'rgba(52,211,153,.05)');bg.addColorStop(1,'rgba(52,211,153,.01)');
   ctx.fillStyle=bg;ctx.beginPath();ctx.arc(cx,cy,R,0,6.29);ctx.fill();
-  ctx.strokeStyle='rgba(52,211,153,.35)';ctx.lineWidth=2;
+  ctx.strokeStyle='rgba(52,211,153,.35)';ctx.lineWidth=2*DPR/1.5;
   [.25,.5,.75,1].forEach(f=>{ctx.beginPath();ctx.arc(cx,cy,R*f,0,6.29);ctx.stroke()});
   ctx.strokeStyle='rgba(255,255,255,.14)';
   for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(cx,cy);
    ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.stroke()}
-  // trailing sweep wedge (drawn as slices so it is unmistakable on any browser)
   for(let i=0;i<28;i++){const a0=ang-(i+1)*.045,a1=ang-i*.045;
    ctx.fillStyle=`rgba(52,211,153,${(.34*(1-i/28)).toFixed(3)})`;
    ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();ctx.fill()}
-  ctx.strokeStyle='rgba(150,255,210,1)';ctx.lineWidth=5;ctx.shadowColor='#34d399';ctx.shadowBlur=18;
-  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);ctx.stroke();ctx.shadowBlur=0;
+  ctx.strokeStyle='rgba(150,255,210,1)';ctx.lineWidth=4*DPR/1.5;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);ctx.stroke();
   const pulse=((performance.now()%2600)/2600);ctx.strokeStyle=`rgba(52,211,153,${(.5*(1-pulse)).toFixed(3)})`;
-  ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R*pulse,0,6.29);ctx.stroke();
+  ctx.lineWidth=3*DPR/1.5;ctx.beginPath();ctx.arc(cx,cy,R*pulse,0,6.29);ctx.stroke();
+  const u=DPR/1.5;
   blips.forEach(b=>{let d=(ang-b.a)%6.283;if(d<0)d+=6.283;
-   const glow=Math.max(0,1-d/3.2);ctx.globalAlpha=.5+.5*glow;ctx.fillStyle=b.c;
-   ctx.shadowColor=b.c;ctx.shadowBlur=glow*22;
+   const glow=Math.max(0,1-d/3.2);
    const bx=cx+Math.cos(b.a)*R*b.r,by=cy+Math.sin(b.a)*R*b.r;
-   ctx.beginPath();ctx.arc(bx,by,(b===hover?12:6.5)+glow*4,0,6.29);ctx.fill();ctx.shadowBlur=0;
-   if(b===hover){ctx.globalAlpha=1;ctx.fillStyle='#e8ecf1';ctx.font='700 25px monospace';ctx.textAlign='center';
-    ctx.fillText(`${b.s} ${b.v} ${b.risk}`,Math.min(Math.max(bx,90),w-90),Math.max(by-24,30))}});
-  ctx.globalAlpha=1;ctx.fillStyle='#34d399';ctx.beginPath();ctx.arc(cx,cy,7,0,6.29);ctx.fill();
+   if(glow>.25){ctx.globalAlpha=glow*.28;ctx.fillStyle=b.c; // cheap halo, no shadowBlur
+    ctx.beginPath();ctx.arc(bx,by,((b===hover?12:6.5)+glow*9)*u,0,6.29);ctx.fill()}
+   ctx.globalAlpha=.5+.5*glow;ctx.fillStyle=b.c;
+   ctx.beginPath();ctx.arc(bx,by,((b===hover?12:6.5)+glow*4)*u,0,6.29);ctx.fill();
+   if(b===hover){ctx.globalAlpha=1;ctx.fillStyle='#e8ecf1';ctx.font=`700 ${25*u}px monospace`;ctx.textAlign='center';
+    ctx.fillText(`${b.s} ${b.v} ${b.risk}`,Math.min(Math.max(bx,90*u),w-90*u),Math.max(by-24*u,30*u))}});
+  ctx.globalAlpha=1;ctx.fillStyle='#34d399';ctx.beginPath();ctx.arc(cx,cy,7*u,0,6.29);ctx.fill();
   ang=reduced?ang:((performance.now()/10000)%1)*6.2832; // exactly 10s per revolution, frame-rate independent
-  if(!reduced)requestAnimationFrame(draw)};
+  if(!reduced)requestAnimationFrame(draw);else running=false};
+ radarKick=()=>{if(!running&&!reduced)draw()};
  draw();
  const nearest=(e:MouseEvent)=>{const r=cv.getBoundingClientRect();
   const cx=r.width/2,cy=r.height/2,R=Math.min(r.width,r.height)*.47;
@@ -366,11 +396,11 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
   if(reduced)draw()};
  cv.onclick=e=>{const b=nearest(e);if(b)openDossier(b.m)}}
 
-function setView(v:string){view=v;$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.view===v));
+function setView(v:string,animate=true){view=v;$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.view===v));
  $$('.view').forEach(s=>s.classList.remove('on'));const sec=$('#view-'+v);void sec.offsetWidth;sec.classList.add('on');location.hash=v;
  if(v==='market')renderMarket();if(v==='watch')renderWatch();if(v==='ledger')renderLedger();if(v==='trace')renderTrace();if(v==='compare')renderCompare();
- scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});
- staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,28,.8);
+ scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});if(v==='patrol')radarKick?.();
+ if(animate)staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,28,.8);
  requestAnimationFrame(revealScan)}
 
 async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const c=D.denominators.console;
@@ -381,7 +411,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
  <button class="nav" id="cmdkbtn">Search<kbd>⌘K</kbd></button>
  <button class="nav" id="keysbtn">Shortcuts<kbd>?</kbd></button>
  <div class="railfoot">Data by CoinGecko API<br>Verdicts are Sentinel computation<br>Not financial advice</div></aside>
- <main><div class="ticker"><div class="track">${[...T.slice(0,60),...T.slice(0,60)].map(t=>
+ <main><div class="ticker"><div class="track">${[...T.slice(0,40),...T.slice(0,40)].map(t=>
   `<span class="tk"><b>${esc(t.symbol)}</b> ${price(t.price)} <span style="color:${VC[t.verdict]}">${t.verdict} ${t.risk}</span></span>`).join('')}</div></div>
  <section class="view" id="view-patrol">
   <div class="hero"><div><div class="eyebrow">Autonomous rug radar · Solana long tail</div>
@@ -397,7 +427,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    <div class="stat"><b>${c.hard}</b><span>hard rejects</span></div></div>
   <p style="margin-top:18px"><span class="live"><span class="dot"></span><span id="fresh">Last patrol ${ago}m ago</span> · ${new Date(D.patrolAt).toUTCString().slice(5,25)} UTC · hourly patrol pipeline</span></p></div>
   <div><canvas id="radar" title="Radar: each blip is a token, colored by verdict. Click a blip."></canvas>
-  <p class="dim" style="text-align:center;font-size:12px">Radar: all ${c.n} enriched tokens by verdict · distance is layout only, color is the verdict · click a blip</p></div></div>
+  <p class="dim hero-cap" style="text-align:center;font-size:12px">Radar: all ${c.n} enriched tokens by verdict · distance is layout only, color is the verdict · click a blip</p></div></div>
   <h2>Patrol feed</h2><div class="sub">One risk number per token, everywhere on this page — table, ticker, dossier and ledger read the same canonical dataset. Confidence = data completeness, not safety. Unknowns stay labeled unknown.</div>
   <div class="toolbar" id="filters">
    ${['ALL','CLEAR','WATCH','AVOID','WATCHLIST'].map(f=>`<button class="chip ${f==='ALL'?'on':''} ${f}" data-f="${f}">${f==='ALL'?'All '+c.n:f==='WATCHLIST'?'★ Watchlist':f+' '+c[f]}</button>`).join('')}
@@ -486,9 +516,11 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   if(e.key==='?')keys.showModal();
   const v=['patrol','market','trace','compare','watch','ledger','method'][+e.key-1];if(v)setView(v)});
  const byRisk=[...T].sort((a,b)=>b.reserve-a.reserve);
- ($('#tracesel') as HTMLSelectElement).innerHTML=tokenOptions(byRisk[0].mint);
- ($('#cmpa') as HTMLSelectElement).innerHTML=tokenOptions(byRisk[0].mint);
- ($('#cmpb') as HTMLSelectElement).innerHTML=tokenOptions(byRisk[1].mint);
+ const lazyOpts=(id:string,def:Tok)=>{const sel=$('#'+id) as HTMLSelectElement;
+  sel.innerHTML=`<option value="${def.mint}">${esc(def.symbol)} · ${short(def.mint)} · ${def.verdict} ${def.risk}</option>`;
+  const fill=()=>{if(sel.options.length>1)return;const cur=sel.value;sel.innerHTML=tokenOptions(cur);sel.value=cur};
+  sel.addEventListener('pointerdown',fill);sel.addEventListener('focus',fill);sel.addEventListener('keydown',fill)};
+ lazyOpts('tracesel',byRisk[0]);lazyOpts('cmpa',byRisk[0]);lazyOpts('cmpb',byRisk[1]);
  ($('#tracesel') as HTMLSelectElement).onchange=renderTrace;
  ($('#cmpa') as HTMLSelectElement).onchange=renderCompare;
  ($('#cmpb') as HTMLSelectElement).onchange=renderCompare;
@@ -500,21 +532,32 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   el.textContent=eta>0?`Last patrol ${ageMin}m ago · next patrol in ~${eta}m`
    :`Last patrol ${ageMin}m ago · refresh due (hourly cadence) — snapshot age is shown, never hidden`};
  fresh();setInterval(fresh,30000);
- renderTable();radar();setView(['patrol','market','trace','compare','watch','ledger','method'].includes(location.hash.slice(1))?location.hash.slice(1):'patrol');
+ renderTable();radar();setView(['patrol','market','trace','compare','watch','ledger','method'].includes(location.hash.slice(1))?location.hash.slice(1):'patrol',false);
  const reduced=reducedMotion();
- if(!reduced){const tl=gsap.timeline({defaults:{ease:'power3.out'}});
-  tl.fromTo('.rail .nav',{x:-26,opacity:0},{x:0,opacity:1,duration:.7,stagger:.07,clearProps:'transform,opacity'},0)
-    .fromTo('.hero .eyebrow',{y:34,opacity:0},{y:0,opacity:1,duration:.8,clearProps:'transform,opacity'},.05)
-    .fromTo('.hero h1',{y:48,opacity:0},{y:0,opacity:1,duration:.9,clearProps:'transform,opacity'},.18)
-    .fromTo('.hero .lede',{y:38,opacity:0},{y:0,opacity:1,duration:.85,clearProps:'transform,opacity'},.36)
-    .fromTo('.hero .search',{y:32,opacity:0},{y:0,opacity:1,duration:.8,clearProps:'transform,opacity'},.52)
-    .fromTo('.hero .stat',{y:30,opacity:0},{y:0,opacity:1,duration:.75,stagger:.1,clearProps:'transform,opacity'},.66)
-    .fromTo('#radar',{scale:.92,opacity:0},{scale:1,opacity:1,duration:.95,clearProps:'transform,opacity'},.3)}
- const stats=$$('.stat b');
- stats.forEach(el=>{const final=el.textContent!;const end=parseInt(final.replace(/\D/g,''));if(!end||reduced)return;
-  const o={v:0};el.textContent='0';gsap.to(o,{v:end,duration:1.7,delay:.75,ease:'power2.out',
-   onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString(),
-   onComplete:()=>{el.textContent=final}})}); // land on the exact canonical value
+ // One-shot entrance: set initial states synchronously (before first paint of
+ // the new DOM, so no flash), then start only after two animation frames +
+ // 140ms so the eye is actually on the page when it moves. Every leg >=900ms.
+ if(!reduced){
+  gsap.set('.rail .nav',{x:-26,opacity:0});
+  gsap.set('.hero .eyebrow,.hero h1,.hero .lede,.hero .search,.hero .stat',{y:40,opacity:0});
+  gsap.set('#radar,.hero-cap',{scale:.96,opacity:0});
+  const startEntrance=()=>{
+   const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+   tl.to('.rail .nav',{x:0,opacity:1,duration:.95,stagger:.08,clearProps:'transform,opacity'},0)
+     .to('.hero .eyebrow',{y:0,opacity:1,duration:.95,clearProps:'transform,opacity'},.1)
+     .to('.hero h1',{y:0,opacity:1,duration:1.05,clearProps:'transform,opacity'},.28)
+     .to('.hero .lede',{y:0,opacity:1,duration:1,clearProps:'transform,opacity'},.5)
+     .to('.hero .search',{y:0,opacity:1,duration:.95,clearProps:'transform,opacity'},.48)
+     .to('.hero .stat',{y:0,opacity:1,duration:.95,stagger:.12,clearProps:'transform,opacity'},.62)
+     .to('#radar,.hero-cap',{scale:1,opacity:1,duration:1.1,clearProps:'transform,opacity'},.35);
+   $$('.stat b').forEach(el=>{const final=el.textContent!;const end=parseInt(final.replace(/\D/g,''));
+    if(!end)return;const o={v:0};el.textContent='0';
+    gsap.to(o,{v:end,duration:1.9,delay:.7,ease:'power2.out',
+     onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString(),
+     onComplete:()=>{el.textContent=final}})}); // land on the exact canonical value
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(startEntrance,140)));
+ }
 }
-addEventListener('resize',()=>{$$('.chart').forEach(el=>echarts.getInstanceByDom(el)?.resize())});
+let rzT:any;addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>$$('.chart').forEach(el=>echarts.getInstanceByDom(el)?.resize()),160)});
 boot().catch(e=>{$('#app').innerHTML='<p style="padding:40px">Failed to load patrol data: '+esc(e.message)+'</p>'});

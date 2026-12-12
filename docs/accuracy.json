@@ -1,7 +1,7 @@
 {
  "schema": "sentinel-public-api/1",
- "generatedAt": "2026-12-12T03:30:00.524Z",
- "patrolAt": "2026-12-12T03:27:26.483Z",
+ "generatedAt": "2026-12-12T04:47:57.358Z",
+ "patrolAt": "2026-12-12T04:45:08.090Z",
  "cadence": "regenerated each refresh-live patrol; generatedAt is the honesty stamp",
  "attribution": "Data by CoinGecko; verdicts/scores/accuracy are Sentinel computation",
  "realEntries": 400,
