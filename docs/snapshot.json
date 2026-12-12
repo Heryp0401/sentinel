@@ -3,7 +3,7 @@
   "patrol": {
    "mode": "live",
    "snapshotLabel": "LIVE snapshot 2026-12-12",
-   "at": "2026-12-12T00:57:00.000Z",
+   "at": "2026-12-12T01:33:00.000Z",
    "verdicts": [
     {
      "id": "live-20261212-PUNCH-SOL",
@@ -12,7 +12,7 @@
      "mint": "LIVE-PUNCH-SOL",
      "name": "Punch / SOL",
      "symbol": "PUNCH",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "CLEAR",
      "risk": 6,
      "confidence": 0.55,
@@ -25,15 +25,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.0005626238382187666,
-      "usd1000": 0.005597892810735646,
-      "usd10000": 0.05329392499127555
+      "usd100": 0.0005630922454137986,
+      "usd1000": 0.005602529784451068,
+      "usd10000": 0.05333595153119086
      },
      "evidence": {
-      "priceUsd": 0.0027546190047442565,
-      "marketCapUsd": 2753745.55042517,
-      "reserveUsd": 355277,
-      "volume24hUsd": 3383519.7395456,
+      "priceUsd": 0.0026661745792465603,
+      "marketCapUsd": 2687107.65715392,
+      "reserveUsd": 354981.5917,
+      "volume24hUsd": 14613144.7611206,
       "buys24h": 18116,
       "sells24h": 15378,
       "mintAuthority": null,
@@ -52,8 +52,8 @@
        "rest": 67.1
       },
       "poolAgeHours": 7431.9,
-      "fdvUsd": 2753745.14224727,
-      "volume1hUsd": 44653.905841654,
+      "fdvUsd": 2687107.25885352,
+      "volume1hUsd": 104633.947893806,
       "buys1h": 457,
       "sells1h": 426,
       "buyers1h": 232,
@@ -61,7 +61,19 @@
       "uniqueTraders1h": 437,
       "uniqueTraders24h": 8375,
       "priceChange1hPct": -9.173,
-      "priceChange24hPct": 88.663
+      "priceChange24hPct": 88.663,
+      "buysh1": 615,
+      "sellsh1": 432,
+      "buyersh1": 342,
+      "sellersh1": 280,
+      "uniqueTradersh1": 550,
+      "priceChangeh1Pct": -1.508,
+      "buysh24": 83785,
+      "sellsh24": 62212,
+      "buyersh24": 17430,
+      "sellersh24": 14021,
+      "uniqueTradersh24": 20748,
+      "priceChangeh24Pct": 551.067
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -76,7 +88,7 @@
      "mint": "LIVE-PENGUIN-SOL",
      "name": "PENGUIN / SOL",
      "symbol": "PENGUIN",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "WATCH",
      "risk": 21,
      "confidence": 0.55,
@@ -94,15 +106,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.0016103236716924338,
-      "usd1000": 0.015873187983725584,
-      "usd10000": 0.1388902066097241
+      "usd100": 0.0015458856817986617,
+      "usd1000": 0.015246729510387334,
+      "usd10000": 0.13407011772101096
      },
      "evidence": {
-      "priceUsd": 0.0005227511307731135,
-      "marketCapUsd": 522690.708220354,
-      "reserveUsd": 123999,
-      "volume24hUsd": 527217.418159185,
+      "priceUsd": 0.000559703328447166,
+      "marketCapUsd": 559638.634673013,
+      "reserveUsd": 129175.6727,
+      "volume24hUsd": 531935.014505764,
       "buys24h": 3699,
       "sells24h": 2990,
       "mintAuthority": null,
@@ -121,8 +133,8 @@
        "rest": 40.1
       },
       "poolAgeHours": 7901.5,
-      "fdvUsd": 522690.708220354,
-      "volume1hUsd": 13493.6969509974,
+      "fdvUsd": 559638.634673013,
+      "volume1hUsd": 9476.0953595588,
       "buys1h": 84,
       "sells1h": 127,
       "buyers1h": 51,
@@ -130,7 +142,19 @@
       "uniqueTraders1h": 112,
       "uniqueTraders24h": 1788,
       "priceChange1hPct": 12.133,
-      "priceChange24hPct": 97.34
+      "priceChange24hPct": 97.34,
+      "buysh1": 42,
+      "sellsh1": 86,
+      "buyersh1": 32,
+      "sellersh1": 67,
+      "uniqueTradersh1": 94,
+      "priceChangeh1Pct": 3.316,
+      "buysh24": 3719,
+      "sellsh24": 3049,
+      "buyersh24": 1475,
+      "sellersh24": 1138,
+      "uniqueTradersh24": 1802,
+      "priceChangeh24Pct": 112.458
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -145,7 +169,7 @@
      "mint": "LIVE-MOONCAT-WBTC",
      "name": "MOONCAT / WBTC",
      "symbol": "MOONCAT",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "WATCH",
      "risk": 16,
      "confidence": 0.36,
@@ -168,15 +192,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.004719944945806961,
-      "usd1000": 0.04527614140495978,
-      "usd10000": 0.32168110235275693
+      "usd100": 0.004326105033339712,
+      "usd1000": 0.04163980673583252,
+      "usd10000": 0.3028882089930338
      },
      "evidence": {
-      "priceUsd": 0.0001782402570175372,
-      "marketCapUsd": 175173.74574193,
-      "reserveUsd": 42173,
-      "volume24hUsd": 4920379.23891063,
+      "priceUsd": 0.00021826897285576007,
+      "marketCapUsd": 209042.53603139,
+      "reserveUsd": 46030.9626,
+      "volume24hUsd": 3119430.3578168,
       "buys24h": 49605,
       "sells24h": 39234,
       "mintAuthority": null,
@@ -195,8 +219,8 @@
        "rest": 42.9
       },
       "poolAgeHours": 23.9,
-      "fdvUsd": 175173.74574193,
-      "volume1hUsd": 15968.0769674082,
+      "fdvUsd": 209042.53603139,
+      "volume1hUsd": 20022.9110351761,
       "buys1h": 165,
       "sells1h": 188,
       "buyers1h": 103,
@@ -205,7 +229,19 @@
       "uniqueTraders24h": 12605,
       "priceChange1hPct": 19.661,
       "priceChange24hPct": 310.703,
-      "marketCapIsFdv": true
+      "marketCapIsFdv": true,
+      "buysh1": 185,
+      "sellsh1": 170,
+      "buyersh1": 101,
+      "sellersh1": 116,
+      "uniqueTradersh1": 182,
+      "priceChangeh1Pct": 27.879,
+      "buysh24": 32966,
+      "sellsh24": 24336,
+      "buyersh24": 7873,
+      "sellersh24": 7476,
+      "uniqueTradersh24": 10260,
+      "priceChangeh24Pct": -60.749
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -220,7 +256,7 @@
      "mint": "LIVE-QEPE-WBTC",
      "name": "QEPE / WBTC",
      "symbol": "QEPE",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "CLEAR",
      "risk": 12,
      "confidence": 0.55,
@@ -238,15 +274,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.004212395981094531,
-      "usd1000": 0.04058530734112802,
-      "usd10000": 0.2972699447665903
+      "usd100": 0.0038399536575960823,
+      "usd1000": 0.037116795600733284,
+      "usd10000": 0.2782261782930471
      },
      "evidence": {
-      "priceUsd": 0.0002042075873997391,
-      "marketCapUsd": 197274.37259735,
-      "reserveUsd": 47279,
-      "volume24hUsd": 999677.54320582,
+      "priceUsd": 0.0002479316343293519,
+      "marketCapUsd": 234437.769691967,
+      "reserveUsd": 51883.9619,
+      "volume24hUsd": 942218.124576086,
       "buys24h": 10138,
       "sells24h": 6806,
       "mintAuthority": null,
@@ -265,8 +301,8 @@
        "rest": 47.7
       },
       "poolAgeHours": 49.6,
-      "fdvUsd": 197274.37259735,
-      "volume1hUsd": 23097.4482061481,
+      "fdvUsd": 234437.769691967,
+      "volume1hUsd": 24270.7803249027,
       "buys1h": 229,
       "sells1h": 127,
       "buyers1h": 97,
@@ -275,7 +311,19 @@
       "uniqueTraders24h": 3373,
       "priceChange1hPct": -3.043,
       "priceChange24hPct": -43.066,
-      "marketCapIsFdv": true
+      "marketCapIsFdv": true,
+      "buysh1": 265,
+      "sellsh1": 150,
+      "buyersh1": 122,
+      "sellersh1": 99,
+      "uniqueTradersh1": 185,
+      "priceChangeh1Pct": 19.762,
+      "buysh24": 9662,
+      "sellsh24": 6439,
+      "buyersh24": 2220,
+      "sellersh24": 2506,
+      "uniqueTradersh24": 3244,
+      "priceChangeh24Pct": -14.918
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -290,7 +338,7 @@
      "mint": "LIVE-TWO-SOL",
      "name": "TWO / SOL",
      "symbol": "TWO",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "CLEAR",
      "risk": 6,
      "confidence": 0.55,
@@ -303,15 +351,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.0021142193851225698,
-      "usd1000": 0.020747412613773115,
-      "usd10000": 0.17482890017840877
+      "usd100": 0.0020862347686842033,
+      "usd1000": 0.02047785320278508,
+      "usd10000": 0.17291093021327134
      },
      "evidence": {
-      "priceUsd": 0.0013259477278581297,
-      "marketCapUsd": 1259222.31610638,
-      "reserveUsd": 94398,
-      "volume24hUsd": 2078960.62265069,
+      "priceUsd": 0.0013047316048702504,
+      "marketCapUsd": 1238591.511868,
+      "reserveUsd": 95666.4878,
+      "volume24hUsd": 2078704.85155774,
       "buys24h": 15462,
       "sells24h": 14314,
       "mintAuthority": null,
@@ -330,8 +378,8 @@
        "rest": 64.0
       },
       "poolAgeHours": 60.8,
-      "fdvUsd": 1259222.21476212,
-      "volume1hUsd": 101159.684388348,
+      "fdvUsd": 1238591.41218413,
+      "volume1hUsd": 52400.2056118388,
       "buys1h": 720,
       "sells1h": 823,
       "buyers1h": 360,
@@ -339,7 +387,19 @@
       "uniqueTraders1h": 676,
       "uniqueTraders24h": 5904,
       "priceChange1hPct": 2.31,
-      "priceChange24hPct": -20.645
+      "priceChange24hPct": -20.645,
+      "buysh1": 429,
+      "sellsh1": 443,
+      "buyersh1": 222,
+      "sellersh1": 233,
+      "uniqueTradersh1": 395,
+      "priceChangeh1Pct": -5.984,
+      "buysh24": 15434,
+      "sellsh24": 14373,
+      "buyersh24": 3882,
+      "sellersh24": 4197,
+      "uniqueTradersh24": 5892,
+      "priceChangeh24Pct": -10.633
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -354,7 +414,7 @@
      "mint": "LIVE-CALYPSO-ANT",
      "name": "CALYPSO / ANT",
      "symbol": "CALYPSO",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "CLEAR",
      "risk": 10,
      "confidence": 0.36,
@@ -372,15 +432,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.0019102957860446179,
-      "usd1000": 0.018780078320156924,
-      "usd10000": 0.16064795295530726
+      "usd100": 0.0015149358582936935,
+      "usd1000": 0.014945584170489742,
+      "usd10000": 0.13173599860586954
      },
      "evidence": {
-      "priceUsd": 0.0010701090599779576,
-      "marketCapUsd": 1069392.90183104,
-      "reserveUsd": 104496,
-      "volume24hUsd": 5276467.56235348,
+      "priceUsd": 0.0017198530453330359,
+      "marketCapUsd": 1690493.43088119,
+      "reserveUsd": 131818.7907,
+      "volume24hUsd": 5642740.44043884,
       "buys24h": 47861,
       "sells24h": 39973,
       "mintAuthority": null,
@@ -399,8 +459,8 @@
        "rest": 60.0
       },
       "poolAgeHours": 4.8,
-      "fdvUsd": 1069392.90183104,
-      "volume1hUsd": 352289.399293266,
+      "fdvUsd": 1690493.43088119,
+      "volume1hUsd": 422196.93325984,
       "buys1h": 2436,
       "sells1h": 1889,
       "buyers1h": 960,
@@ -409,7 +469,19 @@
       "uniqueTraders24h": 11596,
       "priceChange1hPct": -27.098,
       "priceChange24hPct": 2526.369,
-      "marketCapIsFdv": true
+      "marketCapIsFdv": true,
+      "buysh1": 2606,
+      "sellsh1": 2379,
+      "buyersh1": 1138,
+      "sellersh1": 998,
+      "uniqueTradersh1": 1681,
+      "priceChangeh1Pct": 70.429,
+      "buysh24": 50025,
+      "sellsh24": 42018,
+      "buyersh24": 10838,
+      "sellersh24": 8407,
+      "uniqueTradersh24": 12104,
+      "priceChangeh24Pct": 4051.757
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -424,7 +496,7 @@
      "mint": "LIVE-PUNCH-STONK",
      "name": "PUNCH / STONK",
      "symbol": "PUNCH",
-     "dex": "solana",
+     "dex": "raydium",
      "verdict": "WATCH",
      "risk": 25,
      "confidence": 0.36,
@@ -447,15 +519,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.010005982927401695,
-      "usd1000": 0.09179347388147277,
-      "usd10000": 0.5026635980696039
+      "usd100": 0.00982946164190944,
+      "usd1000": 0.09030570798494314,
+      "usd10000": 0.4981692988159764
      },
      "evidence": {
-      "priceUsd": 8.242827258307499e-05,
-      "marketCapUsd": 82428.27258,
-      "reserveUsd": 19788,
-      "volume24hUsd": 762229.839355758,
+      "priceUsd": 8.471184543767352e-05,
+      "marketCapUsd": 84711.84544,
+      "reserveUsd": 20146.9943,
+      "volume24hUsd": 763751.00106344,
       "buys24h": 6620,
       "sells24h": 5153,
       "mintAuthority": null,
@@ -474,8 +546,8 @@
        "rest": 24.5
       },
       "poolAgeHours": 15.8,
-      "fdvUsd": 82428.27258,
-      "volume1hUsd": 5586.3329646894,
+      "fdvUsd": 84711.84544,
+      "volume1hUsd": 3015.3062899875,
       "buys1h": 49,
       "sells1h": 52,
       "buyers1h": 42,
@@ -484,7 +556,19 @@
       "uniqueTraders24h": 2369,
       "priceChange1hPct": 4.453,
       "priceChange24hPct": 32.352,
-      "marketCapIsFdv": true
+      "marketCapIsFdv": true,
+      "buysh1": 44,
+      "sellsh1": 46,
+      "buyersh1": 29,
+      "sellersh1": 35,
+      "uniqueTradersh1": 58,
+      "priceChangeh1Pct": -9.261,
+      "buysh24": 6649,
+      "sellsh24": 5184,
+      "buyersh24": 2183,
+      "sellersh24": 1632,
+      "uniqueTradersh24": 2377,
+      "priceChangeh24Pct": 36.019
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -499,7 +583,7 @@
      "mint": "LIVE-LDR-SOL",
      "name": "LDR / SOL",
      "symbol": "LDR",
-     "dex": "solana",
+     "dex": "pumpswap",
      "verdict": "CLEAR",
      "risk": 12,
      "confidence": 0.55,
@@ -517,15 +601,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.008141643659365467,
-      "usd1000": 0.07585796026296815,
-      "usd10000": 0.4508051620247511
+      "usd100": 0.008460968452602248,
+      "usd1000": 0.07862266921131557,
+      "usd10000": 0.4604268211883635
      },
      "evidence": {
-      "priceUsd": 0.00012978703417122165,
-      "marketCapUsd": 123326.377649704,
-      "reserveUsd": 24365,
-      "volume24hUsd": 130780.041697245,
+      "priceUsd": 0.00011693312766111637,
+      "marketCapUsd": 111112.304190198,
+      "reserveUsd": 23437.956,
+      "volume24hUsd": 129608.624485462,
       "buys24h": 1496,
       "sells24h": 1429,
       "mintAuthority": null,
@@ -544,8 +628,8 @@
        "rest": 44.9
       },
       "poolAgeHours": 67.2,
-      "fdvUsd": 123326.355051171,
-      "volume1hUsd": 2520.388303747,
+      "fdvUsd": 111112.304190198,
+      "volume1hUsd": 3304.1467791563,
       "buys1h": 43,
       "sells1h": 35,
       "buyers1h": 34,
@@ -553,7 +637,19 @@
       "uniqueTraders1h": 60,
       "uniqueTraders24h": 796,
       "priceChange1hPct": 0.782,
-      "priceChange24hPct": 10.438
+      "priceChange24hPct": 10.438,
+      "buysh1": 64,
+      "sellsh1": 22,
+      "buyersh1": 44,
+      "sellersh1": 18,
+      "uniqueTradersh1": 57,
+      "priceChangeh1Pct": -8.319,
+      "buysh24": 1477,
+      "sellsh24": 1409,
+      "buyersh24": 565,
+      "sellersh24": 602,
+      "uniqueTradersh24": 786,
+      "priceChangeh24Pct": 9.134
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -568,7 +664,7 @@
      "mint": "LIVE-SI-NVDAx",
      "name": "SI / NVDAx",
      "symbol": "SI",
-     "dex": "solana",
+     "dex": "raydium",
      "verdict": "CLEAR",
      "risk": 6,
      "confidence": 0.36,
@@ -581,15 +677,15 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.00042747731211615925,
-      "usd1000": 0.004258389835793064,
-      "usd10000": 0.04101208918438387
+      "usd100": 0.00042596969573206137,
+      "usd1000": 0.004243428808614419,
+      "usd10000": 0.0408733015773939
      },
      "evidence": {
-      "priceUsd": 0.015169394701337258,
-      "marketCapUsd": 15074257.9267079,
-      "reserveUsd": 467661,
-      "volume24hUsd": 332650.834393731,
+      "priceUsd": 0.015783707183714524,
+      "marketCapUsd": 15684623.7450332,
+      "reserveUsd": 469316.968,
+      "volume24hUsd": 330682.00211121,
       "buys24h": 607,
       "sells24h": 739,
       "mintAuthority": null,
@@ -608,8 +704,8 @@
        "rest": 57.2
       },
       "poolAgeHours": 1953.2,
-      "fdvUsd": 15074000.1502207,
-      "volume1hUsd": 3217.6323777459,
+      "fdvUsd": 15684449.452842,
+      "volume1hUsd": 1933.6783584175,
       "buys1h": 29,
       "sells1h": 4,
       "buyers1h": 22,
@@ -617,7 +713,19 @@
       "uniqueTraders1h": 23,
       "uniqueTraders24h": 480,
       "priceChange1hPct": -1.543,
-      "priceChange24hPct": 4.908
+      "priceChange24hPct": 4.908,
+      "buysh1": 4,
+      "sellsh1": 1,
+      "buyersh1": 4,
+      "sellersh1": 1,
+      "uniqueTradersh1": 5,
+      "priceChangeh1Pct": 1.056,
+      "buysh24": 603,
+      "sellsh24": 732,
+      "buyersh24": 235,
+      "sellersh24": 297,
+      "uniqueTradersh24": 475,
+      "priceChangeh24Pct": 12.796
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",

@@ -1,210 +1,266 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SENTINEL — Autonomous Rug-Radar Agent for Solana</title>
+<title>Sentinel — Know if it's a rug. Before you swap.</title>
+<meta name="description" content="Sentinel patrols new Solana launches 24/7 with CoinGecko data and returns CLEAR, WATCH, or AVOID — with evidence, then grades its own calls in public.">
 <style>
-:root{--bg:#0a0a12;--panel:#12121e;--panel2:#171728;--line:#262640;--txt:#e8e8f2;--mut:#9a9ab5;--vio:#9945ff;--teal:#14f195;--red:#ff4d6d;--amber:#ffb020;--green:#14f195;--blue:#14c8f1}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#2a1450 0,transparent 60%),radial-gradient(800px 400px at 0 0,#06382a 0,transparent 55%),var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:1240px;margin:0 auto;padding:28px 20px 60px}
-header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:34px;letter-spacing:3px}h1 .cat{filter:drop-shadow(0 0 12px var(--vio))}
-.tag{color:var(--mut);max-width:680px;margin:6px 0 0}
-.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px}
-.CLEAR{background:#0b3527;color:var(--green);border:1px solid #145c42}.WATCH{background:#3a2a05;color:var(--amber);border:1px solid #6b4d08}.AVOID{background:#3d0f1c;color:var(--red);border:1px solid #701c31}
-.mode{background:#1c1c30;color:var(--mut);border:1px solid var(--line)}
-button{background:linear-gradient(90deg,var(--vio),#14c8f1);color:#fff;border:0;padding:11px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
-button:hover{opacity:.9}button:disabled{opacity:.5}button.ghost{background:#1c1c30;border:1px solid var(--line);padding:8px 14px;font-size:13px}
-select{background:#1c1c30;color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-size:14px;max-width:100%}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px;margin-top:22px}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.15s}
-.card:hover{border-color:var(--vio);transform:translateY(-2px)}
-.card h3{margin:0 0 2px;font-size:19px}.sym{color:var(--mut);font-size:13px}
-.cardtop{display:flex;gap:14px}.cardtop .grow{flex:1;min-width:0}
-.riskbar{height:8px;background:#23233a;border-radius:99px;margin:12px 0;overflow:hidden}.riskbar i{display:block;height:100%;border-radius:99px}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13.5px;color:var(--mut)}.kv b{color:var(--txt);font-weight:600;text-align:right}
-.flags{margin:12px 0 0;padding:0;list-style:none;font-size:13px}.flags li{padding:5px 0;border-top:1px dashed var(--line);color:#ffc9d4}
-.flags li.ok{color:var(--teal)}
-section{margin-top:44px}h2{letter-spacing:1px;margin:0 0 6px}.sub{color:var(--mut);margin:0 0 14px}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
-th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:12px;letter-spacing:.8px;text-transform:uppercase}
-.acc{display:flex;gap:28px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
-.acc .big{font-size:42px;font-weight:800;color:var(--teal)}
-.panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:20px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
-canvas{max-width:100%;height:auto}
-.miniRadar{width:118px;height:118px;aspect-ratio:1/1;flex:none;align-self:flex-start}
-#cmpRadar,#dRadar{aspect-ratio:1/1;width:min(100%,340px);height:auto}
-#dBubbles,#dSlip{width:100%;height:auto}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-top:8px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-dialog{background:var(--panel2);color:var(--txt);border:1px solid var(--vio);border-radius:18px;max-width:920px;width:94vw;padding:26px;max-height:92vh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-.src{font-size:12px;color:var(--mut);word-break:break-all}
-footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
-.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
-.trace{list-style:none;margin:0;padding:0;position:relative}
-.trace li{padding:10px 0 10px 34px;position:relative;border-left:2px solid var(--line);margin-left:9px;opacity:.25;transition:opacity .4s}
-.trace li.on{opacity:1}
-.trace li::before{content:'';position:absolute;left:-8px;top:16px;width:14px;height:14px;border-radius:50%;background:#23233a;border:2px solid var(--vio)}
-.trace li.on::before{background:var(--teal);box-shadow:0 0 10px var(--teal)}
-.trace .t{color:var(--mut);font-size:12px}.trace .ep{color:var(--blue)}
-.stackbar{display:flex;height:26px;border-radius:8px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px}
-.stackbar div{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0a0a12;min-width:0;overflow:hidden;white-space:nowrap}
-.axisrow{display:grid;grid-template-columns:110px 1fr 44px;gap:10px;align-items:center;font-size:13px;color:var(--mut);margin:5px 0}
-.axisrow b{color:var(--txt);text-align:right}
-.outbar{display:grid;grid-template-columns:120px 1fr 150px;gap:10px;align-items:center;font-size:13px;margin:7px 0}
-.outbar .track{height:16px;background:#23233a;border-radius:6px;position:relative}
-.outbar .fill{position:absolute;top:0;height:100%;border-radius:6px}
-.cmp td.win{color:var(--teal);font-weight:700}
-
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.card:focus-visible{outline:2px solid var(--blue)}
-.skel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel);color:var(--mut)}
-.skel .bar{height:14px;border-radius:6px;background:linear-gradient(90deg,#1c1c30,#2a2a48,#1c1c30);background-size:200% 100%;animation:sh 1.4s infinite;margin:10px 0}
-@keyframes sh{to{background-position:-200% 0}}
-:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:36px;--radius:16px;--shadow:0 10px 34px rgba(0,0,0,.42)}
-.card{box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
-.card:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
-.panel,.acc{box-shadow:0 2px 12px rgba(0,0,0,.22)}
-.riskbar i{transition:width .9s cubic-bezier(.22,1,.36,1)}
-dialog{animation:pop .26s cubic-bezier(.22,1,.36,1)}
-@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-.trace li{transform:translateX(-6px);transition:opacity .45s ease,transform .45s ease}
-.trace li.on{transform:none}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
-.step{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
-.step .n{font-size:26px;font-weight:800;color:var(--teal)}
-.step h3{margin:4px 0 6px}.step p{margin:0;color:var(--mut);font-size:14px}
-.gloss{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.gloss>span{position:relative;border:1px solid var(--line);background:#14142a;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut);cursor:help}
-.gloss>span:hover,.gloss>span:focus-visible{border-color:var(--vio);color:var(--txt)}
-.gloss b{color:var(--txt)}
-.gloss .tip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,4px);width:max-content;max-width:min(270px,82vw);background:#1d1d33;color:var(--txt);border:1px solid var(--vio);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:30}
-.gloss .tip::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--vio)}
-.gloss>span:first-child .tip{left:0;transform:translate(0,4px)}
-.gloss>span:first-child .tip::after{left:26px}
-.gloss>span:last-child .tip{left:auto;right:0;transform:translate(0,4px)}
-.gloss>span:last-child .tip::after{left:auto;right:20px;transform:none}
-.gloss>span:hover .tip,.gloss>span:focus .tip,.gloss>span:focus-visible .tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
-.gloss>span:first-child:hover .tip,.gloss>span:first-child:focus .tip,.gloss>span:first-child:focus-visible .tip,.gloss>span:last-child:hover .tip,.gloss>span:last-child:focus .tip,.gloss>span:last-child:focus-visible .tip{transform:translate(0,0)}
-.chg-up{color:var(--teal);font-weight:700}.chg-dn{color:var(--red);font-weight:700}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:640px){
-  .wrap{padding:20px 14px 44px}h1{font-size:27px;letter-spacing:2px}
-  .grid{grid-template-columns:1fr}.cols,.cols2{grid-template-columns:1fr}
-  .acc{gap:18px;padding:16px}.acc .big{font-size:32px}
-  .outbar{grid-template-columns:92px 1fr 104px;font-size:12px}
-  .axisrow{grid-template-columns:92px 1fr 38px}
-  dialog{padding:18px}button{width:100%}select{width:100%;margin-bottom:8px}
-  .cardtop{flex-direction:column}.miniRadar{align-self:center}
-  th,td{padding:8px;font-size:13px}
-}
-
-/* ===== DESIGN SYSTEM v2 — Linear/Vercel/Raycast grammar + Tufte =====
-   Principles documented in docs/DESIGN.md. This layer intentionally
-   overrides earlier decorative styling: near-monochrome canvas, hairline
-   borders, one accent, semantic color only where it carries meaning. */
+/* SENTINEL V2 — calm shell, dense data.
+   Reference study: docs/DESIGN.md (DexScreener / Bubblemaps / RugCheck /
+   Linear / Raycast). Near-black canvas, white/gray hierarchy, hairlines,
+   ONE accent, semantic green/red only where data carries meaning. */
 :root{
- --bg:#0a0a0b; --panel:#111113; --panel2:#141416;
- --line:rgba(255,255,255,.08); --line-strong:rgba(255,255,255,.14);
- --txt:rgba(255,255,255,.92); --mut:rgba(255,255,255,.55); --faint:rgba(255,255,255,.38);
- --vio:#8b5cf6; --accent:#8b5cf6; --teal:#2fbf8f; --green:#2fbf8f;
- --amber:#e0a63c; --red:#e5536b; --blue:#8b5cf6;
- --radius:12px; --shadow:none;
+ --bg:#08090a; --bg2:#0c0d0e; --panel:#101112; --panel2:#151617; --panel3:#1a1b1c;
+ --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+ --txt:rgba(255,255,255,.94); --mut:rgba(255,255,255,.56); --faint:rgba(255,255,255,.38);
+ --accent:#8b7cff; --green:#3fb97f; --red:#e5536b; --amber:#d9a441;
+ --r:14px; --ease:cubic-bezier(.25,.1,.25,1); --spring:cubic-bezier(.34,1.4,.64,1);
  --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
- --ease:cubic-bezier(.25,.1,.25,1); --spring:cubic-bezier(.34,1.56,.64,1);
 }
-body{background:var(--bg);font:400 14px/1.55 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.wrap{max-width:1200px;padding:40px 24px 72px}
-/* Typography: 1.25 type scale, negative tracking on headings */
-h1{font-size:32px;font-weight:650;letter-spacing:-.03em;text-transform:none}
-h1 .cat{filter:none}
-h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
-h3{font-size:14px;font-weight:600;letter-spacing:-.01em}
-.tag{font-size:16px;line-height:1.7;color:var(--mut);letter-spacing:-.01em;max-width:580px;margin-top:14px}
-.tag b{color:var(--txt);font-weight:600}
-.sub{font-size:13px;color:var(--mut)}
-.sym,.src{font-size:12px;color:var(--faint)}
-.kv,.flags,table,.axisrow,.outbar{font-size:13px} /* dense data rows */
-.kv b,.acc .big,td,th{font-variant-numeric:tabular-nums}
-.mono,.src{font-family:var(--mono);font-size:12px}
-.acc .big{font-size:36px;font-weight:650;letter-spacing:-.03em;color:var(--txt)}
-.step .n{font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
-/* Chrome sparse, content dense: flat panels, hairlines, no heavy shadow */
-.card,.panel,.acc,.step,.skel,table{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
-.card{padding:16px;transition:border-color 150ms var(--ease),background 150ms var(--ease)}
-.card:hover{transform:none;border-color:var(--line-strong);background:var(--panel2);box-shadow:none}
-.panel,.acc{padding:20px;box-shadow:none}
-.step{padding:16px}
-.grid{gap:12px}.cols,.cols2,.how{gap:12px}
-section{margin-top:56px}
-th{font-size:11px;letter-spacing:.06em;color:var(--faint);font-weight:550}
-td{border-bottom:1px solid var(--line)}
-/* Single accent; semantic verdict colors only, never color alone (icon+text) */
-button{background:var(--accent);border-radius:8px;padding:9px 16px;font-size:13px;font-weight:550;letter-spacing:-.01em;transition:opacity 150ms var(--ease),transform 150ms var(--ease)}
-button:hover{opacity:.88}button:active{transform:scale(.98)}
-button.ghost,select{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;font-size:13px}
-.badge{font-size:11px;font-weight:600;letter-spacing:.04em;padding:2px 8px}
-.CLEAR{background:rgba(47,191,143,.12);color:var(--green);border-color:rgba(47,191,143,.35)}
-.WATCH{background:rgba(224,166,60,.12);color:var(--amber);border-color:rgba(224,166,60,.35)}
-.AVOID{background:rgba(229,83,107,.12);color:var(--red);border-color:rgba(229,83,107,.35)}
-.CLEAR::before{content:"✓ "}.WATCH::before{content:"! "}.AVOID::before{content:"✕ "}
-.mode{background:transparent;color:var(--mut);border-color:var(--line)}
-.mode::before{content:""}
-.flags li{color:rgba(255,255,255,.72);border-top:1px solid var(--line)}
-.flags li.ok{color:var(--green)}
-.gloss>span{background:transparent;border-color:var(--line);font-size:12px}
-.gloss .tip{background:#1a1a1d;border-color:var(--line-strong);box-shadow:0 8px 24px rgba(0,0,0,.5)}
-.gloss .tip::after{border-top-color:#1a1a1d}
-dialog{background:#141416;border:1px solid var(--line-strong);border-radius:16px;box-shadow:0 24px 64px rgba(0,0,0,.6)}
-dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
-.riskbar{height:4px;background:rgba(255,255,255,.08)} /* data-ink: thin, honest */
-.riskbar i{transition:width 200ms var(--ease)}
-.trace li{border-left:1px solid var(--line);transition:opacity 200ms var(--ease),transform 200ms var(--ease)}
-.trace li::before{width:7px;height:7px;left:-4px;background:var(--bg);border:1px solid var(--faint)}
-.trace li.on::before{background:var(--accent);border-color:var(--accent);box-shadow:none}
-.trace .ep{color:var(--mut);font-family:var(--mono);font-size:12px}
-.stackbar{height:20px;border-color:var(--line);border-radius:6px}
-.legend{font-size:12px;color:var(--faint)}
-footer{border-top:1px solid var(--line);color:var(--faint);font-size:12px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:400 14px/1.55 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(139,124,255,.35)}
 a{color:var(--txt);text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-/* Motion: 150ms micro, 200ms layout, spring modal, 40ms stagger */
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-.card{animation:rise 200ms var(--ease) both}
-.grid .card:nth-child(2){animation-delay:40ms}.grid .card:nth-child(3){animation-delay:80ms}
-.grid .card:nth-child(4){animation-delay:120ms}.grid .card:nth-child(5){animation-delay:160ms}
-.grid .card:nth-child(6){animation-delay:200ms}.grid .card:nth-child(7){animation-delay:240ms}
-.grid .card:nth-child(8){animation-delay:280ms}.grid .card:nth-child(n+9){animation-delay:320ms}
-dialog{animation:pop 240ms var(--spring)}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
-.skel .bar{background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.10),rgba(255,255,255,.04));background-size:200% 100%}
-/* Cmd-K palette */
-#cmdk{padding:0;max-width:560px;width:92vw;overflow:hidden}
-#cmdk input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);font:400 15px var(--font);padding:16px;outline:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 80px}
+.num,td,th,.kv b{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12px;color:var(--faint);word-break:break-all}
+.micro{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.sub{color:var(--mut);font-size:13px;margin:0}
+h2{font-size:24px;font-weight:620;letter-spacing:-.025em;margin:0}
+h3{font-size:14px;font-weight:600;letter-spacing:-.01em;margin:0 0 12px}
+section{margin-top:72px;scroll-margin-top:76px}
+.sec-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:20px;flex-wrap:wrap}
+.sec-head .sub{max-width:560px;margin-top:6px}
+
+/* ---- sticky glass nav ---- */
+nav{position:sticky;top:0;z-index:60;background:rgba(8,9,10,.72);backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.nav-in{max-width:1120px;margin:0 auto;padding:0 24px;height:56px;display:flex;align-items:center;gap:28px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em;font-size:15px;text-decoration:none}
+.logo svg{display:block}
+.nav-links{display:flex;gap:22px;margin-right:auto}
+.nav-links a{color:var(--mut);text-decoration:none;font-size:13px;font-weight:500;transition:color 150ms var(--ease)}
+.nav-links a:hover{color:var(--txt)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--txt);
+ padding:8px 14px;border-radius:999px;font:550 13px var(--font);cursor:pointer;transition:background 150ms var(--ease),transform 150ms var(--ease);white-space:nowrap}
+.btn:hover{background:rgba(255,255,255,.09)} .btn:active{transform:scale(.98)} .btn:disabled{opacity:.5;cursor:wait}
+.btn.primary{background:#fff;color:#08090a;border-color:#fff}
+.btn.primary:hover{background:rgba(255,255,255,.88)}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--mut)}
+
+/* ---- hero: editorial, search-first ---- */
+.hero{padding:88px 0 0;max-width:760px}
+.hero .micro{color:var(--accent)}
+.hero h1{font-size:64px;line-height:1.02;font-weight:650;letter-spacing:-.04em;margin:16px 0 0}
+.hero h1 .dim{color:var(--faint)}
+.hero .lede{font-size:17px;line-height:1.65;color:var(--mut);margin:20px 0 0;max-width:600px}
+.hero .lede b{color:var(--txt);font-weight:600}
+.search{margin-top:36px;display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line2);
+ border-radius:16px;padding:8px 8px 8px 20px;transition:border-color 150ms var(--ease)}
+.search:focus-within{border-color:rgba(139,124,255,.65)}
+.search input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--txt);font:400 16px var(--font)}
+.search input::placeholder{color:var(--faint)}
+.search .btn.primary{padding:12px 22px;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.chip{border:1px solid var(--line);background:none;color:var(--mut);border-radius:999px;padding:5px 12px;
+ font:500 12px var(--font);cursor:pointer;transition:color 150ms,border-color 150ms}
+.chip:hover{color:var(--txt);border-color:var(--line2)}
+#searchMsg{margin-top:12px;font-size:13px;color:var(--amber);min-height:18px}
+.mode-line{display:flex;gap:10px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(63,185,127,.18)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:56px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat{padding:22px 20px 22px 0}
+.stat+.stat{padding-left:20px;border-left:1px solid var(--line)}
+.stat .v{font-size:34px;font-weight:650;letter-spacing:-.03em;line-height:1}
+.stat .l{color:var(--mut);font-size:12.5px;margin-top:8px}
+
+/* ---- verdict pills: semantic only, icon+text ---- */
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:650;letter-spacing:.05em;
+ padding:3px 9px;border-radius:999px;border:1px solid}
+.pill.CLEAR{color:var(--green);background:rgba(63,185,127,.10);border-color:rgba(63,185,127,.35)}
+.pill.WATCH{color:var(--amber);background:rgba(217,164,65,.10);border-color:rgba(217,164,65,.35)}
+.pill.AVOID{color:var(--red);background:rgba(229,83,107,.10);border-color:rgba(229,83,107,.38)}
+.pill.plain{color:var(--mut);background:none;border-color:var(--line)}
+.tape{font-size:12px;font-weight:550;white-space:nowrap}
+.tape.up{color:var(--green)} .tape.dn{color:var(--red)} .tape.flat{color:var(--mut)}
+.chg-up{color:var(--green);font-weight:550}.chg-dn{color:var(--red);font-weight:550}
+
+/* ---- dense ranked patrol table (DexScreener grammar) ---- */
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters .chip[aria-pressed="true"]{color:#08090a;background:#fff;border-color:#fff}
+.tablewrap{border:1px solid var(--line);border-radius:var(--r);overflow:auto;background:var(--panel)}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:940px}
+thead th{position:sticky;top:0;background:var(--bg2);color:var(--faint);font-size:11px;font-weight:600;
+ letter-spacing:.07em;text-transform:uppercase;text-align:right;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:first-child,thead th:nth-child(2){text-align:left}
+thead th:hover{color:var(--txt)}
+tbody td{padding:0 14px;height:44px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+tbody tr{cursor:pointer;transition:background 120ms var(--ease)}
+tbody tr:hover{background:rgba(255,255,255,.035)}
+tbody tr:last-child td{border-bottom:0}
+td.rank{color:var(--faint);text-align:left;width:36px}
+td.tok{text-align:left}
+.tok-in{display:flex;align-items:center;gap:12px}
+.avatar{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+ font-size:11px;font-weight:700;letter-spacing:.02em;color:rgba(255,255,255,.92);border:1px solid var(--line2)}
+.tok .nm{font-weight:600;letter-spacing:-.01em}
+.tok .meta{color:var(--faint);font-size:11.5px}
+.riskcell{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.riskbar{width:56px;height:4px;background:rgba(255,255,255,.09);border-radius:99px;overflow:hidden}
+.riskbar i{display:block;height:100%;border-radius:99px;transition:width 300ms var(--ease)}
+.risknum{font-weight:650;min-width:22px}
+.chev{color:var(--faint)}
+.skelrow td{color:var(--faint);text-align:left}
+
+/* ---- bento market context ---- */
+.bento{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:7px 16px;font-size:13px;color:var(--mut)}
+.kv b{color:var(--txt);font-weight:550;text-align:right}
+canvas{max-width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--faint);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.step .n{font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
+.step h3{margin:10px 0 6px;font-size:15px}
+.step p{margin:0;color:var(--mut);font-size:13px}
+.gloss{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.gloss>span{position:relative;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--mut);cursor:help}
+.gloss>span:hover,.gloss>span:focus-visible{border-color:var(--line2);color:var(--txt)}
+.gloss b{color:var(--txt)}
+.gloss .tip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,4px);width:max-content;max-width:min(270px,82vw);
+ background:var(--panel3);color:var(--txt);border:1px solid var(--line2);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;
+ box-shadow:0 12px 32px rgba(0,0,0,.55);opacity:0;visibility:hidden;pointer-events:none;transition:opacity 150ms var(--ease),transform 150ms var(--ease);z-index:30}
+.gloss>span:first-child .tip{left:0;transform:translate(0,4px)}
+.gloss>span:last-child .tip{left:auto;right:0;transform:translate(0,4px)}
+.gloss>span:hover .tip,.gloss>span:focus .tip,.gloss>span:focus-visible .tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.gloss>span:first-child:hover .tip,.gloss>span:first-child:focus .tip,.gloss>span:last-child:hover .tip,.gloss>span:last-child:focus .tip{transform:translate(0,0)}
+
+/* ---- trace ---- */
+select{background:rgba(255,255,255,.04);color:var(--txt);border:1px solid var(--line2);border-radius:10px;
+ padding:9px 12px;font:500 13px var(--font);max-width:100%}
+.trace{list-style:none;margin:8px 0 0;padding:0}
+.trace li{padding:12px 0 12px 30px;position:relative;border-left:1px solid var(--line);margin-left:6px;opacity:.22;transition:opacity 200ms var(--ease)}
+.trace li.on{opacity:1}
+.trace li::before{content:'';position:absolute;left:-4.5px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--bg);border:1.5px solid var(--faint)}
+.trace li.on::before{background:var(--accent);border-color:var(--accent)}
+.trace .k{font-size:11px;font-weight:650;letter-spacing:.09em;color:var(--txt)}
+.trace .t{color:var(--faint);font-family:var(--mono);font-size:11px;margin-right:10px}
+.trace .body{color:var(--mut);font-size:13px;margin-top:2px}
+.trace .ep{font-family:var(--mono);font-size:12px;color:var(--mut)}
+
+/* ---- comparison / ledger ---- */
+.cols2{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:28px}
+table.cmp,table.ledger{min-width:0}
+table.cmp td,table.ledger td{height:auto;padding:11px 14px;cursor:default}
+table.cmp tbody tr,table.ledger tbody tr{cursor:default}
+td.win{color:var(--green);font-weight:650}
+.axisrow{display:grid;grid-template-columns:104px 1fr 36px;gap:12px;align-items:center;font-size:12.5px;color:var(--mut);margin:7px 0}
+.axisrow b{color:var(--txt);text-align:right}
+.axisrow .riskbar{width:100%}
+.outbar{display:grid;grid-template-columns:130px 1fr 150px;gap:12px;align-items:center;font-size:12.5px;margin:9px 0}
+.outbar .track{height:14px;background:rgba(255,255,255,.05);border-radius:5px;position:relative}
+.outbar .fill{position:absolute;top:0;height:100%;border-radius:5px}
+.stackbar{display:flex;height:20px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px}
+.stackbar div{display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:650;color:#08090a;overflow:hidden;white-space:nowrap;min-width:0}
+.flags{margin:0;padding:0;list-style:none;font-size:13px}
+.flags li{padding:9px 0;border-top:1px solid var(--line);color:rgba(255,255,255,.74)}
+.flags li.ok{color:var(--green)}
+footer{margin-top:88px;border-top:1px solid var(--line);padding-top:24px;color:var(--faint);font-size:12.5px}
+footer p{margin:0 0 10px;max-width:760px}
+
+/* ---- dossier: right-rail terminal panel ---- */
+dialog{border:0;padding:0;color:var(--txt)}
+dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+#dossier{position:fixed;inset:0 0 0 auto;margin:0;width:min(580px,100vw);height:100dvh;max-height:none;
+ background:var(--bg2);border-left:1px solid var(--line2);overflow:auto;animation:slidein 280ms var(--spring)}
+@keyframes slidein{from{transform:translateX(48px);opacity:0}to{transform:none;opacity:1}}
+.dossier-in{padding:28px 28px 40px}
+.dossier-top{display:flex;align-items:flex-start;gap:14px}
+.dossier-top .grow{flex:1;min-width:0}
+.dossier-top h2{font-size:26px}
+.iconbtn{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--mut);
+ font-size:15px;cursor:pointer;transition:color 150ms,border-color 150ms}
+.iconbtn:hover{color:var(--txt);border-color:rgba(255,255,255,.3)}
+.dsec{margin-top:32px}
+.dsec>.micro{display:block;margin-bottom:14px}
+.verdict-line{display:flex;align-items:center;gap:14px;margin-top:20px}
+.verdict-line .riskbar{flex:1;width:auto}
+.big-risk{font-size:30px;font-weight:650;letter-spacing:-.03em;line-height:1}
+#dRadar{margin:0 auto}
+#cmpRadar{margin:0 auto}
+
+/* ---- Cmd-K ---- */
+#cmdk{width:min(560px,92vw);margin:12vh auto auto;background:var(--panel2);border:1px solid var(--line2);
+ border-radius:16px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.65);animation:pop 220ms var(--spring)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+#cmdk input{width:100%;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);
+ font:400 15px var(--font);padding:17px 18px;outline:none}
 #cmdkList{list-style:none;margin:0;padding:6px;max-height:46vh;overflow:auto}
-#cmdkList li{padding:9px 12px;border-radius:8px;font-size:13px;display:flex;justify-content:space-between;gap:16px;cursor:pointer;color:var(--mut)}
+#cmdkList li{padding:10px 12px;border-radius:9px;font-size:13px;display:flex;justify-content:space-between;gap:16px;cursor:pointer;color:var(--mut)}
 #cmdkList li b{color:var(--txt);font-weight:550}
 #cmdkList li.sel{background:rgba(255,255,255,.06);color:var(--txt)}
 #cmdkList .hint{font-family:var(--mono);font-size:11px;color:var(--faint)}
-kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:1px 5px;color:var(--mut);background:rgba(255,255,255,.04)}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:640px){.wrap{padding:24px 16px 48px}h1{font-size:26px}section{margin-top:40px}}
-</style></head><body><div class="wrap">
-<header><div>
-<h1><span class="cat">🐈‍⬛</span> SENTINEL</h1>
-<p class="tag">The pre-trade safety layer for Solana agents.<br>Sentinel patrols new launches 24/7 and returns <b>CLEAR, WATCH, or AVOID</b> — with evidence.<br>Then it grades its own calls, in public.</p>
-<p><span class="badge mode" id="mode">connecting…</span> <span class="badge mode" id="clock"></span></p>
-</div><button id="patrolBtn" aria-label="Run a new Sentinel patrol" onclick="patrol(true)">▶ Run patrol now</button></header>
 
-<div class="acc" id="heroStats" style="margin-top:24px"><div><div class="big" id="hsAcc">—</div><div class="sub">self-graded verdict accuracy</div></div><div><div class="big" style="color:var(--red)" id="hsAvoid">—</div><div class="sub">AVOID calls that actually bled</div></div><div><div class="big" style="color:var(--vio)" id="hsMode">—</div><div class="sub">data mode</div></div><div><div class="big" id="hsScanned" style="color:var(--blue)">—</div><div class="sub">tokens due-diligenced</div></div></div>
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (max-width:900px){.bento{grid-template-columns:1fr}.how{grid-template-columns:1fr}.cols2{grid-template-columns:1fr}
+ .stats{grid-template-columns:1fr 1fr}.stat:nth-child(3){border-left:0;padding-left:0}.nav-links{display:none}}
+@media (max-width:640px){.wrap{padding:0 16px 56px}.hero{padding-top:52px}.hero h1{font-size:40px}
+ section{margin-top:52px}.search{flex-direction:column;align-items:stretch;padding:14px}.search .btn{justify-content:center}
+ .outbar{grid-template-columns:96px 1fr 104px}.dossier-in{padding:22px 18px 36px}}
+</style></head><body>
 
-<div class="how" aria-label="How Sentinel works">
-<div class="step"><div class="n">1 · Patrol</div><h3>Discovers every launch</h3><p>New + trending Solana pools from the CoinGecko API, screened automatically — no human in the loop.</p></div>
-<div class="step"><div class="n">2 · Judge</div><h3>Evidence → verdict</h3><p>Authority, holders, liquidity, tape and Token-2022 traps scored on 6 axes. Honeypots hard-rejected; unknown data never reads as safe.</p></div>
-<div class="step"><div class="n">3 · Prove</div><h3>Grades itself</h3><p>Every call re-checked at +1h/+6h/+24h in a public ledger. Other agents query Sentinel over MCP before they swap.</p></div>
+<nav><div class="nav-in">
+<a class="logo" href="#top" aria-label="Sentinel home">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="rgba(255,255,255,.25)"/><circle cx="12" cy="12" r="6" stroke="rgba(255,255,255,.25)"/><path d="M12 12 L19 5" stroke="#8b7cff" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="8.5" r="2" fill="#e5536b"/><circle cx="12" cy="12" r="1.6" fill="#fff"/></svg>
+Sentinel</a>
+<div class="nav-links">
+<a href="#patrol">Patrol</a><a href="#market">Market</a><a href="#trace-sec">Trace</a><a href="#compare">Compare</a><a href="#ledger-sec">Ledger</a>
 </div>
+<button class="btn" id="cmdkBtn" aria-label="Open command palette">Search <kbd>⌘K</kbd></button>
+<button class="btn primary" id="patrolBtn" aria-label="Run a new Sentinel patrol" onclick="patrol(true)">Run patrol</button>
+</div></nav>
+
+<div class="wrap" id="top">
+<header class="hero">
+<span class="micro">Autonomous rug-radar · Solana · CoinGecko data</span>
+<h1>Know if it's a rug.<br><span class="dim">Before you swap.</span></h1>
+<p class="lede">Sentinel patrols new Solana launches 24/7 and returns <b>CLEAR, WATCH, or AVOID</b> — with evidence on every call. Then it grades itself, in public.</p>
+<form class="search" id="searchForm" role="search">
+<input id="searchInput" type="text" placeholder="Search a token — symbol, name, or mint…" aria-label="Search a token by symbol, name, or mint" autocomplete="off">
+<button class="btn primary" type="submit">Check token</button>
+</form>
+<div class="chips" id="quickChips"><span class="micro" style="letter-spacing:.04em">Trending now</span></div>
+<p id="searchMsg" role="status"></p>
+<div class="mode-line"><span class="dot" aria-hidden="true"></span><span class="sub" id="mode">Connecting…</span><span class="sub" id="clock"></span></div>
+</header>
+
+<div class="stats" id="heroStats">
+<div class="stat"><div class="v" id="hsAcc">—</div><div class="l">Self-graded verdict accuracy</div></div>
+<div class="stat"><div class="v" id="hsAvoid">—</div><div class="l">AVOID calls that actually bled</div></div>
+<div class="stat"><div class="v" id="hsScanned">—</div><div class="l">Tokens due-diligenced</div></div>
+<div class="stat"><div class="v" id="hsMode">—</div><div class="l">Data mode</div></div>
+</div>
+
+<section id="patrol">
+<div class="sec-head"><div><span class="micro">Live patrol</span>
+<h2 id="feedTitle" style="margin-top:8px">Trending Solana pools, judged</h2>
+<p class="sub" id="feedSub">Ranked by patrol order. Click any row for the full dossier — radar, bubble map, exit curve, decision trace. Scores and verdicts are Sentinel's own computation.</p></div>
+<div class="filters" id="filters" role="group" aria-label="Filter by verdict">
+<button class="chip" data-f="ALL" aria-pressed="true">All</button>
+<button class="chip" data-f="CLEAR" aria-pressed="false">✓ Clear</button>
+<button class="chip" data-f="WATCH" aria-pressed="false">! Watch</button>
+<button class="chip" data-f="AVOID" aria-pressed="false">✕ Avoid</button>
+</div></div>
+<div class="tablewrap"><table aria-label="Live patrol verdicts">
+<thead><tr>
+<th data-sort="rank">#</th><th data-sort="name">Token</th><th data-sort="verdict">Verdict</th><th data-sort="risk">Risk ↓</th>
+<th data-sort="price">Price</th><th data-sort="chg1h">1h %</th><th data-sort="liq">Liquidity</th><th data-sort="mcap">Mkt cap</th>
+<th data-sort="top10">Top-10</th><th data-sort="tape">Tape 1h</th><th data-sort="gt">GT</th><th data-sort="conf">Conf.</th><th></th>
+</tr></thead>
+<tbody id="feed" aria-busy="true"><tr class="skelrow"><td colspan="13">Patrolling Solana pools…</td></tr></tbody>
+</table></div>
 <div class="gloss" aria-label="Verdict glossary">
 <span tabindex="0" aria-describedby="tip-clear"><b style="color:var(--green)">CLEAR</b> no major rug mechanics<span class="tip" role="tooltip" id="tip-clear">No major rug mechanics detected in the evidence. Still not financial advice.</span></span>
 <span tabindex="0" aria-describedby="tip-watch"><b style="color:var(--amber)">WATCH</b> mixed evidence — wait<span class="tip" role="tooltip" id="tip-watch">Mixed or incomplete evidence. Wait, or size tiny. WATCH is a wait signal, not a bet, so it is not graded.</span></span>
@@ -212,58 +268,87 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);b
 <span tabindex="0" aria-describedby="tip-confidence"><b>Confidence</b> = data completeness<span class="tip" role="tooltip" id="tip-confidence">Confidence measures data completeness, not certainty. More endpoints fetched = higher confidence.</span></span>
 <span tabindex="0" aria-describedby="tip-risk"><b>Risk</b> 0–100, Sentinel's computation<span class="tip" role="tooltip" id="tip-risk">Risk 0–100 is Sentinel's own computation from cited evidence, not a CoinGecko field.</span></span>
 </div>
+</section>
 
-<section><h2>Market context — what the patrol sees</h2>
-<p class="sub">Verdict distribution and risk-score histogram across every token Sentinel has due-diligenced in this view (live snapshot + labeled demo fixtures on the static build). When AVOID starts clustering, launch quality is deteriorating — that shift is the signal.</p>
-<div class="cols">
-<div class="panel"><h3 style="margin-top:0">Verdict distribution</h3><canvas id="donut" role="img" aria-label="Donut chart of verdict distribution" width="300" height="230"></canvas><div class="legend" id="donutLegend"></div></div>
-<div class="panel"><h3 style="margin-top:0">Risk-score histogram</h3><canvas id="hist" role="img" aria-label="Histogram of risk scores" width="460" height="230"></canvas><div class="legend"><span><i style="background:var(--green)"></i>CLEAR &lt;15</span><span><i style="background:var(--amber)"></i>WATCH 15–44</span><span><i style="background:var(--red)"></i>AVOID ≥45</span></div></div>
-<div class="panel"><h3 style="margin-top:0">Patrol telemetry</h3><div class="kv" id="telemetry"></div></div>
-</div></section>
+<section id="demoSection" style="display:none">
+<div class="sec-head"><div><span class="micro">Demo fixtures</span>
+<h2 style="margin-top:8px">Hard-rejects, on purpose</h2>
+<p class="sub">Clearly-labeled DEMO data (fictional tokens) showing AVOID / hard-reject behaviour the live trending feed didn't contain on 2026-12-12. The decision ledger below is this demo ledger.</p></div></div>
+<div class="tablewrap"><table aria-label="Demo fixture verdicts">
+<thead><tr><th>#</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Price</th><th>1h %</th><th>Liquidity</th><th>Mkt cap</th><th>Top-10</th><th>Tape 1h</th><th>GT</th><th>Conf.</th><th></th></tr></thead>
+<tbody id="demoFeed"></tbody></table></div>
+</section>
 
-<section><h2>Agent decision trace</h2>
-<p class="sub">Every verdict leaves a paper trail. Replay one: discover → screen → evidence, endpoint by endpoint → score → verdict → ledger.</p>
-<div class="panel">
-<p style="margin-top:0"><label class="sym" for="traceSel">Token</label> <select id="traceSel" aria-label="Token for decision trace" onchange="runTrace()"></select> <button class="ghost" onclick="runTrace()">↻ Replay trace</button></p>
-<ol class="trace" id="trace"></ol>
-</div></section>
-
-<section><h2 id="feedTitle">Live patrol feed</h2><p class="sub" id="feedSub">New + trending Solana pools, due-diligenced automatically. Mini radar = 6-axis risk breakdown. Click a token for its full dossier. Risk scores &amp; verdicts are Sentinel's own computation.</p>
-<div class="grid" id="feed" aria-busy="true"><div class="skel">Patrolling Solana pools…<div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div><div class="skel">Patrolling Solana pools…<div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div><div class="skel">Patrolling Solana pools…<div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div></div></section>
-
-<section id="demoSection" style="display:none"><h2>Demo fixtures — hard-reject &amp; ledger examples</h2><p class="sub">Clearly-labeled DEMO data (fictional tokens) showing AVOID / hard-reject behaviour the live trending feed didn't contain on 2026-12-12. The decision ledger below is this demo ledger.</p>
-<div class="grid" id="demoFeed"></div></section>
-
-<section><h2>Token comparison</h2>
-<p class="sub">Side-by-side due diligence. Radar overlay: bigger shape = more risk on that axis. Winner per metric highlighted.</p>
-<div class="panel">
-<p style="margin-top:0"><label class="sym" for="cmpA">Token A</label> <select id="cmpA" aria-label="Comparison token A" onchange="renderCompare()"></select> <b>vs</b> <label class="sym" for="cmpB">Token B</label> <select id="cmpB" aria-label="Comparison token B" onchange="renderCompare()"></select></p>
-<div class="cols2"><div><canvas id="cmpRadar" role="img" aria-label="Radar overlay comparing two tokens across six risk axes" width="340" height="340"></canvas><div class="legend" id="cmpLegend"></div></div>
-<div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Metric</th><th id="cmpNameA">A</th><th id="cmpNameB">B</th></tr></thead><tbody id="cmpTable"></tbody></table></div></div>
-</div></section>
-
-<section><h2>Decision ledger — the agent grades itself</h2>
-<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR is correct only if it held up. <b>Confidence calibration:</b> confidence = data completeness, not certainty — live verdicts at 0.36–0.55 reflect a trending+info patrol; full patrols (holders, trades, GoPlus) raise it. Bands get recalibrated against graded outcomes.</p>
-<div class="acc" id="acc" aria-busy="true"><div class="sub">Loading decision ledger…</div></div>
-<div class="cols" style="margin-top:16px">
-<div class="panel"><h3 style="margin-top:0">Backtest — graded outcomes (+24h price)</h3><div id="outcomeBars"></div><p class="sub" style="margin:8px 0 0">Demo ledger outcomes are simulated and labeled; live verdicts grade as their windows mature.</p></div>
-<div class="panel"><h3 style="margin-top:0">Accuracy by verdict type</h3><canvas id="accChart" role="img" aria-label="Accuracy by verdict type chart" width="440" height="220"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>correct</span><span><i style="background:#3a3a55"></i>graded total</span></div></div>
+<section id="market">
+<div class="sec-head"><div><span class="micro">Market context</span>
+<h2 style="margin-top:8px">What the patrol sees</h2>
+<p class="sub">Verdict distribution and risk histogram across every token due-diligenced in this view (live snapshot + labeled demo fixtures on the static build). When AVOID clusters, launch quality is deteriorating — that shift is the signal.</p></div></div>
+<div class="bento">
+<div class="panel"><h3>Verdict distribution</h3><canvas id="donut" role="img" aria-label="Donut chart of verdict distribution" width="300" height="230"></canvas></div>
+<div class="panel"><h3>Risk-score histogram</h3><canvas id="hist" role="img" aria-label="Histogram of risk scores" width="460" height="230"></canvas>
+<div class="legend"><span><i style="background:var(--green)"></i>CLEAR &lt;15</span><span><i style="background:var(--amber)"></i>WATCH 15–44</span><span><i style="background:var(--red)"></i>AVOID ≥45</span></div></div>
+<div class="panel"><h3>Patrol telemetry</h3><div class="kv" id="telemetry"></div></div>
 </div>
-<div style="overflow-x:auto;margin-top:16px"><table><thead><tr><th>When</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Outcome (+24h)</th><th>Grade</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
+<div class="how" aria-label="How Sentinel works">
+<div class="step"><div class="n">1 · Patrol</div><h3>Discovers every launch</h3><p>New + trending Solana pools from the CoinGecko API, screened automatically — no human in the loop.</p></div>
+<div class="step"><div class="n">2 · Judge</div><h3>Evidence → verdict</h3><p>Authority, holders, liquidity, tape and Token-2022 traps scored on 6 axes. Honeypots hard-rejected; unknown data never reads as safe.</p></div>
+<div class="step"><div class="n">3 · Prove</div><h3>Grades itself</h3><p>Every call re-checked at +1h/+6h/+24h in a public ledger. Other agents query Sentinel over MCP before they swap.</p></div>
+</div>
+</section>
+
+<section id="trace-sec">
+<div class="sec-head"><div><span class="micro">Decision trace</span>
+<h2 style="margin-top:8px">Every verdict leaves a paper trail</h2>
+<p class="sub">Replay one: discover → screen → evidence, endpoint by endpoint → score → verdict → ledger.</p></div>
+<div><label class="micro" for="traceSel">Token&nbsp;</label> <select id="traceSel" aria-label="Token for decision trace" onchange="runTrace()"></select>
+<button class="btn" onclick="runTrace()">Replay</button></div></div>
+<div class="panel"><ol class="trace" id="trace"></ol></div>
+</section>
+
+<section id="compare">
+<div class="sec-head"><div><span class="micro">Comparison</span>
+<h2 style="margin-top:8px">Side-by-side due diligence</h2>
+<p class="sub">Radar overlay: bigger shape = more risk on that axis. Winner per metric highlighted.</p></div>
+<div><select id="cmpA" aria-label="Comparison token A" onchange="renderCompare()"></select> <span class="sub">vs</span>
+<select id="cmpB" aria-label="Comparison token B" onchange="renderCompare()"></select></div></div>
+<div class="panel cols2">
+<div><canvas id="cmpRadar" role="img" aria-label="Radar overlay comparing two tokens across six risk axes" width="340" height="340"></canvas>
+<div class="legend" id="cmpLegend"></div></div>
+<div class="tablewrap" style="border:0"><table class="cmp"><thead><tr><th style="text-align:left">Metric</th><th id="cmpNameA">A</th><th id="cmpNameB">B</th></tr></thead><tbody id="cmpTable"></tbody></table></div>
+</div>
+</section>
+
+<section id="ledger-sec">
+<div class="sec-head"><div><span class="micro">Decision ledger</span>
+<h2 style="margin-top:8px">The agent grades itself</h2>
+<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR only if it held. Confidence = data completeness, not certainty — live verdicts at 0.36–0.55 reflect a trending+info patrol; full patrols raise it.</p></div></div>
+<div class="stats" id="acc" aria-busy="true" style="margin-top:0"><div class="stat"><div class="l">Loading decision ledger…</div></div></div>
+<div class="bento" style="grid-template-columns:1.3fr 1fr;margin-top:12px">
+<div class="panel"><h3>Backtest — graded outcomes (+24h price)</h3><div id="outcomeBars"></div>
+<p class="sub" style="margin-top:10px">Demo ledger outcomes are simulated and labeled; live verdicts grade as their windows mature.</p></div>
+<div class="panel"><h3>Accuracy by verdict type</h3><canvas id="accChart" role="img" aria-label="Accuracy by verdict type chart" width="440" height="220"></canvas>
+<div class="legend"><span><i style="background:var(--green)"></i>correct</span><span><i style="background:rgba(255,255,255,.16)"></i>graded total</span></div></div>
+</div>
+<div class="tablewrap" style="margin-top:12px"><table class="ledger" aria-label="Decision ledger entries">
+<thead><tr><th style="text-align:left">When</th><th style="text-align:left">Token</th><th>Verdict</th><th>Risk</th><th style="text-align:left">Outcome (+24h)</th><th style="text-align:left">Grade</th></tr></thead>
+<tbody id="ledger"></tbody></table></div>
+</section>
 
 <footer>
-<p><b>Data provided by CoinGecko</b> — market, pool, holder and trade data via the CoinGecko API, attributed per CoinGecko's attribution guide. Verdicts, risk scores, breakdowns and accuracy are Sentinel's own computation, not CoinGecko fields. Not financial advice.</p>
-<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_ledger &nbsp;|&nbsp; Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).<span id="pagesNote"></span> · <a href="https://github.com/Heryp0401/sentinel" style="color:var(--blue)">GitHub repo</a> · <a href="https://heryp0401.github.io/sentinel/demo.mp4" style="color:var(--blue)">Demo video (77s)</a></p>
-</footer></div>
+<p><b style="color:var(--mut)">Data provided by CoinGecko</b> — market, pool, holder and trade data via the CoinGecko API, attributed per CoinGecko's attribution guide. Verdicts, risk scores, breakdowns and accuracy are Sentinel's own computation, not CoinGecko fields. Not financial advice.</p>
+<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_ledger · Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).<span id="pagesNote"></span> · <a href="https://github.com/Heryp0401/sentinel">GitHub repo</a> · <a href="https://heryp0401.github.io/sentinel/demo.mp4">Demo video (77s)</a></p>
+</footer>
+</div>
 
-<dialog id="dossier" aria-label="Token dossier"><div id="dossierBody"></div><p style="text-align:right"><button onclick="dossier.close()" aria-label="Close dossier">Close</button></p></dialog>
-
+<dialog id="dossier" aria-label="Token dossier"><div class="dossier-in" id="dossierBody"></div></dialog>
 <dialog id="cmdk" aria-label="Command palette"><input id="cmdkInput" type="text" placeholder="Search tokens or actions…" aria-label="Search tokens or actions" autocomplete="off"><ul id="cmdkList" role="listbox"></ul></dialog>
 <script>
 /*__PAGES_SNAPSHOT__*/
 const PAGES = typeof LIVE_SNAPSHOT !== 'undefined' && LIVE_SNAPSHOT !== null;
-const $=id=>document.getElementById(id), fmt$=v=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<1?6:0});
-const riskColor=r=>r>=45?'#ff4d6d':r>=15?'#ffb020':'#14f195';
+const $=id=>document.getElementById(id);
+const fmt$=v=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<1?6:0});
+const fmtBig=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':fmt$(v);
+const riskColor=r=>r>=45?'#e5536b':r>=15?'#d9a441':'#3fb97f';
 const chg=v=>v==null?'—':`<span class="${v>=0?'chg-up':'chg-dn'}">${v>0?'+':''}${v.toFixed(1)}%</span>`;
 const AXES=[['authority','Authority'],['concentration','Concentration'],['liquidity','Liquidity'],['age','Pool age'],['flow','Flow / wash'],['dataGaps','Data gaps']];
 const AXIS_CODES={authority:['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'],
@@ -283,269 +368,309 @@ function breakdownOf(v){
   }
   return out;
 }
-let ALL=[], FEED=[], LEDGER=null;
+let ALL=[], FEED=[], DEMO=[], FILTER='ALL', SORT=null;
 
-/* ---------- hand-rolled charts (canvas, zero libs) ---------- */
-function radar(cv, series, size, animate=false){
-  if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){ const t0=performance.now(); const step=now=>{const k=Math.min(1,(now-t0)/650); drawRadar(cv,series.map(s=>({color:s.color,values:Object.fromEntries(Object.entries(s.values).map(([a,b])=>[a,b*k]))})),size); if(k<1)requestAnimationFrame(step);}; requestAnimationFrame(step); return; }
+/* ---------- charts (canvas, zero libs, Tufte: direct labels, honest axes) ---------- */
+function radar(cv,series,size,animate=false){
+  if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const t0=performance.now();
+    const step=now=>{const k=Math.min(1,(now-t0)/600);
+      drawRadar(cv,series.map(s=>({color:s.color,values:Object.fromEntries(Object.entries(s.values).map(([a,b])=>[a,b*k]))})),size);
+      if(k<1)requestAnimationFrame(step);};
+    requestAnimationFrame(step); return;
+  }
   drawRadar(cv,series,size);
 }
-function drawRadar(cv, series, size){
+function drawRadar(cv,series,size){
   const dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=size*dpr; cv.height=size*dpr;
-  cv.style.width=size+'px'; cv.style.height=size+'px'; cv.style.aspectRatio='1/1';
+  cv.width=size*dpr; cv.height=size*dpr; cv.style.width=size+'px'; cv.style.height=size+'px';
   const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
-  const W=size, H=size, cx=W/2, cy=H/2, R=Math.min(W,H)/2-(size>200?52:26);
-  ctx.clearRect(0,0,W,H); ctx.font=(size>200?12:9)+'px system-ui'; ctx.textAlign='center';
+  const cx=size/2, cy=size/2, R=size/2-54;
+  ctx.clearRect(0,0,size,size); ctx.font='11px system-ui'; ctx.textAlign='center';
   for(let ring=1;ring<=4;ring++){
     ctx.beginPath();
-    AXES.forEach((_,i)=>{const a=-Math.PI/2+i*Math.PI/3, x=cx+Math.cos(a)*R*ring/4, y=cy+Math.sin(a)*R*ring/4; i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
-    ctx.closePath(); ctx.strokeStyle='#2c2c48'; ctx.stroke();
+    AXES.forEach((_,i)=>{const a=-Math.PI/2+i*Math.PI/3,x=cx+Math.cos(a)*R*ring/4,y=cy+Math.sin(a)*R*ring/4;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath(); ctx.strokeStyle='rgba(255,255,255,.09)'; ctx.stroke();
   }
   AXES.forEach(([key,label],i)=>{
     const a=-Math.PI/2+i*Math.PI/3;
-    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R); ctx.strokeStyle='#2c2c48'; ctx.stroke();
-    if(size>200){ctx.fillStyle='#9a9ab5'; ctx.fillText(label, cx+Math.cos(a)*(R+30), cy+Math.sin(a)*(R+18)+4);}
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);
+    ctx.strokeStyle='rgba(255,255,255,.09)'; ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.5)';
+    ctx.fillText(label.toUpperCase(),cx+Math.cos(a)*(R+34),cy+Math.sin(a)*(R+22)+4);
   });
   for(const s of series){
     ctx.beginPath();
-    AXES.forEach(([key],i)=>{const a=-Math.PI/2+i*Math.PI/3, r=R*Math.max(0.02,(s.values[key]||0)/100), x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r; i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
-    ctx.closePath(); ctx.fillStyle=s.color+'44'; ctx.fill(); ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.stroke();
-    AXES.forEach(([key],i)=>{const a=-Math.PI/2+i*Math.PI/3, r=R*Math.max(0.02,(s.values[key]||0)/100);
+    AXES.forEach(([key],i)=>{const a=-Math.PI/2+i*Math.PI/3,r=R*Math.max(.02,(s.values[key]||0)/100),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.closePath(); ctx.fillStyle=s.color+'2e'; ctx.fill(); ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.stroke();
+    AXES.forEach(([key],i)=>{const a=-Math.PI/2+i*Math.PI/3,r=R*Math.max(.02,(s.values[key]||0)/100);
       ctx.beginPath(); ctx.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,3,0,7); ctx.fillStyle=s.color; ctx.fill();});
   }
 }
-function donut(cv, counts){
+function donut(cv,counts){
   const ctx=cv.getContext('2d'), total=counts.reduce((a,c)=>a+c.n,0)||1;
-  let a=-Math.PI/2; const cx=110, cy=115, R=88, r=54;
+  let a=-Math.PI/2; const cx=104,cy=115,R=86,r=56;
   ctx.clearRect(0,0,cv.width,cv.height);
   for(const c of counts){
     const sweep=c.n/total*Math.PI*2;
     ctx.beginPath(); ctx.arc(cx,cy,R,a,a+sweep); ctx.arc(cx,cy,r,a+sweep,a,true); ctx.closePath();
     ctx.fillStyle=c.color; ctx.fill(); a+=sweep;
   }
-  ctx.fillStyle='#e8e8f2'; ctx.font='800 30px system-ui'; ctx.textAlign='center'; ctx.fillText(total,cx,cy+2);
-  ctx.fillStyle='#9a9ab5'; ctx.font='12px system-ui'; ctx.fillText('tokens scanned',cx,cy+22);
-  ctx.textAlign='left'; ctx.font='14px system-ui';
-  counts.forEach((c,i)=>{ctx.fillStyle=c.color; ctx.fillRect(225,72+i*34,13,13);
-    ctx.fillStyle='#e8e8f2'; ctx.fillText(`${c.label}  ${c.n} (${Math.round(c.n/total*100)}%)`,246,84+i*34);});
+  ctx.fillStyle='rgba(255,255,255,.94)'; ctx.font='650 30px system-ui'; ctx.textAlign='center'; ctx.fillText(total,cx,cy+2);
+  ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='11px system-ui'; ctx.fillText('TOKENS SCANNED',cx,cy+22);
+  ctx.textAlign='left'; ctx.font='13px system-ui';
+  counts.forEach((c,i)=>{ctx.fillStyle=c.color; ctx.fillRect(216,74+i*34,10,10);
+    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText(`${c.label}  ${c.n} (${Math.round(c.n/total*100)}%)`,236,84+i*34);});
 }
-function histogram(cv, risks){
+function histogram(cv,risks){
   const ctx=cv.getContext('2d'), bins=Array(10).fill(0);
   risks.forEach(r=>bins[Math.min(9,Math.floor(r/10))]++);
-  const max=Math.max(...bins,1), W=cv.width, H=cv.height, base=H-34, bw=(W-30)/10;
+  const max=Math.max(...bins,1), W=cv.width,H=cv.height,base=H-36,bw=(W-28)/10;
   ctx.clearRect(0,0,W,H); ctx.font='11px system-ui'; ctx.textAlign='center';
   bins.forEach((n,i)=>{
-    const h=(base-24)*n/max, x=16+i*bw;
-    ctx.fillStyle=i*10>=45?'#ff4d6d':i*10>=10?'#ffb020':'#14f195';
-    ctx.fillRect(x+3,base-h,bw-6,h);
-    ctx.fillStyle='#e8e8f2'; if(n)ctx.fillText(n,x+bw/2,base-h-6);
-    ctx.fillStyle='#9a9ab5'; ctx.fillText(i*10,x+bw/2,base+16);
+    const h=(base-26)*n/max,x=14+i*bw;
+    ctx.fillStyle=riskColor(i*10+5);
+    if(h>0){ctx.beginPath(); ctx.roundRect(x+3,base-h,bw-6,h,[3,3,0,0]); ctx.fill();}
+    ctx.fillStyle='rgba(255,255,255,.9)'; if(n)ctx.fillText(n,x+bw/2,base-h-7);
+    ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fillText(i*10,x+bw/2,base+17);
   });
-  ctx.strokeStyle='#2c2c48'; ctx.beginPath(); ctx.moveTo(10,base); ctx.lineTo(W-6,base); ctx.stroke();
-  ctx.fillStyle='#9a9ab5'; ctx.fillText('risk score →',W/2,H-4);
+  ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.beginPath(); ctx.moveTo(8,base); ctx.lineTo(W-4,base); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fillText('RISK SCORE →',W/2,H-4);
 }
-function slippageChart(cv, v){
-  const dpr=Math.min(2,window.devicePixelRatio||1), W=420, H=230;
-  cv.width=W*dpr; cv.height=H*dpr; const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pad=44, padR=52, base=H-36;
+function slippageChart(cv,v){
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=460,H=220;
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.width='100%';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pad=42,padR=54,base=H-34;
   ctx.clearRect(0,0,W,H); ctx.font='11px system-ui';
   const reserve=v.evidence?.reserveUsd;
   const pts=[[100,v.exitSlippage?.usd100],[1000,v.exitSlippage?.usd1000],[10000,v.exitSlippage?.usd10000]].filter(([,y])=>y!=null);
-  if(!reserve && !pts.length){ctx.fillStyle='#9a9ab5'; ctx.textAlign='center'; ctx.fillText('Exit curve unknown — reserve not in this patrol snapshot',W/2,H/2); return;}
-  const X=x=>pad+(Math.log10(x)-2)/2*(W-pad-padR), Y=y=>base-Math.min(1,y)*(base-22);
-  ctx.strokeStyle='#2c2c48'; ctx.beginPath(); ctx.moveTo(pad,12); ctx.lineTo(pad,base); ctx.lineTo(W-padR+18,base); ctx.stroke();
-  ctx.fillStyle='#9a9ab5'; ctx.textAlign='right';
-  [0,.25,.5,.75,1].forEach(g=>{ctx.fillText(Math.round(g*100)+'%',pad-6,Y(g)+4);
-    ctx.strokeStyle='#1e1e33'; ctx.beginPath(); ctx.moveTo(pad,Y(g)); ctx.lineTo(W-padR+18,Y(g)); ctx.stroke();});
-  ctx.textAlign='center'; [100,1000,10000].forEach(x=>ctx.fillText('$'+x.toLocaleString(),X(x),base+16));
+  if(!reserve&&!pts.length){ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';
+    ctx.fillText('Exit curve unknown — reserve not in this patrol snapshot',W/2,H/2);return;}
+  const X=x=>pad+(Math.log10(x)-2)/2*(W-pad-padR), Y=y=>base-Math.min(1,y)*(base-24);
+  ctx.fillStyle='rgba(255,255,255,.45)'; ctx.textAlign='right';
+  [0,.25,.5,.75,1].forEach(g=>{ctx.fillText(Math.round(g*100)+'%',pad-7,Y(g)+4);
+    ctx.strokeStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(pad,Y(g));ctx.lineTo(W-padR+16,Y(g));ctx.stroke();});
+  ctx.textAlign='center'; [100,1000,10000].forEach(x=>ctx.fillText('$'+x.toLocaleString(),X(x),base+17));
   if(reserve){
     ctx.beginPath();
-    for(let i=0;i<=60;i++){const x=100*Math.pow(100,i/60), y=x/(reserve/2+x); i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));}
-    ctx.strokeStyle='#14c8f1'; ctx.lineWidth=2.5; ctx.stroke();
-    ctx.lineTo(X(10000),base); ctx.lineTo(X(100),base); ctx.closePath(); ctx.fillStyle='#14c8f122'; ctx.fill();
+    for(let i=0;i<=60;i++){const x=100*Math.pow(100,i/60),y=x/(reserve/2+x);i?ctx.lineTo(X(x),Y(y)):ctx.moveTo(X(x),Y(y));}
+    ctx.strokeStyle='#8b7cff'; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.lineTo(X(10000),base); ctx.lineTo(X(100),base); ctx.closePath(); ctx.fillStyle='rgba(139,124,255,.12)'; ctx.fill();
   }
-  pts.forEach(([x,y])=>{ctx.beginPath(); ctx.arc(X(x),Y(y),4.5,0,7); ctx.fillStyle='#ffb020'; ctx.fill();
-    ctx.fillStyle='#e8e8f2'; ctx.fillText((y*100).toFixed(y<.01?2:1)+'%',Math.min(X(x),W-34),Y(y)-10);});
-  ctx.fillStyle='#9a9ab5'; ctx.fillText('value lost selling into pool (constant-product model)',W/2,14);
+  pts.forEach(([x,y])=>{ctx.beginPath();ctx.arc(X(x),Y(y),4.5,0,7);ctx.fillStyle='#fff';ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillText((y*100).toFixed(y<.01?2:1)+'%',Math.min(X(x),W-36),Y(y)-11);});
+  ctx.fillStyle='rgba(255,255,255,.4)'; ctx.fillText('VALUE LOST SELLING INTO POOL (CONSTANT-PRODUCT MODEL)',W/2,13);
 }
 function holderBar(v){
-  const d=v.evidence?.holderDistribution;
-  const segs=[];
-  if(d && (d.band11_20!=null||d.rest!=null)){
-    segs.push(['Top 10',d.top10,'#ff4d6d'],['11–20',d.band11_20,'#ffb020'],['21–40',d.band21_40,'#9945ff'],['Rest',d.rest,'#14f195']);
-  } else if(v.evidence?.top10HolderPct!=null){
-    segs.push(['Top 10',v.evidence.top10HolderPct,'#ff4d6d'],['Rest (split unknown)',100-v.evidence.top10HolderPct,'#3a3a55']);
-  } else return '<p class="sub">Holder distribution unknown — not fetched in this patrol. Unknown is not safe.</p>';
+  const d=v.evidence?.holderDistribution, segs=[];
+  if(d&&(d.band11_20!=null||d.rest!=null))
+    segs.push(['Top 10',d.top10,'#e5536b'],['11–20',d.band11_20,'#d9a441'],['21–40',d.band21_40,'#8b7cff'],['Rest',d.rest,'#3fb97f']);
+  else if(v.evidence?.top10HolderPct!=null)
+    segs.push(['Top 10',v.evidence.top10HolderPct,'#e5536b'],['Rest (split unknown)',100-v.evidence.top10HolderPct,'rgba(255,255,255,.22)']);
+  else return '<p class="sub">Holder distribution unknown — not fetched in this patrol. Unknown is not safe.</p>';
   const known=segs.filter(([,n])=>n!=null);
-  return `<div class="stackbar">${known.map(([l,n,c])=>`<div style="width:${n}%;background:${c}" title="${l}: ${n.toFixed(1)}%">${n>=9?l+' '+n.toFixed(0)+'%':''}</div>`).join('')}</div>
+  return `<div class="stackbar">${known.map(([l,n,c])=>`<div style="width:${n}%;background:${c}" title="${l}: ${n.toFixed(1)}%">${n>=10?l+' '+n.toFixed(0)+'%':''}</div>`).join('')}</div>
   <div class="legend">${known.map(([l,n,c])=>`<span><i style="background:${c}"></i>${l} ${n.toFixed(1)}%</span>`).join('')}</div>`;
 }
-
-/* ---------- tape badge: buy/sell COUNT (tape) beats dollar volume ---------- */
-function tapeBadge(v){
-  const b=v.evidence?.buys1h??v.evidence?.buys24h, s=v.evidence?.sells1h??v.evidence?.sells24h; const win=v.evidence?.buys1h!=null?'1h tape':'24h tape';
-  if(b==null||s==null||b+s===0) return '<span class="badge mode">tape unknown</span>';
+function tapeInfo(v){
+  const b=v.evidence?.buys1h??v.evidence?.buys24h, s=v.evidence?.sells1h??v.evidence?.sells24h;
+  if(b==null||s==null||b+s===0) return null;
   const ratio=b/(b+s);
-  if(ratio>=0.58) return `<span class="badge CLEAR">▲ Accumulating · ${b.toLocaleString()} buys / ${s.toLocaleString()} sells</span>`;
-  if(ratio<=0.42) return `<span class="badge AVOID">▼ Distributing · ${b.toLocaleString()} buys / ${s.toLocaleString()} sells</span>`;
-  return `<span class="badge WATCH">◆ Balanced tape · ${b.toLocaleString()} / ${s.toLocaleString()}</span>`;
+  return {b,s,ratio,kind:ratio>=.58?'up':ratio<=.42?'dn':'flat',
+    label:ratio>=.58?'Accumulating':ratio<=.42?'Distributing':'Balanced'};
 }
-/* ---------- holder bubble map (Bubblemaps-style, canvas) ---------- */
-function bubbleMap(cv, v){
-  const dpr=Math.min(2,window.devicePixelRatio||1), W=420, H=388, CAPTION_H=42;
-  cv.width=W*dpr; cv.height=H*dpr; const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+function tapeCell(v){
+  const t=tapeInfo(v);
+  if(!t) return '<span class="tape flat">—</span>';
+  const icon=t.kind==='up'?'▲':t.kind==='dn'?'▼':'◆';
+  return `<span class="tape ${t.kind}" title="${t.b.toLocaleString()} buys / ${t.s.toLocaleString()} sells (1h)">${icon} ${t.label}</span>`;
+}
+function tapeBadge(v){
+  const t=tapeInfo(v);
+  if(!t) return '<span class="pill plain">tape unknown</span>';
+  const icon=t.kind==='up'?'▲':t.kind==='dn'?'▼':'◆';
+  return `<span class="pill ${t.kind==='up'?'CLEAR':t.kind==='dn'?'AVOID':'WATCH'}">${icon} ${t.label} · ${t.b.toLocaleString()} buys / ${t.s.toLocaleString()} sells</span>`;
+}
+/* holder bubble map — signature visualization, deterministic packing */
+function bubbleMap(cv,v){
+  const dpr=Math.min(2,window.devicePixelRatio||1),W=460,H=380,CAPTION_H=40;
+  cv.width=W*dpr; cv.height=H*dpr; cv.style.width='100%';
+  const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
-  const e=v.evidence||{}, d=e.holderDistribution;
-  const bubbles=[];
-  if(e.top1HolderPct!=null) bubbles.push({label:'Whale #1',share:e.top1HolderPct,color:'#ff4d6d'});
-  if(d?.top10!=null){const rest10=Math.max(0,d.top10-(e.top1HolderPct||0)); bubbles.push({label:'Top 2–10',share:rest10,color:'#ffb020'});}
-  else if(e.top10HolderPct!=null) bubbles.push({label:'Top 10',share:e.top10HolderPct,color:'#ffb020'});
-  if(d?.band11_20!=null) bubbles.push({label:'11–20',share:d.band11_20,color:'#9945ff'});
-  if(d?.band21_40!=null) bubbles.push({label:'21–40',share:d.band21_40,color:'#14c8f1'});
-  if(d?.rest!=null) bubbles.push({label:'Rest / retail',share:d.rest,color:'#14f195'});
-  else if(e.top10HolderPct!=null) bubbles.push({label:'Rest (split unknown)',share:100-e.top10HolderPct,color:'#3a3a55'});
-  if(e.reserveUsd!=null&&e.marketCapUsd) bubbles.push({label:'Pool liquidity',share:Math.min(40,e.reserveUsd/e.marketCapUsd*100),color:'#e8e8f2'});
+  const e=v.evidence||{}, d=e.holderDistribution, bubbles=[];
+  if(e.top1HolderPct!=null) bubbles.push({label:'Whale #1',share:e.top1HolderPct,color:'#e5536b'});
+  if(d?.top10!=null) bubbles.push({label:'Top 2–10',share:Math.max(0,d.top10-(e.top1HolderPct||0)),color:'#d9a441'});
+  else if(e.top10HolderPct!=null) bubbles.push({label:'Top 10',share:e.top10HolderPct,color:'#d9a441'});
+  if(d?.band11_20!=null) bubbles.push({label:'11–20',share:d.band11_20,color:'#8b7cff'});
+  if(d?.band21_40!=null) bubbles.push({label:'21–40',share:d.band21_40,color:'rgba(255,255,255,.75)'});
+  if(d?.rest!=null) bubbles.push({label:'Rest / retail',share:d.rest,color:'#3fb97f'});
+  else if(e.top10HolderPct!=null) bubbles.push({label:'Rest (split unknown)',share:100-e.top10HolderPct,color:'rgba(255,255,255,.35)'});
+  if(e.reserveUsd!=null&&e.marketCapUsd) bubbles.push({label:'Pool liquidity',share:Math.min(40,e.reserveUsd/e.marketCapUsd*100),color:'#ffffff'});
   const known=bubbles.filter(b=>b.share>0);
-  if(!known.length){ctx.fillStyle='#9a9ab5';ctx.font='13px system-ui';ctx.textAlign='center';
+  if(!known.length){ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='13px system-ui';ctx.textAlign='center';
     ctx.fillText('Bubble map unknown — holder distribution not fetched in this patrol',W/2,H/2);return;}
-  // Deterministic packing (radius ~ sqrt(share)): grid-search each bubble
-  // (largest first) for the spot minimising overlap with placed bubbles,
-  // biased toward spread-out anchors. No randomness, so labels are stable
-  // and the top-right pair (Pool liquidity / Rest) can never collide.
   const anchors=[[.27,.40],[.68,.36],[.90,.68],[.11,.76],[.47,.76],[.90,.14],[.11,.14]];
   const placed=[];
   known.sort((a,b)=>b.share-a.share).forEach((b,idx)=>{
-    const r=Math.max(16,Math.sqrt(b.share)*10.5);
-    const [ax,ay]=anchors[idx%anchors.length];
+    const r=Math.max(16,Math.sqrt(b.share)*11), [ax,ay]=anchors[idx%anchors.length];
     let best=null;
     for(let x=r+6;x<=W-r-6;x+=4) for(let y=r+6;y<=H-CAPTION_H-r-4;y+=4){
-      let score=Math.hypot(x-ax*W,y-ay*(H-CAPTION_H))*0.55;
-      for(const p of placed){
-        const gap=Math.hypot(p.x-x,p.y-y)-(p.r+r+10);
-        if(gap<0) score+=gap*gap*14; else score+=Math.max(0,26-gap)*1.6;
-      }
+      let score=Math.hypot(x-ax*W,y-ay*(H-CAPTION_H))*.55;
+      for(const p of placed){const gap=Math.hypot(p.x-x,p.y-y)-(p.r+r+10);
+        score+=gap<0?gap*gap*14:Math.max(0,26-gap)*1.6;}
       if(!best||score<best.score) best={x,y,score};
     }
     placed.push({x:best.x,y:best.y,r,...b});
   });
-  // cluster links between similar-sized bags (bundle signature)
-  ctx.strokeStyle='#ff4d6d88'; ctx.setLineDash([4,4]);
+  ctx.strokeStyle='rgba(229,83,107,.55)'; ctx.setLineDash([4,4]);
   for(let i=0;i<placed.length;i++)for(let j=i+1;j<placed.length;j++){
     const a=placed[i],b=placed[j];
-    if(Math.abs(a.share-b.share)<=2 && a.share>=8){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+    if(Math.abs(a.share-b.share)<=2&&a.share>=8){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
   }
   ctx.setLineDash([]);
-  // Label layout: large bubbles carry pct+label inside. Small bubbles get an
-  // outside label chosen from 8 directions by collision score against every
-  // bubble, every already-placed label box, the canvas edges and the caption.
   const labelBoxes=[];
   const rectHit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
   const circleRectHit=(c,rc)=>{const nx=Math.max(rc.x,Math.min(c.x,rc.x+rc.w)),ny=Math.max(rc.y,Math.min(c.y,rc.y+rc.h));
     return Math.hypot(c.x-nx,c.y-ny)<c.r+2;};
   placed.forEach(b=>{
-    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle=b.color+'33';ctx.fill();
-    ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.stroke();
-    const pct=b.share.toFixed(1)+'%';
-    ctx.textAlign='center';
-    if(b.r>=38){ // roomy bubble: pct + wrapped label inside
-      ctx.fillStyle='#e8e8f2';ctx.font='700 13px system-ui';ctx.fillText(pct,b.x,b.y-2);
-      ctx.font='10.5px system-ui';ctx.fillStyle='#c9c9dd';
-      const words=b.label.split(' '); let line='',ly=b.y+13;
-      words.forEach(w=>{ if(ctx.measureText(line+' '+w).width>b.r*1.7&&line){ctx.fillText(line,b.x,ly);ly+=12;line=w;} else line=line?line+' '+w:w; });
+    ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle=b.color+'2b';ctx.fill();
+    ctx.strokeStyle=b.color;ctx.lineWidth=1.8;ctx.stroke();
+    const pct=b.share.toFixed(1)+'%'; ctx.textAlign='center';
+    if(b.r>=38){
+      ctx.fillStyle='rgba(255,255,255,.95)';ctx.font='650 13px system-ui';ctx.fillText(pct,b.x,b.y-2);
+      ctx.font='10.5px system-ui';ctx.fillStyle='rgba(255,255,255,.65)';
+      const words=b.label.split(' ');let line='',ly=b.y+13;
+      words.forEach(w=>{if(ctx.measureText(line+' '+w).width>b.r*1.7&&line){ctx.fillText(line,b.x,ly);ly+=12;line=w;}else line=line?line+' '+w:w;});
       if(line)ctx.fillText(line,b.x,ly);
-      labelBoxes.push({x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2});
-      return;
+      labelBoxes.push({x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2}); return;
     }
-    if(b.r>=20){ctx.fillStyle='#e8e8f2';ctx.font='700 11px system-ui';ctx.fillText(pct,b.x,b.y+4);}
+    if(b.r>=20){ctx.fillStyle='rgba(255,255,255,.95)';ctx.font='650 11px system-ui';ctx.fillText(pct,b.x,b.y+4);}
     const label=b.label.replace('Rest (split unknown)','Rest')+(b.r>=20?'':' '+pct);
     ctx.font='10.5px system-ui';
-    const tw=ctx.measureText(label).width, lh=13, pad=5;
+    const tw=ctx.measureText(label).width,lh=13,pad=5,SEP=9;
     const dirs=[[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
-    const SEP=9; // minimum clear space between any two label boxes
     let best=null;
     for(const ring of [1,1.7,2.5,3.4]) for(const [dx,dy] of dirs){
-      const cx=b.x+dx*(b.r+tw/2+10)*ring*(dx?1:0), cy=b.y+dy*(b.r+lh/2+9)*ring;
-      const box={x:(dx?cx-tw/2:b.x-tw/2)-pad,y:cy-lh/2-2,w:tw+pad*2,h:lh+4};
-      let score=Math.hypot(box.x+box.w/2-b.x,box.y+box.h/2-b.y)*0.4;
+      const cx=b.x+dx*(b.r+tw/2+10)*ring, cy=b.y+dy*(b.r+lh/2+9)*ring;
+      const box={x:(dx?cx:b.x)-tw/2-pad,y:cy-lh/2-2,w:tw+pad*2,h:lh+4};
+      let score=Math.hypot(box.x+box.w/2-b.x,box.y+box.h/2-b.y)*.4;
       if(box.x<2||box.x+box.w>W-2||box.y<2||box.y+box.h>H-CAPTION_H) score+=20000;
       for(const p of placed) if(circleRectHit(p,box)) score+=4000;
       for(const lb of labelBoxes) if(rectHit({x:lb.x-SEP,y:lb.y-SEP,w:lb.w+SEP*2,h:lb.h+SEP*2},box)) score+=9000;
       if(!best||score<best.score) best={box,score};
     }
     const {box}=best; labelBoxes.push(box);
-    const lx=box.x+box.w/2, ly=box.y+box.h/2+3.5;
-    // leader line from bubble edge to label box
-    const ang=Math.atan2(ly-b.y,lx-b.x);
+    const lx=box.x+box.w/2, ly=box.y+box.h/2+3.5, ang=Math.atan2(ly-b.y,lx-b.x);
     ctx.strokeStyle=b.color;ctx.lineWidth=1;ctx.beginPath();
     ctx.moveTo(b.x+Math.cos(ang)*b.r,b.y+Math.sin(ang)*b.r);
-    ctx.lineTo(Math.max(box.x,Math.min(lx,box.x+box.w)),Math.max(box.y,Math.min(ly,box.y+box.h)));
-    ctx.stroke();
-    ctx.fillStyle='rgba(10,10,18,.78)';
-    ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,5);ctx.fill();
-    ctx.fillStyle='#e2e2f0';ctx.fillText(label,lx,ly);
+    ctx.lineTo(Math.max(box.x,Math.min(lx,box.x+box.w)),Math.max(box.y,Math.min(ly,box.y+box.h)));ctx.stroke();
+    ctx.fillStyle='rgba(8,9,10,.82)';ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,5);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillText(label,lx,ly);
   });
-  const equalBags=known.filter(b=>b.share>=8).length>=3 &&
-    known.some((a,i)=>known.some((b,j)=>j>i&&Math.abs(a.share-b.share)<=2&&a.share>=8));
+  const equalBags=known.some((a,i)=>known.some((b,j)=>j>i&&Math.abs(a.share-b.share)<=2&&a.share>=8));
   ctx.textAlign='left';ctx.font='12px system-ui';
   const caption=equalBags?'⚠ Equal-sized bags linked — possible coordinated cluster':'Bubble size = supply share · dashed links = equal-sized bags';
-  ctx.fillStyle='rgba(10,10,18,.85)';
-  ctx.fillRect(6,H-CAPTION_H+6,Math.min(W-12,ctx.measureText(caption).width+14),20);
-  ctx.fillStyle=equalBags?'#ff4d6d':'#9a9ab5';ctx.fillText(caption,12,H-CAPTION_H+20);
+  ctx.fillStyle='rgba(8,9,10,.88)';ctx.fillRect(6,H-CAPTION_H+6,Math.min(W-12,ctx.measureText(caption).width+14),20);
+  ctx.fillStyle=equalBags?'#e5536b':'rgba(255,255,255,.5)';ctx.fillText(caption,12,H-CAPTION_H+20);
 }
 
-/* ---------- cards / feed ---------- */
-function cardHtml(v,i){
+/* ---------- patrol table ---------- */
+function avatar(v){
+  const initials=(v.symbol||'?').replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'?';
+  let h=0; for(const c of v.symbol||'') h=(h*31+c.charCodeAt(0))%100;
+  const light=22+(h%26);
+  return `<span class="avatar" style="background:hsl(260 12% ${light}%)" aria-hidden="true">${initials}</span>`;
+}
+function rowHtml(v,i){
   const e=v.evidence||{};
-  return `<article class="card" tabindex="0" role="button" aria-label="Open dossier for ${v.name}, verdict ${v.verdict}, risk ${v.risk}" onclick="showDossier('${v.mint}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDossier('${v.mint}')}">
-  <div class="cardtop"><div class="grow">
-    <div style="display:flex;justify-content:space-between;align-items:start"><div><h3>${v.name}</h3><div class="sym">$${v.symbol} · ${v.dex||'solana'} · ${v.mode||''}</div></div>
-    <span class="badge ${v.verdict}">${v.verdict}</span></div>
-    <div class="riskbar"><i data-w="${v.risk}" style="width:0;background:${riskColor(v.risk)}"></i></div>
-    <div class="kv"><span>Risk score</span><b>${v.risk}/100</b><span>Confidence</span><b>${Math.round((v.confidence??0)*100)}%</b>
-    <span>Liquidity</span><b>${fmt$(e.reserveUsd)}</b><span>Top-10 holders</span><b>${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</b>
-    <span>Exit $1k slippage</span><b>${v.exitSlippage?.usd1000==null?'—':(v.exitSlippage.usd1000*100).toFixed(2)+'%'}</b><span>GT Score</span><b>${e.gtScore??'—'}</b>
-    <span>Price</span><b>${fmt$(e.priceUsd)}</b><span>${e.marketCapIsFdv?'FDV':'Market cap'}</span><b>${fmt$(e.marketCapUsd)}</b>
-    <span>Volume 1h / 24h</span><b>${fmt$(e.volume1hUsd)} / ${fmt$(e.volume24hUsd)}</b><span>Price 1h / 24h</span><b>${chg(e.priceChange1hPct)} / ${chg(e.priceChange24hPct)}</b>
-    <span>Unique traders 1h</span><b>${e.uniqueTraders1h?.toLocaleString()??'—'}</b><span>Buyers / sellers 1h</span><b>${e.buyers1h??'—'} / ${e.sellers1h??'—'}</b></div>
-  </div><canvas class="miniRadar" data-mint="${v.mint}" width="118" height="118" role="img" aria-label="6-axis risk radar for ${v.symbol}"></canvas></div>
-  ${v.hardRejects?.length?`<p class="badge AVOID" style="margin-top:10px">⛔ HARD REJECT: ${v.hardRejects.join(' · ')}</p>`:''}
-  <p style="margin:10px 0 0">${tapeBadge(v)}</p>
-  <ul class="flags">${v.flags?.length?v.flags.slice(0,4).map(f=>`<li>⚠ ${f.detail}</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul></article>`;
+  const icon=v.verdict==='CLEAR'?'✓':v.verdict==='WATCH'?'!':'✕';
+  return `<tr tabindex="0" role="button" aria-label="Open dossier for ${v.name}, verdict ${v.verdict}, risk ${v.risk}"
+    onclick="showDossier('${v.mint}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDossier('${v.mint}')}">
+  <td class="rank">${i+1}</td>
+  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol} · ${v.dex||'solana'}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
+  <td><span class="pill ${v.verdict}">${icon} ${v.verdict}</span></td>
+  <td><span class="riskcell"><span class="riskbar"><i style="width:${v.risk}%;background:${riskColor(v.risk)}"></i></span><span class="risknum" style="color:${riskColor(v.risk)}">${v.risk}</span></span></td>
+  <td>${fmt$(e.priceUsd)}</td><td>${chg(e.priceChange1hPct)}</td>
+  <td>${fmtBig(e.reserveUsd)}</td><td>${fmtBig(e.marketCapUsd)}</td>
+  <td>${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</td>
+  <td>${tapeCell(v)}</td><td>${e.gtScore==null?'—':Math.round(e.gtScore)}</td>
+  <td>${Math.round((v.confidence??0)*100)}%</td><td class="chev">›</td></tr>`;
 }
-function drawMiniRadars(){
-  document.querySelectorAll('.miniRadar').forEach(cv=>{
-    const v=ALL.find(x=>x.mint===cv.dataset.mint); if(!v)return;
-    radar(cv,[{values:breakdownOf(v),color:riskColor(v.risk)}],118);
+const SORTKEYS={rank:(v,i)=>i,name:v=>v.name,verdict:v=>v.verdict,risk:v=>v.risk,
+ price:v=>v.evidence?.priceUsd??-1,chg1h:v=>v.evidence?.priceChange1hPct??-999,
+ liq:v=>v.evidence?.reserveUsd??-1,mcap:v=>v.evidence?.marketCapUsd??-1,
+ top10:v=>v.evidence?.top10HolderPct??-1,tape:v=>tapeInfo(v)?.ratio??-1,
+ gt:v=>v.evidence?.gtScore??-1,conf:v=>v.confidence??0};
+function renderFeed(){
+  let rows=FEED.map((v,i)=>({v,i})).filter(({v})=>FILTER==='ALL'||v.verdict===FILTER);
+  if(SORT) rows.sort((a,b)=>{
+    const ka=SORTKEYS[SORT.key](a.v,a.i), kb=SORTKEYS[SORT.key](b.v,b.i);
+    return (typeof ka==='string'?ka.localeCompare(kb):ka-kb)*SORT.dir;
   });
+  $('feed').innerHTML=rows.length?rows.map(({v},i)=>rowHtml(v,i)).join('')
+    :`<tr class="skelrow"><td colspan="13">No ${FILTER} verdicts in this patrol.</td></tr>`;
 }
+document.querySelectorAll('#filters .chip').forEach(c=>c.onclick=()=>{
+  FILTER=c.dataset.f;
+  document.querySelectorAll('#filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));
+  renderFeed();
+});
+document.querySelectorAll('thead th[data-sort]').forEach(th=>th.onclick=()=>{
+  const key=th.dataset.sort;
+  SORT=SORT&&SORT.key===key?{key,dir:-SORT.dir}:{key,dir:key==='risk'||key==='top10'?1:-1};
+  renderFeed();
+});
 async function patrol(fresh){
-  $('patrolBtn').disabled=true; $('patrolBtn').textContent='Patrolling…';
+  const btn=$('patrolBtn'); btn.disabled=true; btn.textContent='Patrolling…';
   let d;
-  try{ const r=await fetch('/api/patrol'+(fresh?'?fresh=1':'')); if(!r.ok) throw new Error('HTTP '+r.status); d=await r.json(); }
+  try{const r=await fetch('/api/patrol'+(fresh?'?fresh=1':'')); if(!r.ok)throw new Error('HTTP '+r.status); d=await r.json();}
   catch(e){
     if(PAGES){
-      d={...LIVE_SNAPSHOT.patrol, snapshot:true, liveSnapshot:true};
-      try{ const sr=await fetch('snapshot.json?v=20261212.3'); if(sr.ok){ const sj=await sr.json();
-        if(sj.live?.patrol?.verdicts?.length) d={...sj.live.patrol, snapshot:true, liveSnapshot:true}; } }catch(_){/* embedded fallback */}
+      d={...LIVE_SNAPSHOT.patrol,snapshot:true,liveSnapshot:true};
+      try{const sr=await fetch('snapshot.json?v=20261212.4'); if(sr.ok){const sj=await sr.json();
+        if(sj.live?.patrol?.verdicts?.length)d={...sj.live.patrol,snapshot:true,liveSnapshot:true};}}catch(_){}
+    } else {
+      $('feed').innerHTML=`<tr class="skelrow"><td colspan="13">⚠ Patrol failed (${e.message}). <button class="btn" onclick="patrol(true)">Retry</button></td></tr>`;
+      $('mode').textContent='Connection error'; btn.disabled=false; btn.textContent='Run patrol'; return;
     }
-    else { $('feed').innerHTML=`<p class="sub">⚠ Patrol failed (${e.message}). <button onclick="patrol(true)">Retry</button></p>`; $('mode').textContent='● connection error'; $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now'; return; }
   }
-  FEED=d.verdicts||[];
-  const demo=PAGES?SNAPSHOT.patrol.verdicts:[];
-  ALL=[...FEED,...demo];
-  $('mode').textContent=d.stale?'● STALE patrol (API unreachable — last good data, labeled)':d.liveSnapshot?'● LIVE snapshot 2026-12-12 — CoinGecko Analyst patrol (trending Solana pools)':d.mode==='live'?'● LIVE CoinGecko data':'● DEMO data (set COINGECKO_API_KEY for live)';
-  $('hsMode').textContent=d.liveSnapshot?'LIVE':d.mode==='live'?'LIVE':'DEMO';
+  FEED=d.verdicts||[]; DEMO=PAGES?SNAPSHOT.patrol.verdicts:[]; ALL=[...FEED,...DEMO];
+  $('mode').textContent=d.stale?'STALE patrol — API unreachable, last good data (labeled)'
+    :d.liveSnapshot?'Live snapshot 2026-12-12 — CoinGecko Analyst patrol, trending Solana pools'
+    :d.mode==='live'?'Live CoinGecko data':'Demo data — set COINGECKO_API_KEY for live';
+  $('hsMode').textContent=(d.liveSnapshot||d.mode==='live')?'LIVE':'DEMO';
   $('hsScanned').textContent=ALL.length;
-  $('clock').textContent='last patrol '+new Date(d.at).toLocaleString();
-  if(PAGES){ $('feedTitle').textContent='Live patrol feed — LIVE snapshot 2026-12-12';
-    $('pagesNote').textContent=' Static GitHub Pages build: LIVE snapshot 2026-12-12 (CoinGecko Analyst patrol) as primary feed, labeled demo fixtures below; run locally with COINGECKO_API_KEY for continuous live patrol.';
-    $('demoSection').style.display=''; $('demoFeed').innerHTML=demo.map(cardHtml).join(''); }
-  $('feed').removeAttribute('aria-busy'); $('feed').innerHTML=FEED.length?FEED.map(cardHtml).join(''):'<p class="sub">No pools returned this patrol. Try again in a minute.</p>';
-  drawMiniRadars(); requestAnimationFrame(()=>document.querySelectorAll('.riskbar i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')); renderMarket(); populateSelectors(); runTrace();
-  $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now';
+  $('clock').textContent='· last patrol '+new Date(d.at).toLocaleString();
+  if(PAGES){
+    $('feedTitle').textContent='Trending Solana pools, judged';
+    $('pagesNote').textContent=' Static GitHub Pages build: live snapshot 2026-12-12 as primary feed, labeled demo fixtures below; run locally with COINGECKO_API_KEY for continuous live patrol.';
+    $('demoSection').style.display='';
+    $('demoFeed').innerHTML=DEMO.map(rowHtml).join('');
+  }
+  $('feed').removeAttribute('aria-busy');
+  renderFeed(); renderMarket(); populateSelectors(); renderChips(); runTrace();
+  btn.disabled=false; btn.textContent='Run patrol';
   loadLedger();
 }
+function renderChips(){
+  const box=$('quickChips');
+  box.querySelectorAll('.chip').forEach(c=>c.remove());
+  FEED.slice(0,5).forEach(v=>{
+    const c=document.createElement('button'); c.className='chip'; c.type='button';
+    c.textContent='$'+v.symbol; c.onclick=()=>showDossier(v.mint); box.appendChild(c);
+  });
+}
+/* search-first entry: symbol / name / mint -> dossier */
+$('searchForm').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  const q=$('searchInput').value.trim(); if(!q)return;
+  const hit=ALL.find(v=>v.symbol.toLowerCase()===q.toLowerCase()||v.mint===q)
+    ||ALL.find(v=>v.name.toLowerCase().includes(q.toLowerCase())||v.symbol.toLowerCase().includes(q.toLowerCase()));
+  if(hit){$('searchMsg').textContent=''; showDossier(hit.mint); return;}
+  if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q)&&!PAGES){$('searchMsg').textContent=''; showDossier(q); return;}
+  $('searchMsg').textContent=`No patrol verdict for “${q}” yet — it is not in this patrol. Run locally with a CoinGecko key to scan any mint, or pick a trending token below.`;
+});
 
 /* ---------- market context ---------- */
 function renderMarket(){
@@ -553,44 +678,44 @@ function renderMarket(){
   donut($('donut'),counts);
   histogram($('hist'),ALL.map(v=>v.risk));
   const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
-  const hard=ALL.filter(v=>v.hardRejects?.length).length;
-  const liq=ALL.map(v=>v.evidence?.reserveUsd).filter(x=>x!=null);
+  const liq=ALL.map(v=>v.evidence?.reserveUsd).filter(x=>x!=null).sort((a,b)=>a-b);
   $('telemetry').innerHTML=`
-    <span>Tokens due-diligenced</span><b>${ALL.length}</b>
-    <span>Mean risk score</span><b>${avg(ALL.map(v=>v.risk))}/100</b>
-    <span>Mean confidence</span><b>${avg(ALL.map(v=>Math.round((v.confidence??0)*100)))}%</b>
-    <span>Hard-reject honeypots</span><b>${hard}</b>
-    <span>Median liquidity (known)</span><b>${liq.length?fmt$(liq.sort((a,b)=>a-b)[Math.floor(liq.length/2)]):'—'}</b>
-    <span>Evidence endpoints / token</span><b>5 CoinGecko + GoPlus</b>
-    <span>Patrol cadence (watch mode)</span><b>every 15 min</b>
-    <span>Outcome re-checks</span><b>+1h / +6h / +24h</b>`;
+   <span>Tokens due-diligenced</span><b>${ALL.length}</b>
+   <span>Mean risk score</span><b>${avg(ALL.map(v=>v.risk))}/100</b>
+   <span>Mean confidence</span><b>${avg(ALL.map(v=>Math.round((v.confidence??0)*100)))}%</b>
+   <span>Hard-reject honeypots</span><b>${ALL.filter(v=>v.hardRejects?.length).length}</b>
+   <span>Median liquidity (known)</span><b>${liq.length?fmtBig(liq[Math.floor(liq.length/2)]):'—'}</b>
+   <span>Evidence endpoints / token</span><b>5 CoinGecko + GoPlus</b>
+   <span>Patrol cadence (watch mode)</span><b>every 15 min</b>
+   <span>Outcome re-checks</span><b>+1h / +6h / +24h</b>`;
 }
 
 /* ---------- decision trace ---------- */
 function traceSteps(v){
   const e=v.evidence||{}, src=(v.sources&&v.sources.length?v.sources:e.sources)||[];
-  const conf=Math.round((v.confidence??0)*100);
-  const confAt=f=>Math.round(conf*f)+'%';
+  const conf=Math.round((v.confidence??0)*100), confAt=f=>Math.round(conf*f)+'%';
   const steps=[
     ['DISCOVER',`Pool surfaced in Solana ${v.mode==='live'?'trending/new pools':'demo patrol feed'} — ${v.name} ($${v.symbol}) on ${v.dex||'solana'}`],
     ['SCREEN',`Liquidity ${fmt$(e.reserveUsd)} · market cap ${fmt$(e.marketCapUsd)} · pool age ${e.poolAgeHours==null?'unknown':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'} — passes minimum-evidence screen`],
   ];
-  const epNames=src.length?src:['demo-fixture (labeled)'];
-  epNames.forEach(s=>steps.push(['EVIDENCE',`GET <span class="ep">${s}</span> <span class="t">· evidence tagged to this endpoint</span>`]));
+  (src.length?src:['demo-fixture (labeled)']).forEach(s=>
+    steps.push(['EVIDENCE',`GET <span class="ep">${s}</span> · evidence tagged to this endpoint`]));
   steps.push(['ANALYZE',`Confidence ${confAt(.55)} → ${confAt(.85)} as evidence lands · Authority ${e.mintAuthority||e.freezeAuthority?'⚠ LIVE flag present':'revoked/checked'} · top-10 holders ${e.top10HolderPct==null?'unknown':e.top10HolderPct.toFixed(1)+'%'} · GT ${e.gtScore??'—'} · exit $1k ${v.exitSlippage?.usd1000==null?'unknown':(v.exitSlippage.usd1000*100).toFixed(2)+'% slippage'}`]);
-  steps.push(['SCORE',`${(v.flags||[]).length} risk flag(s) fired${v.hardRejects?.length?' · ⛔ hard reject: '+v.hardRejects.join(', '):''} → risk ${v.risk}/100 at ${Math.round((v.confidence??0)*100)}% confidence`]);
-  steps.push(['VERDICT',`<span class="badge ${v.verdict}">${v.verdict}</span> ${v.verdict==='AVOID'?'Do not ape — rug mechanics present.':v.verdict==='WATCH'?'Mixed evidence — wait or size tiny.':'No major rug mechanics detected.'}`]);
-  steps.push(['LEDGER',`Verdict + evidence bundle written to decision ledger · outcome re-checks scheduled +1h / +6h / +24h · alert formatter armed for AVOID`]);
+  steps.push(['SCORE',`${(v.flags||[]).length} risk flag(s) fired${v.hardRejects?.length?' · ⛔ hard reject: '+v.hardRejects.join(', '):''} → risk ${v.risk}/100 at ${conf}% confidence`]);
+  steps.push(['VERDICT',`<span class="pill ${v.verdict}">${v.verdict}</span> ${v.verdict==='AVOID'?'Do not ape — rug mechanics present.':v.verdict==='WATCH'?'Mixed evidence — wait or size tiny.':'No major rug mechanics detected.'}`]);
+  steps.push(['LEDGER','Verdict + evidence bundle written to decision ledger · outcome re-checks scheduled +1h / +6h / +24h · alert formatter armed for AVOID']);
   return steps;
 }
 let traceTimer=null;
+function traceHtml(v,allOn=false){
+  return traceSteps(v).map(([k,body],i)=>
+   `<li class="${allOn?'on':''}"><span class="t">T+${(i*.7).toFixed(1)}s</span><span class="k">${k}</span><div class="body">${body}</div></li>`).join('');
+}
 function runTrace(){
-  const mint=$('traceSel').value; const v=ALL.find(x=>x.mint===mint)||ALL[0]; if(!v)return;
-  const steps=traceSteps(v);
-  $('trace').innerHTML=steps.map(([k,body],i)=>`<li><span class="t">T+${(i*0.7).toFixed(1)}s</span> <b>${k}</b><br>${body}</li>`).join('');
-  clearInterval(traceTimer); let i=0;
-  const items=$('trace').children;
-  traceTimer=setInterval(()=>{ if(i<items.length){items[i].classList.add('on'); i++;} else clearInterval(traceTimer); },420);
+  const v=ALL.find(x=>x.mint===$('traceSel').value)||ALL[0]; if(!v)return;
+  $('trace').innerHTML=traceHtml(v);
+  clearInterval(traceTimer); let i=0; const items=$('trace').children;
+  traceTimer=setInterval(()=>{if(i<items.length){items[i].classList.add('on');i++;}else clearInterval(traceTimer);},420);
 }
 
 /* ---------- comparison ---------- */
@@ -606,15 +731,15 @@ function renderCompare(){
   const A=ALL.find(v=>v.mint===$('cmpA').value), B=ALL.find(v=>v.mint===$('cmpB').value);
   if(!A||!B)return;
   $('cmpNameA').textContent=A.symbol; $('cmpNameB').textContent=B.symbol;
-  radar($('cmpRadar'),[{values:breakdownOf(A),color:'#14c8f1'},{values:breakdownOf(B),color:'#ff4d6d'}],340,true);
-  $('cmpLegend').innerHTML=`<span><i style="background:#14c8f1"></i>${A.name} (${A.verdict} ${A.risk})</span><span><i style="background:#ff4d6d"></i>${B.name} (${B.verdict} ${B.risk})</span>`;
+  radar($('cmpRadar'),[{values:breakdownOf(A),color:'#8b7cff'},{values:breakdownOf(B),color:'#e5536b'}],340,true);
+  $('cmpLegend').innerHTML=`<span><i style="background:#8b7cff"></i>${A.name} (${A.verdict} ${A.risk})</span><span><i style="background:#e5536b"></i>${B.name} (${B.verdict} ${B.risk})</span>`;
   const rows=[
     ['Verdict',A.verdict,B.verdict,null],['Risk score ↓',A.risk,B.risk,'low'],
-    ['Confidence ↑',Math.round((A.confidence??0)*100)+'%',Math.round((B.confidence??0)*100)+'%','highNum'],
-    ['Liquidity ↑',fmt$(A.evidence?.reserveUsd),fmt$(B.evidence?.reserveUsd),null],
-    ['Top-10 holders ↓',A.evidence?.top10HolderPct==null?'—':A.evidence.top10HolderPct.toFixed(1)+'%',B.evidence?.top10HolderPct==null?'—':B.evidence.top10HolderPct.toFixed(1)+'%','lowNum'],
-    ['GT Score ↑',A.evidence?.gtScore??'—',B.evidence?.gtScore??'—','highNum'],
-    ['Exit $1k slippage ↓',A.exitSlippage?.usd1000==null?'—':(A.exitSlippage.usd1000*100).toFixed(2)+'%',B.exitSlippage?.usd1000==null?'—':(B.exitSlippage.usd1000*100).toFixed(2)+'%','lowNum'],
+    ['Confidence ↑',Math.round((A.confidence??0)*100)+'%',Math.round((B.confidence??0)*100)+'%','high'],
+    ['Liquidity ↑',fmtBig(A.evidence?.reserveUsd),fmtBig(B.evidence?.reserveUsd),null],
+    ['Top-10 holders ↓',A.evidence?.top10HolderPct==null?'—':A.evidence.top10HolderPct.toFixed(1)+'%',B.evidence?.top10HolderPct==null?'—':B.evidence.top10HolderPct.toFixed(1)+'%','low'],
+    ['GT Score ↑',A.evidence?.gtScore??'—',B.evidence?.gtScore??'—','high'],
+    ['Exit $1k slippage ↓',A.exitSlippage?.usd1000==null?'—':(A.exitSlippage.usd1000*100).toFixed(2)+'%',B.exitSlippage?.usd1000==null?'—':(B.exitSlippage.usd1000*100).toFixed(2)+'%','low'],
     ['Risk flags ↓',(A.flags||[]).length,(B.flags||[]).length,'low'],
     ['Hard rejects ↓',(A.hardRejects||[]).length,(B.hardRejects||[]).length,'low'],
     ...AXES.map(([k,l])=>[l+' axis ↓',breakdownOf(A)[k],breakdownOf(B)[k],'low']),
@@ -622,118 +747,152 @@ function renderCompare(){
   $('cmpTable').innerHTML=rows.map(([label,a,b,dir])=>{
     let wa='',wb='';
     if(dir){const na=parseFloat(a),nb=parseFloat(b);
-      if(!isNaN(na)&&!isNaN(nb)&&na!==nb){const aWins=dir.startsWith('low')?na<nb:na>nb; wa=aWins?'win':''; wb=aWins?'':'win';}}
-    return `<tr><td>${label}</td><td class="${wa}">${a}</td><td class="${wb}">${b}</td></tr>`;
+      if(!isNaN(na)&&!isNaN(nb)&&na!==nb){const aWins=dir==='low'?na<nb:na>nb;wa=aWins?'win':'';wb=aWins?'':'win';}}
+    return `<tr><td style="text-align:left;color:var(--mut)">${label}</td><td class="${wa}">${a}</td><td class="${wb}">${b}</td></tr>`;
   }).join('');
 }
 
-/* ---------- ledger + analytics ---------- */
+/* ---------- ledger ---------- */
 async function loadLedger(){
   let d;
-  try{ const r=await fetch('/api/ledger'); if(!r.ok) throw 0; d=await r.json(); }
-  catch(e){ d=PAGES?SNAPSHOT.ledger:{entries:[],accuracy:{graded:0,correct:0,pct:null,byVerdict:{CLEAR:{graded:0,correct:0},AVOID:{graded:0,correct:0}}}}; }
-  LEDGER=d; const a=d.accuracy;
-  $('hsAcc').textContent=(a.pct??'—')+'%'; $('hsAvoid').textContent=a.byVerdict.AVOID.correct+'/'+a.byVerdict.AVOID.graded;
-  $('acc').innerHTML=`<div><div class="big">${a.pct??'—'}%</div><div class="sub">verdict accuracy (${a.correct}/${a.graded} graded)</div></div>
-  <div><div class="big" style="color:var(--red)">${a.byVerdict.AVOID.correct}/${a.byVerdict.AVOID.graded}</div><div class="sub">AVOID calls that bled</div></div>
-  <div><div class="big">${a.byVerdict.CLEAR.correct}/${a.byVerdict.CLEAR.graded}</div><div class="sub">CLEAR calls that held</div></div>
-  <div><div class="big" style="color:var(--vio)">${d.entries.length}</div><div class="sub">ledger entries shown</div></div>`;
+  try{const r=await fetch('/api/ledger'); if(!r.ok)throw 0; d=await r.json();}
+  catch(e){d=PAGES?SNAPSHOT.ledger:{entries:[],accuracy:{graded:0,correct:0,pct:null,byVerdict:{CLEAR:{graded:0,correct:0},AVOID:{graded:0,correct:0}}}};}
+  const a=d.accuracy;
+  $('hsAcc').textContent=(a.pct??'—')+'%';
+  $('hsAvoid').textContent=a.byVerdict.AVOID.correct+'/'+a.byVerdict.AVOID.graded;
+  $('acc').innerHTML=`
+   <div class="stat"><div class="v">${a.pct??'—'}%</div><div class="l">Verdict accuracy (${a.correct}/${a.graded} graded)</div></div>
+   <div class="stat"><div class="v">${a.byVerdict.AVOID.correct}/${a.byVerdict.AVOID.graded}</div><div class="l">AVOID calls that bled</div></div>
+   <div class="stat"><div class="v">${a.byVerdict.CLEAR.correct}/${a.byVerdict.CLEAR.graded}</div><div class="l">CLEAR calls that held</div></div>
+   <div class="stat"><div class="v">${d.entries.length}</div><div class="l">Ledger entries shown</div></div>`;
   renderLedgerAnalytics(d);
-  $('ledger').innerHTML=d.entries.length?d.entries.slice(0,25).map(e=>{const o=e.outcomes?.h24||e.outcomes?.h6||e.outcomes?.h1;
-    return `<tr><td>${new Date(e.at).toLocaleString()}</td><td><b>${e.symbol}</b> <span class="sym">${e.name}</span></td>
-    <td><span class="badge ${e.verdict}">${e.verdict}</span></td><td>${e.risk}</td>
-    <td>${o?`price ${o.priceChangePct>0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':''}`:'pending…'}</td>
-    <td>${o?(o.correct===null?'—':o.correct?'✅ correct':'❌ wrong'):'—'}</td></tr>`}).join(''):'<tr><td colspan="6">No verdicts yet — run a patrol.</td></tr>';
+  $('ledger').innerHTML=d.entries.length?d.entries.slice(0,25).map(e=>{
+    const o=e.outcomes?.h24||e.outcomes?.h6||e.outcomes?.h1;
+    const icon=e.verdict==='CLEAR'?'✓':e.verdict==='WATCH'?'!':'✕';
+    return `<tr><td style="text-align:left;color:var(--mut)">${new Date(e.at).toLocaleString()}</td>
+    <td style="text-align:left"><b>${e.symbol}</b> <span style="color:var(--faint)">${e.name}</span></td>
+    <td><span class="pill ${e.verdict}">${icon} ${e.verdict}</span></td><td>${e.risk}</td>
+    <td style="text-align:left;color:var(--mut)">${o?`price ${o.priceChangePct>0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':''}`:'pending…'}</td>
+    <td style="text-align:left">${o?(o.correct===null?'—':o.correct?'✅ correct':'❌ wrong'):'—'}</td></tr>`;
+  }).join(''):'<tr><td colspan="6" style="text-align:left">No verdicts yet — run a patrol.</td></tr>';
 }
 function renderLedgerAnalytics(d){
   const graded=d.entries.map(e=>({e,o:e.outcomes?.h24||e.outcomes?.h6||e.outcomes?.h1})).filter(x=>x.o);
   $('outcomeBars').innerHTML=graded.length?graded.map(({e,o})=>{
-    const pct=o.priceChangePct, w=Math.min(50,Math.abs(pct)/2), left=pct<0?50-w:50;
-    return `<div class="outbar"><span><b>${e.symbol}</b> <span class="badge ${e.verdict}">${e.verdict}</span></span>
-    <div class="track"><div class="fill" style="left:${left}%;width:${w}%;background:${pct<0?'#ff4d6d':'#14f195'}"></div><div style="position:absolute;left:50%;top:0;width:1px;height:100%;background:#55557a"></div></div>
-    <span>${pct>0?'+':''}${pct}% price · ${o.correct===null?'ungraded':o.correct?'✅':'❌'}${o.simulated?' (demo)':''}</span></div>`;
+    const pct=o.priceChangePct,w=Math.min(50,Math.abs(pct)/2),left=pct<0?50-w:50;
+    return `<div class="outbar"><span><b>${e.symbol}</b> <span class="pill ${e.verdict}">${e.verdict}</span></span>
+    <div class="track"><div class="fill" style="left:${left}%;width:${w}%;background:${pct<0?'#e5536b':'#3fb97f'}"></div>
+    <div style="position:absolute;left:50%;top:0;width:1px;height:100%;background:rgba(255,255,255,.3)"></div></div>
+    <span style="color:var(--mut)">${pct>0?'+':''}${pct}% · ${o.correct===null?'ungraded':o.correct?'✅':'❌'}${o.simulated?' (demo)':''}</span></div>`;
   }).join(''):'<p class="sub">No graded outcomes yet.</p>';
-  const cv=$('accChart'), ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
-  const types=[['CLEAR','#14f195'],['AVOID','#ff4d6d']];
+  const cv=$('accChart'),ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
   ctx.font='13px system-ui';
-  types.forEach(([k,color],i)=>{
-    const bv=d.accuracy.byVerdict[k], y=44+i*78, maxW=cv.width-150;
-    ctx.fillStyle='#e8e8f2'; ctx.textAlign='left'; ctx.fillText(k,6,y+4);
-    ctx.fillStyle='#3a3a55'; ctx.fillRect(76,y-14,maxW,24);
-    if(bv.graded){ctx.fillStyle=color; ctx.fillRect(76,y-14,maxW*bv.correct/bv.graded,24);}
-    ctx.fillStyle='#e8e8f2'; ctx.fillText(bv.graded?`${bv.correct}/${bv.graded} = ${Math.round(bv.correct/bv.graded*100)}%`:'no graded calls',76,y+30);
+  [['CLEAR','#3fb97f'],['AVOID','#e5536b']].forEach(([k,color],i)=>{
+    const bv=d.accuracy.byVerdict[k],y=46+i*80,maxW=cv.width-150;
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='left';ctx.fillText(k,6,y+4);
+    ctx.fillStyle='rgba(255,255,255,.14)';ctx.beginPath();ctx.roundRect(76,y-14,maxW,24,5);ctx.fill();
+    if(bv.graded){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(76,y-14,Math.max(10,maxW*bv.correct/bv.graded),24,5);ctx.fill();}
+    ctx.fillStyle='rgba(255,255,255,.85)';
+    ctx.fillText(bv.graded?`${bv.correct}/${bv.graded} = ${Math.round(bv.correct/bv.graded*100)}%`:'no graded calls',76,y+32);
   });
-  ctx.fillStyle='#9a9ab5'; ctx.fillText('WATCH is intentionally ungraded — it is a wait signal, not a bet.',6,196);
+  ctx.fillStyle='rgba(255,255,255,.45)';
+  ctx.fillText('WATCH is intentionally ungraded — a wait signal, not a bet.',6,200);
 }
 
-/* ---------- dossier ---------- */
+/* ---------- dossier: right-rail terminal panel ---------- */
 async function showDossier(mint){
   let d;
-  try{ const r=await fetch('/api/token/'+encodeURIComponent(mint)); if(!r.ok) throw 0; d=await r.json(); d={...d, mint, name:d.evidence.name, symbol:d.evidence.symbol}; }
-  catch(err){ const v=ALL.find(x=>x.mint===mint); if(!v)return; d={...v, evidence:{...v.evidence,name:v.name,symbol:v.symbol,mint:v.mint,sources:v.sources}}; }
-  const e=d.evidence, bd=breakdownOf(d);
-  $('dossierBody').innerHTML=`<h2 id="dossierTitle" tabindex="-1" style="outline:none">${e.name||d.name} <span class="sym">$${e.symbol||d.symbol}</span> <span class="badge ${d.verdict}">${d.verdict}</span></h2>
-  <p class="mono">${e.mint||mint}</p>
-  <div class="riskbar"><i style="width:${d.risk}%;background:${riskColor(d.risk)}"></i></div>
-  <div class="cols2">
-    <div><h3>Risk radar — 6 axes</h3><canvas id="dRadar" width="320" height="320"></canvas>
-    ${AXES.map(([k,l])=>`<div class="axisrow"><span>${l}</span><div class="riskbar" style="margin:0"><i style="width:${bd[k]}%;background:${riskColor(bd[k])}"></i></div><b>${bd[k]}</b></div>`).join('')}</div>
-    <div><h3>Holder bubble map</h3><canvas id="dBubbles" width="420" height="388"></canvas>
-    <h3>Holder distribution</h3>${holderBar(d)}
-    <p class="sub">Basis note: CoinGecko holder distribution can include pool/CEX wallets, so concentration may overstate insider share — Sentinel scores it as reported and labels LP status separately rather than silently excluding pools.</p>
-    <p>${tapeBadge(d)}</p>
-    <p class="sub">HHI ${e.hhi??'—'} · Nakamoto ${e.nakamoto??'—'} · top-1 ${e.top1HolderPct==null?'—':e.top1HolderPct.toFixed(1)+'%'} · holders ${e.holderCount?.toLocaleString()??'—'}</p>
-    <h3>Exit-slippage curve</h3><canvas id="dSlip" width="420" height="230"></canvas></div>
+  try{const r=await fetch('/api/token/'+encodeURIComponent(mint)); if(!r.ok)throw 0;
+    d=await r.json(); d={...d,mint,name:d.evidence.name,symbol:d.evidence.symbol};}
+  catch(err){const v=ALL.find(x=>x.mint===mint); if(!v)return;
+    d={...v,evidence:{...v.evidence,name:v.name,symbol:v.symbol,mint:v.mint,sources:v.sources}};}
+  const e=d.evidence,bd=breakdownOf(d);
+  const icon=d.verdict==='CLEAR'?'✓':d.verdict==='WATCH'?'!':'✕';
+  $('dossierBody').innerHTML=`
+  <div class="dossier-top">${avatar(d)}
+    <div class="grow"><h2 id="dossierTitle" tabindex="-1" style="outline:none">${e.name||d.name}</h2>
+    <p class="sub" style="margin-top:4px">$${e.symbol||d.symbol} · ${d.dex||'solana'} · ${d.mode||''}</p>
+    <p class="mono" style="margin-top:6px">${e.mint||mint}</p></div>
+    <button class="iconbtn" onclick="document.getElementById('dossier').close()" aria-label="Close dossier">✕</button>
   </div>
-  <div class="kv" style="margin-top:16px"><span>Risk score (Sentinel)</span><b>${d.risk}/100</b><span>Price</span><b>${fmt$(e.priceUsd)}</b>
-  <span>Market cap</span><b>${fmt$(e.marketCapUsd)}</b><span>Liquidity reserve</span><b>${fmt$(e.reserveUsd)}</b>
-  <span>Volume 1h / 24h</span><b>${fmt$(e.volume1hUsd)} / ${fmt$(e.volume24hUsd)}</b><span>Buys / sells 1h</span><b>${e.buys1h??'—'} / ${e.sells1h??'—'}</b>
-  <span>Buys / sells 24h</span><b>${e.buys24h??'—'} / ${e.sells24h??'—'}</b><span>Unique traders 1h / 24h</span><b>${e.uniqueTraders1h??'—'} / ${e.uniqueTraders24h??'—'}</b>
-  <span>Price change 1h / 24h</span><b>${chg(e.priceChange1hPct)} / ${chg(e.priceChange24hPct)}</b><span>FDV</span><b>${fmt$(e.fdvUsd)}</b>
-  <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':'revoked / checked'}</b><span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':'revoked / checked'}</b>
-  <span>LP status</span><b>${e.lpStatus??'unknown'}</b><span>Pool age</span><b>${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'}</b>
-  <span>GT Score</span><b>${e.gtScore??'—'}</b><span>Confidence</span><b>${Math.round((d.confidence??0)*100)}%</b>
-  ${d.hardRejects?.length?`<span>Hard rejects</span><b style="color:var(--red)">⛔ ${d.hardRejects.join(', ')}</b>`:''}</div>
-  <h3>Why this verdict</h3>
-  <ul class="flags">${d.flags?.length?d.flags.map(f=>`<li>⚠ <b>${f.code}</b> — ${f.detail} (+${f.weight})</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul>
-  <h3>Decision trace</h3><ol class="trace">${traceSteps(d).map(([k,body],i)=>`<li class="on"><span class="t">+${(i*0.7).toFixed(1)}s</span> <b>${k}</b><br>${body}</li>`).join('')}</ol>
-  <p class="src">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||'demo fixture'}<br>Data provided by CoinGecko. Score, breakdown &amp; verdict are Sentinel's own computation.</p>`;
+  <div class="verdict-line"><span class="pill ${d.verdict}" style="font-size:13px;padding:6px 14px">${icon} ${d.verdict}</span>
+    <span class="riskbar"><i style="width:${d.risk}%;background:${riskColor(d.risk)}"></i></span>
+    <span class="big-risk" style="color:${riskColor(d.risk)}">${d.risk}</span>
+    <span class="sub">risk / 100<br>${Math.round((d.confidence??0)*100)}% confidence</span></div>
+  ${d.hardRejects?.length?`<p style="margin-top:16px"><span class="pill AVOID">⛔ HARD REJECT: ${d.hardRejects.join(' · ')}</span></p>`:''}
+  <p style="margin-top:16px">${tapeBadge(d)}</p>
+
+  <div class="dsec"><span class="micro">Risk radar — 6 axes</span>
+  <canvas id="dRadar" width="320" height="320" role="img" aria-label="6-axis risk radar"></canvas>
+  ${AXES.map(([k,l])=>`<div class="axisrow"><span>${l}</span><span class="riskbar"><i style="width:${bd[k]}%;background:${riskColor(bd[k])}"></i></span><b>${bd[k]}</b></div>`).join('')}</div>
+
+  <div class="dsec"><span class="micro">Holder bubble map</span>
+  <canvas id="dBubbles" width="460" height="380" role="img" aria-label="Holder bubble map"></canvas>
+  <div style="margin-top:14px">${holderBar(d)}</div>
+  <p class="sub" style="margin-top:12px">Basis note: CoinGecko holder distribution can include pool/CEX wallets, so concentration may overstate insider share — Sentinel scores it as reported and labels LP status separately rather than silently excluding pools.</p>
+  <p class="sub" style="margin-top:8px">HHI ${e.hhi??'—'} · Nakamoto ${e.nakamoto??'—'} · top-1 ${e.top1HolderPct==null?'—':e.top1HolderPct.toFixed(1)+'%'} · holders ${e.holderCount?.toLocaleString()??'—'}</p></div>
+
+  <div class="dsec"><span class="micro">Exit-slippage curve</span>
+  <canvas id="dSlip" width="460" height="220" role="img" aria-label="Exit slippage curve"></canvas></div>
+
+  <div class="dsec"><span class="micro">Evidence</span><div class="kv">
+  <span>Price</span><b>${fmt$(e.priceUsd)}</b>
+  <span>${e.marketCapIsFdv?'FDV':'Market cap'}</span><b>${fmt$(e.marketCapUsd)}</b>
+  <span>Liquidity reserve</span><b>${fmt$(e.reserveUsd)}</b>
+  <span>Volume 1h / 24h</span><b>${fmtBig(e.volume1hUsd)} / ${fmtBig(e.volume24hUsd)}</b>
+  <span>Buys / sells 1h</span><b>${e.buys1h??'—'} / ${e.sells1h??'—'}</b>
+  <span>Buys / sells 24h</span><b>${e.buys24h??'—'} / ${e.sells24h??'—'}</b>
+  <span>Unique traders 1h / 24h</span><b>${e.uniqueTraders1h??'—'} / ${e.uniqueTraders24h??'—'}</b>
+  <span>Price change 1h / 24h</span><b>${chg(e.priceChange1hPct)} / ${chg(e.priceChange24hPct)}</b>
+  <span>FDV</span><b>${fmt$(e.fdvUsd)}</b>
+  <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':'revoked / checked'}</b>
+  <span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':'revoked / checked'}</b>
+  <span>LP status</span><b>${e.lpStatus??'unknown'}</b>
+  <span>Pool age</span><b>${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'}</b>
+  <span>GT Score</span><b>${e.gtScore??'—'}</b>
+  ${d.hardRejects?.length?`<span>Hard rejects</span><b style="color:var(--red)">⛔ ${d.hardRejects.join(', ')}</b>`:''}
+  </div></div>
+
+  <div class="dsec"><span class="micro">Why this verdict</span>
+  <ul class="flags">${d.flags?.length?d.flags.map(f=>`<li>⚠ <b>${f.code}</b> — ${f.detail} (+${f.weight})</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul></div>
+
+  <div class="dsec"><span class="micro">Decision trace</span>
+  <ol class="trace">${traceHtml(d,true)}</ol></div>
+
+  <p class="mono" style="margin-top:32px">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||'demo fixture'}<br>
+  Data provided by CoinGecko. Score, breakdown &amp; verdict are Sentinel's own computation.</p>`;
   const dlg=$('dossier'); if(!dlg.open)dlg.showModal();
-  dlg.scrollTop=0; $('dossierBody').scrollTop=0;
-  requestAnimationFrame(()=>{dlg.scrollTop=0; $('dossierTitle')?.focus({preventScroll:true});});
+  dlg.scrollTop=0;
+  requestAnimationFrame(()=>{dlg.scrollTop=0;$('dossierTitle')?.focus({preventScroll:true});});
   radar($('dRadar'),[{values:bd,color:riskColor(d.risk)}],320,true);
   slippageChart($('dSlip'),d);
   bubbleMap($('dBubbles'),d);
 }
-/* ---------- Cmd-K command palette (keyboard-first) ---------- */
+
+/* ---------- Cmd-K ---------- */
 (function(){
-  const dlg=$('cmdk'), input=$('cmdkInput'), list=$('cmdkList');
-  const hint=document.createElement('button');
-  hint.className='ghost'; hint.innerHTML='Search <kbd>⌘K</kbd>';
-  hint.setAttribute('aria-label','Open command palette');
-  hint.onclick=()=>openPalette();
-  $('patrolBtn').before(hint); hint.style.marginRight='8px';
-  let items=[], sel=0;
+  const dlg=$('cmdk'),input=$('cmdkInput'),list=$('cmdkList');
+  let items=[],sel=0;
+  $('cmdkBtn').onclick=()=>openPalette();
   function actions(){
     const acts=[
       {label:'Run patrol now',hint:'action',run:()=>patrol(true)},
-      {label:'Replay decision trace',hint:'action',run:()=>{document.querySelectorAll('section')[1]?.scrollIntoView({behavior:'smooth'});runTrace();}},
-      {label:'Jump to live patrol feed',hint:'go',run:()=>$('feedTitle').scrollIntoView({behavior:'smooth'})},
-      {label:'Jump to token comparison',hint:'go',run:()=>$('cmpA').scrollIntoView({behavior:'smooth'})},
-      {label:'Jump to decision ledger',hint:'go',run:()=>$('acc').scrollIntoView({behavior:'smooth'})},
+      {label:'Replay decision trace',hint:'action',run:()=>{$('trace-sec').scrollIntoView({behavior:'smooth'});runTrace();}},
+      {label:'Jump to patrol table',hint:'go',run:()=>$('patrol').scrollIntoView({behavior:'smooth'})},
+      {label:'Jump to market context',hint:'go',run:()=>$('market').scrollIntoView({behavior:'smooth'})},
+      {label:'Jump to token comparison',hint:'go',run:()=>$('compare').scrollIntoView({behavior:'smooth'})},
+      {label:'Jump to decision ledger',hint:'go',run:()=>$('ledger-sec').scrollIntoView({behavior:'smooth'})},
     ];
-    const toks=(ALL||[]).map(v=>({label:`${v.name} ($${v.symbol})`,hint:`${v.verdict} · risk ${v.risk}`,run:()=>showDossier(v.mint)}));
-    return [...acts,...toks];
+    return [...acts,...(ALL||[]).map(v=>({label:`${v.name} ($${v.symbol})`,hint:`${v.verdict} · risk ${v.risk}`,run:()=>showDossier(v.mint)}))];
   }
   function render(q=''){
     items=actions().filter(a=>(a.label+' '+a.hint).toLowerCase().includes(q.toLowerCase()));
     sel=Math.min(sel,Math.max(0,items.length-1));
-    list.innerHTML=items.length?items.map((a,i)=>`<li role="option" aria-selected="${i===sel}" class="${i===sel?'sel':''}" data-i="${i}"><b>${a.label}</b><span class="hint">${a.hint}</span></li>`).join('')
-      :'<li>No matches</li>';
+    list.innerHTML=items.length?items.map((a,i)=>`<li role="option" aria-selected="${i===sel}" class="${i===sel?'sel':''}" data-i="${i}"><b>${a.label}</b><span class="hint">${a.hint}</span></li>`).join(''):'<li>No matches</li>';
     list.querySelectorAll('li[data-i]').forEach(li=>li.onclick=()=>{closePalette();items[+li.dataset.i].run();});
   }
-  function openPalette(){ if(!dlg.open)dlg.showModal(); input.value=''; sel=0; render(); input.focus(); }
-  function closePalette(){ if(dlg.open)dlg.close(); }
+  function openPalette(){if(!dlg.open)dlg.showModal();input.value='';sel=0;render();input.focus();}
+  function closePalette(){if(dlg.open)dlg.close();}
   input.addEventListener('input',()=>{sel=0;render(input.value);});
   input.addEventListener('keydown',e=>{
     if(e.key==='ArrowDown'){e.preventDefault();sel=Math.min(items.length-1,sel+1);render(input.value);}

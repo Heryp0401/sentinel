@@ -1,94 +1,67 @@
-# Sentinel Design System
+# Sentinel Design — V2 Visual Identity
 
-Premium dev-tool grammar (Linear / Vercel / Raycast) for the interface,
-Tufte's data-ink principles for the charts. The audience is judges and
-traders/agents who read dense data fast: chrome stays sparse, content
-stays dense, and every visual choice either carries information or is
-removed.
+Redesigned 2026-12-12 after the owner judged V1 ugly. V1 layered a
+Linear-style skin over a card grid; V2 rebuilds the identity from a deep
+study of five references, operated live.
 
-## 1. Typography
+## Reference study (what each actually teaches)
 
-- **Stack:** Inter-like system stack (`Inter, -apple-system, "Segoe UI",
-  Roboto, …`) — zero webfont payload, native rendering everywhere.
-- **Scale:** 1.25 ratio — 12 / 13 / 14 / 15 / 20 / 32, with 36 for the
-  single hero statistic. Nothing outside the scale.
-- **Headings:** negative tracking (−0.02em to −0.03em), weight 600–650,
-  sentence case. No letter-spaced all-caps display type.
-- **Data rows:** 13px dense rows; numbers use `tabular-nums` so columns
-  align and values don't jitter when they update.
-- **Mono:** mint addresses, endpoint names, keyboard hints, evidence
-  sources (`ui-monospace / SF Mono / JetBrains Mono`).
-
-## 2. Color
-
-- **Near-monochrome canvas:** `#0a0a0b` background, `#111113` panels.
-  Hierarchy comes from opacity (92% / 55% / 38% white) and weight,
-  not from more hues.
-- **Hairlines, not shadows:** `1px rgba(255,255,255,.08)` borders.
-  The only shadows in the product are under true overlays (modal,
-  tooltip, palette), where elevation is real.
-- **One accent:** violet `#8b5cf6`, used for the primary action, focus
-  rings, links' underline offset state, and the trace's active node.
-- **Semantic color only:** green/amber/red appear exclusively for
-  CLEAR/WATCH/AVOID and signed values. If it's colored, it means
-  something. Decorative gradients were removed.
-
-## 3. Motion
-
-| Kind | Duration | Curve |
+| Reference | Pole | Lesson taken |
 |---|---|---|
-| Micro (hover, press) | 150ms | `cubic-bezier(.25,.1,.25,1)` |
-| Layout (cards in, bars) | 200ms | same |
-| Modal / palette | 240ms | spring `cubic-bezier(.34,1.56,.64,1)` |
-| List stagger | 40ms per card | capped at 320ms |
+| DexScreener | crypto-native dense terminal | Ranked 44px table rows are the product. Avatar + name/meta, right-aligned tabular numbers, semantic green/red only. Density is credibility. |
+| Bubblemaps | signature visualization | One ownable visual (bubble cluster map) carries the brand. Dark canvas, data is the imagery. |
+| RugCheck | single-job entry | One job, one field: paste token → verdict. No dashboard tour before value. |
+| Linear | maturity | Near-black `#08090A`, white/gray hierarchy, hairline borders at white 8%, one accent used sparingly, white pill CTA, editorial headline, uppercase micro labels, 1120px container, 8px grid. |
+| Raycast | maturity + interaction | Cmd-K as signature interaction; glass surfaces; real product UI as imagery, never stock decoration. |
 
-- Skeleton shimmer while the patrol loads; content never pops in
-  without a placeholder of the same shape.
-- `prefers-reduced-motion` disables all animation and transitions.
+**Synthesis: calm shell, dense data.** Linear/Raycast maturity wraps a
+DexScreener-grade terminal. The shell whispers; the table does the work.
 
-## 4. Dataviz integrity (Tufte)
+## Immature patterns explicitly removed
 
-- **Data-ink maximized:** 4px risk bars, hairline gridlines, no 3D,
-  no chart borders, no decorative fills. Radar fill is 27% alpha so
-  the shape reads without shouting.
-- **Direct labels over legends:** donut segments are labeled inline
-  with counts and percentages; histogram bins carry their counts;
-  slippage points are labeled at the point; bubble labels sit on or
-  beside their bubbles with leader lines. Legends remain only where
-  direct labeling would collide (comparison overlay, verdict bands).
-- **Honest axes:** risk histogram bins are uniform 0–100 with the
-  CLEAR/WATCH/AVOID thresholds at their true positions; the slippage
-  curve is the actual constant-product model, labeled as a model;
-  outcome bars are diverging around a true zero line.
-- **Colorblind-safe:** verdicts are never color alone — every badge
-  carries an icon and text (`✓ CLEAR`, `! WATCH`, `✕ AVOID`), tape
-  badges carry ▲/▼/◆ plus buy/sell counts, and signed values carry
-  +/−. The palette separates by lightness as well as hue.
-- **Unknown is shown, not hidden:** missing evidence renders as `—`
-  or an explicit "unknown" note. A chart with no data says so in
-  words instead of drawing an empty axis.
+Multi-hue gradients everywhere, ALL-CAPS display type, emoji/mascot
+gamification, competing accent colors, card grids with equal visual
+weight, decorative shadows, legend-hunting charts.
 
-## 5. Density & reading order
+## Ownable assets
 
-Inverted pyramid: verdict and accuracy first (hero stats), then
-market context, then the agent's reasoning (trace), then the feed,
-then comparison, then the ledger. Within a card: name → verdict →
-risk → evidence grid → flags. Chrome (headers, buttons, badges) is
-small and quiet; the data is the loudest thing on the page.
+1. **Signature visualization** — 6-axis risk radar + holder bubble map.
+   No competitor pairs both.
+2. **Signature interaction** — Cmd-K command palette (search tokens and
+   actions, keyboard-first), plus search-first hero field.
+3. **Single-job entry** — paste symbol/name/mint → verdict dossier
+   (RugCheck pattern), trending chips for zero-typing entry.
 
-## 6. Cmd-K command palette
+## System
 
-Keyboard-first, Raycast-style: `⌘K` / `Ctrl-K` opens a palette that
-searches every token (by name, symbol, verdict) and every action
-(run patrol, replay trace, jump to section). Arrow keys navigate,
-Enter runs, Esc closes. A visible `Search ⌘K` button keeps it
-discoverable for mouse users and judges who don't know the shortcut.
+- **Canvas** `#08090A`; panels `#101112`–`#1A1B1C`; hairlines
+  `rgba(255,255,255,.08)`; hierarchy via white opacity 94/56/38%.
+- **One accent** violet `#8B7CFF` (focus, active trace node, slippage
+  curve, eyebrow labels). Semantic green `#3FB97F` / amber `#D9A441` /
+  red `#E5536B` only for verdicts and signed data. White pill = primary CTA.
+- **Type** Inter system stack; hero 64px/1.02/−.04em editorial, left-aligned;
+  section 24px; data 13px tabular; uppercase micro labels 11px/.09em;
+  mono for mints/endpoints/kbd.
+- **Layout** 1120px container, 8px grid, radius 12–20px, sticky glass nav
+  (blur+saturate) with section anchors.
+- **Patrol = table, not cards.** 44px ranked rows: avatar initials
+  (muted monochrome), name/meta, verdict pill (icon+text, never color
+  alone), risk bar+number, price, 1h %, liquidity, mcap, top-10, tape,
+  GT, confidence. Sortable headers, verdict filter pills.
+- **Dossier = right-rail terminal panel** (580px, full height, spring
+  slide-in), not a centered modal. Verdict line first, then radar,
+  bubble map, exit curve, evidence, why, trace.
+- **Market context = bento** (donut / histogram / telemetry), then
+  how-it-works, trace, comparison, ledger.
+- **Motion** 150ms micro, 200ms layout, spring overlays
+  `cubic-bezier(.34,1.4,.64,1)`; `prefers-reduced-motion` respected.
+- **Dataviz (Tufte)** direct labels, honest axes, data-ink maximized,
+  unknown data shown as `—` with explicit notes, never hidden or invented.
+- **Honesty** live vs demo always labeled; scores labeled as Sentinel's
+  computation; CoinGecko attribution in footer and dossier.
 
-## References
+## Audience
 
-- Linear design system & changelog (density, hairlines, motion).
-- Vercel Geist (monochrome canvas, type scale, focus states).
-- Raycast (command palette grammar, keyboard-first actions).
-- Edward Tufte, *The Visual Display of Quantitative Information*
-  (data-ink ratio, chartjunk, direct labeling).
-- Bubblemaps (holder-cluster visualization conventions).
+Primary: CoinGecko/Superteam judges (30-second path: hero → search/table
+→ dossier → ledger). Secondary: Solana traders and agents (MCP).
+Not simplified for non-crypto lay users; depth retained, glossary provided.
