@@ -43,7 +43,7 @@ footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(
 <div class="grid" id="feed">Loading patrol…</div></section>
 
 <section><h2>Decision ledger — the agent grades itself</h2>
-<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR is correct only if it held up.</p>
+<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR is correct only if it held up. <b>Confidence calibration:</b> confidence = data completeness, not certainty — live verdicts at 0.36–0.55 reflect a trending+info patrol; full patrols (holders, trades, GoPlus) raise it. Bands get recalibrated against graded outcomes.</p>
 <div class="acc" id="acc">Loading…</div>
 <div style="overflow-x:auto;margin-top:16px"><table><thead><tr><th>When</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Outcome (+24h)</th><th>Grade</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
 

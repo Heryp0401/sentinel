@@ -6,7 +6,27 @@ Sentinel is an autonomous agent that patrols Solana's long tail — new and tren
 
 Built for the **Superteam × CoinGecko Long Tail hackathon (AI Agents track)**.
 
+**Live demo:** https://heryp0401.github.io/sentinel/ · **Repo:** https://github.com/Heryp0401/sentinel · **Demo video (72s):** https://heryp0401.github.io/sentinel/demo.mp4
+
 > **One-liner:** For Solana traders and trading agents who can't watch every launch, Sentinel is the autonomous agent that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
+
+## Live patrol results — 2026-12-12 (CoinGecko Analyst, trending Solana pools)
+
+Real verdicts from Sentinel's first live patrol. The Pages demo embeds this as its primary feed, labeled **LIVE snapshot 2026-12-12**; fictional demo fixtures are shown separately below it.
+
+| Token | Verdict | Risk | Evidence |
+|---|---|---|---|
+| Punch / SOL | CLEAR | 6 | GT Score 84.3 · top-10 holders 16.0% · reserve $355k |
+| PENGUIN / SOL | WATCH | 21 | Holder concentration high |
+| MOONCAT / WBTC | WATCH | 16 | Concentration elevated · young pool |
+| QEPE / WBTC | CLEAR | 12 | Concentration elevated |
+| TWO / SOL | CLEAR | 6 | No major flags |
+| CALYPSO / ANT | CLEAR | 10 | Young pool |
+| PUNCH / STONK | WATCH | 25 | Holder concentration high · young pool |
+| LDR / SOL | CLEAR | 12 | Concentration elevated |
+| SI / NVDAx | CLEAR | 6 | No major flags |
+
+6 CLEAR / 3 WATCH / 0 AVOID on the trending feed — Sentinel doesn't cry wolf; the AVOID and hard-reject behaviour is demonstrated on the labeled demo fixtures. Fields not fetched in that patrol are shown as — in the demo, never invented.
 
 ## Run it (zero dependencies, Node ≥ 20)
 
@@ -19,10 +39,20 @@ That's it. No `npm install` — Node built-ins only. Without an API key, Sentine
 
 ```bash
 npm run patrol         # one autonomous patrol in the terminal
-npm run patrol:watch   # patrol every PATROL_MINUTES (default 15) + outcome re-checks
+npm run patrol:watch   # autonomous scheduler: patrol every PATROL_MINUTES (default 15; PATROL_SECONDS overrides) + outcome re-checks; Ctrl+C stops gracefully
 npm run mcp            # MCP stdio server for other agents
 npm test               # scoring + patrol/ledger tests
 ```
+
+## Accuracy dashboard
+
+The console's decision-ledger section is Sentinel's public scoreboard:
+
+- **Verdict breakdown (live patrol 2026-12-12):** 6 CLEAR · 3 WATCH · 0 AVOID across 9 trending Solana tokens. Demo fixtures (labeled): 3 CLEAR · 2 WATCH · 5 AVOID, including 3 hard-reject honeypots.
+- **Graded outcomes:** every verdict is re-checked at +1h/+6h/+24h. AVOID is correct only if price fell ≥30% or liquidity ≥40%; CLEAR only if it held; WATCH is ungraded. Demo ledger: 4/4 graded correct (simulated outcomes, marked `(demo)`).
+- **Confidence calibration:** confidence reflects data completeness, not certainty. Live verdicts scored 0.36–0.55 confidence because that patrol fetched trending pools + token info only; a full patrol (holders, trades, GoPlus) raises confidence toward 1.0. Low-confidence CLEARs are still floored by missing-data rules — unknown never reads as safe. As graded outcomes accumulate, verdict bands should be recalibrated against the ledger, not vibes.
+
+Alerts: `src/alert.mjs` formats any verdict or patrol digest as Telegram (MarkdownV2) or Discord markdown — pipe it to your own bot/webhook.
 
 ## How it works
 
@@ -83,6 +113,7 @@ src/score.mjs      deterministic verdict engine (hard-rejects, explainable flags
 src/patrol.mjs     patrol loop, decision ledger, outcome re-checks, accuracy
 src/server.mjs     zero-dependency HTTP console + /api/patrol /api/token/:mint /api/ledger
 src/mcp.mjs        MCP stdio server (JSON-RPC)
+src/alert.mjs      Telegram/Discord verdict alert formatter
 public/index.html  console UI
 tests/             scoring + patrol/ledger + GoPlus mapping tests
 data/ledger.json   decision ledger (created at runtime, gitignored)
@@ -101,7 +132,7 @@ data/ledger.json   decision ledger (created at runtime, gitignored)
 
 ## Screenshots & demo
 
-**Live demo (static snapshot):** https://heryp0401.github.io/sentinel/ — embedded demo snapshot; run locally with `COINGECKO_API_KEY` for live CoinGecko data.
+**Live demo:** https://heryp0401.github.io/sentinel/ — primary feed is the **LIVE snapshot 2026-12-12** above; demo fixtures/ledger are labeled as such below it. Run locally with `COINGECKO_API_KEY` for continuous live patrol.
 
 **Demo video (72s):** [docs/demo.mp4](docs/demo.mp4)
 

@@ -132,8 +132,30 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const v of verdicts) console.log(`  [${v.verdict.padEnd(5)} risk ${String(v.risk).padStart(3)}] ${v.symbol} — ${v.flags.map(f => f.code).join(', ') || 'no flags'}`);
   console.log(`Ledger accuracy: ${accuracy.correct}/${accuracy.graded} graded verdicts correct (${accuracy.pct ?? '—'}%)`);
   if (process.argv.includes('--watch')) {
-    const mins = Number(process.env.PATROL_MINUTES || 15);
-    console.log(`Watch mode: patrolling every ${mins} min. Ctrl+C to stop.`);
-    setInterval(async () => { await runPatrol(client); await recheckOutcomes(client); console.log(`[${new Date().toISOString()}] patrol done`); }, mins * 60000);
+    // Autonomous scheduler: PATROL_MINUTES (default 15) or PATROL_SECONDS override.
+    const intervalMs = process.env.PATROL_SECONDS
+      ? Number(process.env.PATROL_SECONDS) * 1000
+      : Number(process.env.PATROL_MINUTES || 15) * 60000;
+    console.log(`Watch mode: patrolling every ${intervalMs / 1000}s. Ctrl+C to stop.`);
+    let running = false, stopped = false;
+    const tick = async () => {
+      if (running || stopped) return; // never overlap patrols
+      running = true;
+      try {
+        const { verdicts } = await runPatrol(client);
+        const { accuracy } = await recheckOutcomes(client);
+        console.log(`[${new Date().toISOString()}] patrol done — ${verdicts.length} verdicts, accuracy ${accuracy.correct}/${accuracy.graded}`);
+      } catch (e) { console.error(`[${new Date().toISOString()}] patrol error: ${e.message}`); }
+      running = false;
+    };
+    const timer = setInterval(tick, intervalMs);
+    const stop = (sig) => {
+      if (stopped) return; stopped = true;
+      clearInterval(timer);
+      console.log(`\n${sig} received — Sentinel standing down gracefully. Ledger saved.`);
+      process.exit(0);
+    };
+    process.on('SIGINT', () => stop('SIGINT'));
+    process.on('SIGTERM', () => stop('SIGTERM'));
   }
 }
