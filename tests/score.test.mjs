@@ -6,7 +6,7 @@ const base = { mintAuthority: null, freezeAuthority: null, top10HolderPct: 12, r
 // Clean established token
 const clean = scoreToken(base);
 assert.equal(clean.verdict, 'CLEAR', JSON.stringify(clean));
-assert.equal(clean.confidence, 1);
+assert.ok(clean.confidence < 1 && clean.confidence >= 0.9, 'confidence never 100%');
 assert.deepEqual(clean.hardRejects, []);
 
 // Classic rug setup
@@ -53,16 +53,16 @@ assert.ok(newborn.confidence < 0.3, `confidence=${newborn.confidence}`);
 // One missing core input does not floor, but lowers confidence
 const partial = scoreToken({ ...base, gtScore: null });
 assert.equal(partial.verdict, 'CLEAR');
-assert.ok(partial.confidence < 1 && partial.confidence > 0.8);
+assert.ok(partial.confidence <= 0.7, 'missing core caps confidence');
 
 // Liquidity quality: LP status, liq/mcap, pool age
 assert.ok(scoreToken({ ...base, lpStatus: 'deployer_held' }).flags.some(f => f.code === 'LP_DEPLOYER_HELD' && f.weight === 20));
 assert.ok(scoreToken({ ...base, lpStatus: 'short_lock' }).flags.some(f => f.code === 'LP_SHORT_LOCK' && f.weight === 10));
-assert.ok(scoreToken({ ...base, lpStatus: 'unknown' }).flags.some(f => f.code === 'LP_UNKNOWN' && f.weight === 6));
+assert.ok(scoreToken({ ...base, lpStatus: 'unknown' }).flags.some(f => f.code === 'LP_UNKNOWN' && f.weight === 3));
 assert.equal(scoreToken({ ...base, lpStatus: 'long_lock' }).flags.some(f => f.code.startsWith('LP_')), false);
 assert.ok(scoreToken({ ...base, reserveUsd: 500_000 }).flags.some(f => f.code === 'LIQ_MCAP_CRITICAL')); // 1% of mcap
-assert.ok(scoreToken({ ...base, poolAgeHours: 0.5 }).flags.some(f => f.code === 'POOL_NEWBORN' && f.weight === 8));
-assert.ok(scoreToken({ ...base, poolAgeHours: 12 }).flags.some(f => f.code === 'POOL_YOUNG' && f.weight === 4));
+assert.ok(scoreToken({ ...base, poolAgeHours: 0.5 }).flags.some(f => f.code === 'POOL_NEWBORN' && f.weight === 7));
+assert.ok(scoreToken({ ...base, poolAgeHours: 12 }).flags.some(f => f.code === 'POOL_YOUNG' && f.weight === 2));
 
 // Distribution depth: top-1, HHI (both scales), Nakamoto
 assert.ok(scoreToken({ ...base, top1HolderPct: 24 }).flags.some(f => f.code === 'TOP1_WHALE' && f.weight === 15));
@@ -72,7 +72,7 @@ assert.ok(scoreToken({ ...base, hhi: 3100 }).flags.some(f => f.code === 'HHI_VER
 assert.ok(scoreToken({ ...base, nakamoto: 2 }).flags.some(f => f.code === 'NAKAMOTO_LOW' && f.weight === 10));
 
 // Flow signals: vol/liq, unique traders, same-slot bundle
-assert.ok(scoreToken({ ...base, volume24hUsd: 30_000_000 }).flags.some(f => f.code === 'VOL_LIQ_MANUFACTURED'));
+assert.ok(scoreToken({ ...base, volume24hUsd: 60_000_000 }).flags.some(f => f.code === 'VOL_LIQ_MANUFACTURED'));
 assert.ok(scoreToken({ ...base, uniqueTraderRatio: 0.2 }).flags.some(f => f.code === 'UNIQUE_TRADERS_LOW'));
 assert.ok(scoreToken({ ...base, uniqueTraderRatio: 0.1 }).flags.some(f => f.code === 'UNIQUE_TRADERS_VERY_LOW'));
 assert.ok(scoreToken({ ...base, sameSlotBuyCluster: 4 }).flags.some(f => f.code === 'BUNDLE_SUSPECT' && f.weight === 15));

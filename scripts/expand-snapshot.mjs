@@ -56,7 +56,7 @@ function verdictFromPool(item, kind, at) {
   const symbol = name.split('/')[0].trim().replace(/^\$/, '');
   const ageH = a.pool_created_at ? Math.max(0, (Date.parse(at) - Date.parse(a.pool_created_at)) / 36e5) : null;
   const prev = oldByName[name];
-  const fresh = poolEvidence(a, `CoinGecko Analyst API — ${kind} (fetched 2026-12-12)`);
+  const fresh = poolEvidence(a, `CoinGecko Analyst API — ${kind} (fetched ${new Date().toISOString().slice(0,10)})`);
   // Rich token-info evidence (holders/authorities/GT) survives; pool fields refresh.
   const evidence = prev ? { ...prev.evidence, ...fresh,
     top10HolderPct: prev.evidence.top10HolderPct, gtScore: prev.evidence.gtScore,
@@ -93,7 +93,7 @@ function verdictFromPool(item, kind, at) {
 
 const trend = JSON.parse(readFileSync(trendPath, 'utf8')).data;
 const fresh = JSON.parse(readFileSync(newPath, 'utf8')).data;
-const at = '2026-12-12T02:21:28.000Z'; // newest fetched pool timestamp
+const at = new Date().toISOString(); // patrol refresh time
 const seen = new Set(); const verdicts = [];
 for (const [items, kind] of [[trend, 'trending_pools'], [fresh, 'new_pools']]) {
   for (const item of items) {
@@ -104,10 +104,10 @@ for (const [items, kind] of [[trend, 'trending_pools'], [fresh, 'new_pools']]) {
   }
 }
 snap.live.patrol = { ...snap.live.patrol, at, verdicts,
-  snapshotLabel: 'LIVE snapshot 2026-12-12',
+  snapshotLabel: 'LIVE snapshot ' + at.slice(0,10),
   universe: { trending: verdicts.filter(v => v.source === 'trending_pools').length,
     newPools: verdicts.filter(v => v.source === 'new_pools').length, total: verdicts.length } };
-snap.live.note = `Live patrol universe: ${verdicts.length} unique Solana tokens (trending + new pools, deduped by mint), CoinGecko Analyst fetched 2026-12-12. Rich holder/authority evidence for the original 9; other pools scored from pool fields with unknowns labeled.`;
+snap.live.note = `Live patrol universe: ${verdicts.length} unique Solana tokens (trending + new pools, deduped by mint), CoinGecko Analyst fetched ${at}. Rich holder/authority evidence for the original 9; other pools scored from pool fields with unknowns labeled.`;
 writeFileSync(snapUrl, JSON.stringify(snap, null, 1));
 const counts = {};
 verdicts.forEach(v => counts[v.verdict] = (counts[v.verdict] || 0) + 1);

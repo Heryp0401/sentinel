@@ -402,7 +402,7 @@ Data by CoinGecko API</div>
 <section id="patrol">
 <div class="sec-head"><div><span class="micro">Live patrol</span>
 <h2 id="feedTitle" style="margin-top:8px">Trending Solana pools, judged</h2>
-<p class="sub" id="feedSub">Trending + new pools in one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier — radar, bubble map, exit curve, decision trace. Scores and verdicts are Sentinel's own computation.</p></div>
+<p class="sub" id="feedSub">Trending + new pools in one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier — radar, bubble map, exit curve, decision trace. Scores and verdicts are Sentinel's own computation.</p><p class="sub" style="margin-top:6px"><b style="color:var(--txt)">Calibration:</b> CLEAR &lt;15 means no major rug mechanics in fetched evidence — LP-unverified alone (+3) never blocks CLEAR, and trending churn (volume multiples of liquidity) is weighted lightly because it is normal for hot pools; hard-reject honeypot traits always force AVOID. New pools score higher on age/thin-liquidity/missing holder data, differentiated by reserve, age in minutes, tape and price move — not a flat penalty. Confidence is capped below 100% while anything (LP, holders, authorities) is unverified.</p></div>
 <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
 <div class="seg" role="group" aria-label="Feed source">
 <button id="feedLiveBtn" aria-pressed="true" onclick="setFeedMode('live')">Live patrol</button>
@@ -510,6 +510,7 @@ Data by CoinGecko API</div>
 <div class="sec-head"><div><span class="micro">Decision ledger</span>
 <h2 style="margin-top:8px">The agent grades itself</h2>
 <p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR only if it held. Confidence = data completeness, not certainty — live verdicts at 0.36–0.55 reflect a trending+info patrol; full patrols raise it.</p></div></div>
+<p role="note" style="border:1px solid rgba(217,164,65,.55);background:rgba(217,164,65,.1);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:14px"><b>⚠ DEMO LEDGER — simulated outcomes.</b> Graded accuracy below comes from labeled demo fixtures, not live calls. Live patrol verdicts are pending until their +1h/+6h/+24h windows mature; Sentinel never presents demo accuracy as live performance.</p>
 <div class="stats" id="acc" aria-busy="true" style="margin-top:0"><div class="stat"><div class="l">Loading decision ledger…</div></div></div>
 <div class="bento" style="grid-template-columns:1.3fr 1fr;margin-top:12px">
 <div class="panel"><h3>Backtest — graded outcomes (+24h price)</h3><div id="outcomeBars"></div>
@@ -554,7 +555,7 @@ const AXIS_CODES={authority:['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_T
 concentration:['HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'],
 liquidity:['THIN_LIQUIDITY','SHALLOW_LIQUIDITY','LP_SHORT_LOCK','LP_DEPLOYER_HELD','LP_UNKNOWN','LIQ_MCAP_CRITICAL','LIQ_MCAP_THIN'],
 age:['POOL_NEWBORN','POOL_YOUNG'],
-flow:['WASH_VOLUME_SUSPECT','VOLUME_ELEVATED','VOL_LIQ_MANUFACTURED','VOL_LIQ_ELEVATED','UNIQUE_TRADERS_VERY_LOW','UNIQUE_TRADERS_LOW','BUNDLE_CLUSTER','BUNDLE_SUSPECT','SELL_PRESSURE','LOW_GT_SCORE','HOLDERS_LEAVING'],
+flow:['WASH_VOLUME_SUSPECT','VOLUME_ELEVATED','VOL_LIQ_MANUFACTURED','VOL_LIQ_ELEVATED','UNIQUE_TRADERS_VERY_LOW','UNIQUE_TRADERS_LOW','BUNDLE_CLUSTER','BUNDLE_SUSPECT','SELL_PRESSURE','LOW_GT_SCORE','HOLDERS_LEAVING','PRICE_CRASH_1H','PRICE_DROP_1H','FLOW_THIN'],
 dataGaps:['INSUFFICIENT_DATA']};
 const AXIS_CAPS={authority:50,concentration:50,liquidity:40,age:12,flow:45,dataGaps:20};
 function breakdownOf(v){
@@ -741,18 +742,18 @@ function drawRadar(cv,series,size){
 }
 function donut(cv,counts,prog=1){
   const ctx=cv.getContext('2d'), total=counts.reduce((a,c)=>a+c.n,0)||1;
-  let a=-Math.PI/2; const cx=104,cy=115,R=86,r=56;
+  let a=-Math.PI/2; const cx=88,cy=115,R=74,r=48;
   ctx.clearRect(0,0,cv.width,cv.height);
   for(const c of counts){
     const sweep=c.n/total*Math.PI*2*prog;
     ctx.beginPath(); ctx.arc(cx,cy,R,a,a+sweep); ctx.arc(cx,cy,r,a+sweep,a,true); ctx.closePath();
     ctx.fillStyle=c.color; ctx.fill(); a+=sweep;
   }
-  ctx.fillStyle='rgba(255,255,255,.94)'; ctx.font='650 30px system-ui'; ctx.textAlign='center'; ctx.fillText(total,cx,cy+2);
+  ctx.fillStyle='rgba(255,255,255,.94)'; ctx.font='650 26px system-ui'; ctx.textAlign='center'; ctx.fillText(total,cx,cy+2);
   ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='11px system-ui'; ctx.fillText('TOKENS SCANNED',cx,cy+22);
-  ctx.textAlign='left'; ctx.font='13px system-ui';
-  counts.forEach((c,i)=>{ctx.fillStyle=c.color; ctx.fillRect(216,74+i*34,10,10);
-    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText(`${c.label}  ${c.n} (${Math.round(c.n/total*100)}%)`,236,84+i*34);});
+  ctx.textAlign='left'; ctx.font='12px system-ui';
+  counts.forEach((c,i)=>{ctx.fillStyle=c.color; ctx.fillRect(178,74+i*34,10,10);
+    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText(`${c.label} ${c.n} (${Math.round(c.n/total*100)}%)`,194,84+i*34);});
 }
 function histogram(cv,risks,prog=1){
   const ctx=cv.getContext('2d'), bins=Array(10).fill(0);
@@ -1231,7 +1232,11 @@ const FLAG_DEFS={
  SELL_PRESSURE:'Sellers dominate the tape.',
  LOW_GT_SCORE:'CoinGecko GT Score is low — weak pool health.',
  HOLDERS_LEAVING:'Holder count is falling.',
- INSUFFICIENT_DATA:'Core evidence missing — unknown is not safe.'};
+ INSUFFICIENT_DATA:'Core evidence missing — unknown is not safe.',
+ PRICE_CRASH_1H:'Price crashed in the last hour — stampede or rug in progress.',
+ PRICE_DROP_1H:'Price dropped sharply in the last hour.',
+ FLOW_THIN:'Almost no trades yet — no real market.',
+ HOLDER_COUNT_LOW:'Very few holders — one sell can zero it.'};
 const flagDef=c=>FLAG_DEFS[c]||'Risk signal fired on cited evidence.';
 function verdictSummary(d){
   const top=[...(d.flags||[])].sort((a,b)=>b.weight-a.weight)[0];
@@ -1268,11 +1273,14 @@ function priceChart(cv,d){
       ctx.fillText(fmt$(Math.pow(10,v)),padL-7,Y(v)+4);
       ctx.strokeStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();});
     const up=pts[pts.length-1].price>=pts[0].price, col=up?'#3fb97f':'#e5536b';
-    const n=Math.max(2,Math.ceil(pts.length*prog));
-    ctx.beginPath();pts.slice(0,n).forEach((p,i)=>i?ctx.lineTo(X(i),Y(vals[i])):ctx.moveTo(X(i),Y(vals[i])));
+    const smooth=[];for(let i=0;i<pts.length-1;i++)for(let k=0;k<12;k++){const t=k/12,u=t*t*(3-2*t);
+      smooth.push({x:X(i)+(X(i+1)-X(i))*t,y:Y(vals[i]+(vals[i+1]-vals[i])*u)});}
+    smooth.push({x:X(pts.length-1),y:Y(vals[vals.length-1])});
+    const n=Math.max(2,Math.ceil(smooth.length*prog));
+    ctx.beginPath();smooth.slice(0,n).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
     ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
-    ctx.lineTo(X(n-1),base);ctx.lineTo(X(0),base);ctx.closePath();
-    ctx.fillStyle=up?'rgba(63,185,127,.12)':'rgba(229,83,107,.12)';ctx.fill();
+    ctx.lineTo(smooth[n-1].x,base);ctx.lineTo(X(0),base);ctx.closePath();
+    const grad=ctx.createLinearGradient(0,top,0,base);grad.addColorStop(0,up?'rgba(63,185,127,.32)':'rgba(229,83,107,.32)');grad.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grad;ctx.fill();
     pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(X(i),Y(vals[i]),3.5,0,7);ctx.fillStyle='#fff';ctx.fill();
       ctx.fillStyle='rgba(255,255,255,.5)';ctx.textAlign='center';ctx.fillText(p.label,X(i),base+17);});
     ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.45)';
@@ -1378,10 +1386,16 @@ async function showDossier(mint){
   ${d.hardRejects?.length?`<p style="margin-top:16px"><span class="pill AVOID">⛔ HARD REJECT: ${d.hardRejects.join(' · ')}</span></p>`:''}
   <p style="margin-top:16px">${tapeBadge(d)}</p>
   <p class="summary">${verdictSummary(d)}</p>
+  <div class="tiles" style="grid-template-columns:repeat(2,1fr)" aria-label="Verdict first">
+    <div class="tile" style="cursor:default"><span class="tl">What to do</span><div class="td" style="font-size:14px;color:var(--txt)">${d.verdict==='CLEAR'?'No major rug mechanics detected — still size responsibly.':d.verdict==='WATCH'?'Wait. Evidence is mixed or incomplete — not a bet.':'Do not buy. Rug mechanics present.'}</div></div>
+    <div class="tile" style="cursor:default"><span class="tl">Why</span><div class="td" style="font-size:14px;color:var(--txt)">${d.flags?.length?flagDef([...d.flags].sort((a,b)=>b.weight-a.weight)[0].code):'No major flags fired on fetched evidence.'}</div></div>
+    <div class="tile" style="cursor:default"><span class="tl">Watch for</span><div class="td" style="font-size:14px;color:var(--txt)">${d.flags?.[1]?flagDef([...d.flags].sort((a,b)=>b.weight-a.weight)[1].code):'Liquidity drain or authority changes on re-patrol.'}</div></div>
+    <div class="tile" style="cursor:default"><span class="tl">What flips it</span><div class="td" style="font-size:14px;color:var(--txt)">${d.verdict==='CLEAR'?'Freeze/mint authority appearing, LP pull, or holder concentration spiking.':d.verdict==='WATCH'?'Verified LP lock/burn, holder data, and calmer tape would clear it; any hard-reject trait would sink it.':'Nothing short of removing the rug mechanics — hard rejects do not flip.'}</div></div>
+  </div>
   <div class="tiles" role="navigation" aria-label="Key metrics">
     <button class="tile" onclick="dScroll('dsec-exit')"><span class="tl">Liquidity</span><div class="tv">${fmtBig(e.reserveUsd)}</div><div class="td">pool reserve</div></button>
     <button class="tile" onclick="dScroll('dsec-holders')"><span class="tl">Top-10 holders</span><div class="tv">${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</div><div class="td">supply concentration</div></button>
-    <button class="tile" onclick="dScroll('dsec-evidence')"><span class="tl">Authorities</span><div class="tv">${(e.mintAuthority||e.freezeAuthority)?'⚠ LIVE':'Revoked'}</div><div class="td">mint / freeze</div></button>
+    <button class="tile" onclick="dScroll('dsec-evidence')"><span class="tl">Authorities</span><div class="tv">${(e.mintAuthority||e.freezeAuthority)?'⚠ LIVE':(e.mintAuthority===undefined&&e.freezeAuthority===undefined?'Unknown':'Revoked')}</div><div class="td">mint / freeze</div></button>
     <button class="tile" onclick="dScroll('dsec-evidence')"><span class="tl">LP status</span><div class="tv" style="font-size:16px">${e.lpStatus??'unknown'}</div><div class="td">lock / burn</div></button>
     <button class="tile" onclick="dScroll('dsec-exit')"><span class="tl">Exit $1k</span><div class="tv">${d.exitSlippage?.usd1000==null?'—':(d.exitSlippage.usd1000*100).toFixed(2)+'%'}</div><div class="td">slippage selling</div></button>
     <button class="tile" onclick="dScroll('dsec-radar')"><span class="tl">Pool age · GT</span><div class="tv" style="font-size:16px">${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'} · ${e.gtScore==null?'—':Math.round(e.gtScore)}</div><div class="td">age · GT Score</div></button>
@@ -1427,8 +1441,8 @@ async function showDossier(mint){
   <span>${e.marketCapIsFdv?'FDV':'Market cap'}</span><b>${fmt$(e.marketCapUsd)}</b>
   <span>Liquidity reserve</span><b>${fmt$(e.reserveUsd)}</b>
   <span>FDV</span><b>${fmt$(e.fdvUsd)}</b>
-  <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':'revoked / checked'}</b>
-  <span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':'revoked / checked'}</b>
+  <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':e.mintAuthority===undefined?'unknown — not fetched':'revoked / checked'}</b>
+  <span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':e.freezeAuthority===undefined?'unknown — not fetched':'revoked / checked'}</b>
   <span>LP status</span><b>${e.lpStatus??'unknown'}</b>
   <span>Pool age</span><b>${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'}</b>
   <span>GT Score</span><b>${e.gtScore??'—'}</b>
@@ -1441,7 +1455,7 @@ async function showDossier(mint){
   <details class="acc"><summary>Decision trace — auditable agent steps</summary><div class="acc-in">
   <ol class="trace">${traceHtml(d,true)}</ol></div></details>
 
-  <p class="mono" style="margin-top:32px">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||'demo fixture'}<br>
+  <p class="mono" style="margin-top:32px">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||(d.mode==='demo'?'demo fixture (labeled)':'CoinGecko Analyst API — live patrol snapshot')}<br>
   Data provided by CoinGecko. Score, breakdown &amp; verdict are Sentinel's own computation.</p>`;
   const dlg=$('dossier'); if(!dlg.open)dlg.showModal();
   dlg.scrollTop=0;

@@ -63,10 +63,10 @@ export function scoreToken(t) {
   // --- Liquidity quality ---
   const slip1k = present(t.reserveUsd) ? exitSlippage(t.reserveUsd, 1000) : null;
   if (slip1k !== null) {
-    if (slip1k >= 0.3) add('THIN_LIQUIDITY', `Selling $1k loses ~${(slip1k * 100).toFixed(0)}% to slippage (reserve $${Math.round(t.reserveUsd)})`, 15);
+    if (slip1k >= 0.3) add('THIN_LIQUIDITY', `Selling $1k loses ~${(slip1k * 100).toFixed(0)}% to slippage (reserve $${Math.round(t.reserveUsd)})`, Math.min(20, Math.round(10 + slip1k * 14)));
     else if (slip1k >= 0.1) add('SHALLOW_LIQUIDITY', `Selling $1k loses ~${(slip1k * 100).toFixed(0)}% to slippage`, 8);
   }
-  const LP_WEIGHTS = { burned: 0, long_lock: 0, short_lock: 10, deployer_held: 20, unknown: 6 };
+  const LP_WEIGHTS = { burned: 0, long_lock: 0, short_lock: 10, deployer_held: 20, unknown: 3 }; // unknown = unverified, not guilty
   if (present(t.lpStatus) && t.lpStatus in LP_WEIGHTS && LP_WEIGHTS[t.lpStatus] > 0) {
     const detail = {
       short_lock: 'LP locked only short-term — protection expires soon',
@@ -77,24 +77,27 @@ export function scoreToken(t) {
   }
   if (present(t.reserveUsd) && t.marketCapUsd > 0) {
     const liqMcap = t.reserveUsd / t.marketCapUsd;
-    if (liqMcap < 0.03) add('LIQ_MCAP_CRITICAL', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap — paper mcap, no real exit`, 12);
-    else if (liqMcap < 0.10) add('LIQ_MCAP_THIN', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap`, 6);
+    const deepPool = t.reserveUsd >= 250000; // absolute depth is a real exit even at thin ratio
+    if (liqMcap < 0.03) add('LIQ_MCAP_CRITICAL', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap — paper mcap, no real exit`, deepPool ? 6 : 12);
+    else if (liqMcap < 0.10) add('LIQ_MCAP_THIN', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap`, deepPool ? 3 : 6);
   }
   if (present(t.poolAgeHours)) {
-    if (t.poolAgeHours < 1) add('POOL_NEWBORN', `Pool is ${Math.round(t.poolAgeHours * 60)} min old — fraud pools often die within the hour`, 8);
-    else if (t.poolAgeHours < 24) add('POOL_YOUNG', `Pool is ${t.poolAgeHours.toFixed(1)}h old`, 4);
+    if (t.poolAgeHours < 1) add('POOL_NEWBORN', `Pool is ${Math.round(t.poolAgeHours * 60)} min old — fraud pools often die within the hour`, Math.round(9 - t.poolAgeHours * 5)); // 9 at birth -> 4 at 1h
+    else if (t.poolAgeHours < 24) add('POOL_YOUNG', `Pool is ${t.poolAgeHours.toFixed(1)}h old`, t.poolAgeHours < 6 ? 4 : 2);
   }
 
   // --- Flow signals ---
   const volMcap = t.marketCapUsd > 0 && present(t.volume24hUsd) ? t.volume24hUsd / t.marketCapUsd : null;
   if (volMcap !== null) {
-    if (volMcap >= 5) add('WASH_VOLUME_SUSPECT', `24h volume is ${volMcap.toFixed(1)}x market cap`, 10);
-    else if (volMcap >= 2) add('VOLUME_ELEVATED', `24h volume is ${volMcap.toFixed(1)}x market cap`, 5);
+    if (volMcap >= 8) add('WASH_VOLUME_SUSPECT', `24h volume is ${volMcap.toFixed(1)}x market cap`, 8);
+    else if (volMcap >= 4) add('VOLUME_ELEVATED', `24h volume is ${volMcap.toFixed(1)}x market cap`, 4);
+    else if (volMcap >= 2) add('VOLUME_ELEVATED', `24h volume is ${volMcap.toFixed(1)}x market cap`, 2);
   }
   if (present(t.volume24hUsd) && t.reserveUsd > 0) {
     const volLiq = t.volume24hUsd / t.reserveUsd;
-    if (volLiq > 10) add('VOL_LIQ_MANUFACTURED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity — manufactured flow`, 12);
-    else if (volLiq > 5) add('VOL_LIQ_ELEVATED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity`, 6);
+    if (volLiq > 25) add('VOL_LIQ_MANUFACTURED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity — manufactured flow`, 10);
+    else if (volLiq > 12) add('VOL_LIQ_ELEVATED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity`, 5);
+    else if (volLiq > 6) add('VOL_LIQ_ELEVATED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity`, 2);
   }
   if (present(t.uniqueTraderRatio)) {
     if (t.uniqueTraderRatio < 0.15) add('UNIQUE_TRADERS_VERY_LOW', `Unique-trader ratio ${t.uniqueTraderRatio.toFixed(2)} — same wallets round-tripping`, 12);
@@ -110,6 +113,14 @@ export function scoreToken(t) {
     add('SELL_PRESSURE', `${sells} sells vs ${buys} buys in 24h`, 8);
   }
 
+  if (present(t.priceChange1hPct)) {
+    if (t.priceChange1hPct <= -50) add('PRICE_CRASH_1H', `Price ${t.priceChange1hPct.toFixed(0)}% in 1h — exit stampede or rug in progress`, 7);
+    else if (t.priceChange1hPct <= -30) add('PRICE_DROP_1H', `Price ${t.priceChange1hPct.toFixed(0)}% in 1h`, 4);
+  }
+  if (present(buys) && present(sells) && buys + sells > 0 && buys + sells < 20)
+    add('FLOW_THIN', `Only ${buys + sells} trades in 24h — no real market yet`, 4);
+  if (present(t.holderCount) && t.holderCount < 100)
+    add('HOLDER_COUNT_LOW', `Only ${t.holderCount} holders`, 5);
   if (present(t.gtScore) && t.gtScore < 40) add('LOW_GT_SCORE', `GT Score ${t.gtScore}`, 10);
 
   if (present(t.holderChange7dPct) && t.holderChange7dPct <= -20) {
@@ -129,12 +140,16 @@ export function scoreToken(t) {
     'buys24h', 'sells24h', 'mintAuthority', 'freezeAuthority', 'poolAgeHours', 'holderCount'];
   // Authority fields: null = verified revoked (known), undefined = unknown.
   const known = tracked.filter(k => k in t && (k.endsWith('Authority') ? t[k] !== undefined : present(t[k]))).length;
-  const confidence = Math.round((known / tracked.length) * 100) / 100;
+  let confidence = known / tracked.length;
+  confidence = Math.min(confidence, 0.95); // never 100%: LP/goplus/etc always partly unverified
+  if (t.lpStatus === 'unknown' || !present(t.lpStatus)) confidence = Math.min(confidence, 0.88);
+  if (missingCore.length) confidence = Math.min(confidence, 0.7);
+  confidence = Math.round(confidence * 100) / 100;
 
   let insufficient = false;
   if (missingCore.length >= 2) {
     insufficient = true;
-    add('INSUFFICIENT_DATA', `Core inputs missing (${missingCore.join(', ')}) — unknown is not safe`, 15);
+    add('INSUFFICIENT_DATA', `Core inputs missing (${missingCore.join(', ')}) — unknown is not safe`, 6 + missingCore.length * 4);
   }
 
   risk = Math.min(100, risk);
@@ -145,10 +160,10 @@ export function scoreToken(t) {
   // --- Risk breakdown: 6 radar axes, each normalized 0-100 ---
   const AXES = {
     authority:     { cap: 50, codes: ['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'] },
-    concentration: { cap: 50, codes: ['HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'] },
+    concentration: { cap: 50, codes: ['HOLDER_COUNT_LOW','HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'] },
     liquidity:     { cap: 40, codes: ['THIN_LIQUIDITY','SHALLOW_LIQUIDITY','LP_SHORT_LOCK','LP_DEPLOYER_HELD','LP_UNKNOWN','LIQ_MCAP_CRITICAL','LIQ_MCAP_THIN'] },
     age:           { cap: 12, codes: ['POOL_NEWBORN','POOL_YOUNG'] },
-    flow:          { cap: 45, codes: ['WASH_VOLUME_SUSPECT','VOLUME_ELEVATED','VOL_LIQ_MANUFACTURED','VOL_LIQ_ELEVATED','UNIQUE_TRADERS_VERY_LOW','UNIQUE_TRADERS_LOW','BUNDLE_CLUSTER','BUNDLE_SUSPECT','SELL_PRESSURE','LOW_GT_SCORE','HOLDERS_LEAVING'] },
+    flow:          { cap: 45, codes: ['WASH_VOLUME_SUSPECT','VOLUME_ELEVATED','VOL_LIQ_MANUFACTURED','VOL_LIQ_ELEVATED','UNIQUE_TRADERS_VERY_LOW','UNIQUE_TRADERS_LOW','BUNDLE_CLUSTER','BUNDLE_SUSPECT','SELL_PRESSURE','LOW_GT_SCORE','HOLDERS_LEAVING','PRICE_CRASH_1H','PRICE_DROP_1H','FLOW_THIN'] },
     dataGaps:      { cap: 20, codes: ['INSUFFICIENT_DATA'] },
   };
   const breakdown = {};
