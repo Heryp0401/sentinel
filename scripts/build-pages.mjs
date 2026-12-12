@@ -44,4 +44,6 @@ const injected = `const LIVE_SNAPSHOT=${JSON.stringify(live)};\nconst SNAPSHOT=$
 writeFileSync(new URL('../docs/index.html', import.meta.url),
   template.replace('/*__PAGES_SNAPSHOT__*/', injected));
 copyFileSync(new URL('../public/gsap.min.js', import.meta.url), new URL('../docs/gsap.min.js', import.meta.url));
+const { writePublicApi } = await import('./build-public-api.mjs');
+console.log('public API JSON:', writePublicApi(JSON.parse(readFileSync(new URL('../docs/snapshot.json', import.meta.url), 'utf8'))));
 console.log('docs/index.html built from public/index.html + snapshot.json');

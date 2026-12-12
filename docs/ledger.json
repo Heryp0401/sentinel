@@ -1,0 +1,831 @@
+{
+ "schema": "sentinel-public-api/1",
+ "generatedAt": "2026-12-12T03:00:57.796Z",
+ "patrolAt": "2026-12-12T02:57:08.680Z",
+ "cadence": "regenerated each refresh-live patrol; generatedAt is the honesty stamp",
+ "attribution": "Data by CoinGecko; verdicts/scores/accuracy are Sentinel computation",
+ "count": 71,
+ "entries": [
+  {
+   "mint": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+   "symbol": "Punch",
+   "verdict": "WATCH",
+   "risk": 17,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0029145176463546666,
+   "baselineReserveUsd": 368037.222,
+   "outcomes": {}
+  },
+  {
+   "mint": "8Jx8AAHj86wbQgUTjGuj6GTTL5Ps3cqxKRTvpaJApump",
+   "symbol": "PENGUIN",
+   "verdict": "WATCH",
+   "risk": 18,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0005956302823103016,
+   "baselineReserveUsd": 131662.361,
+   "outcomes": {}
+  },
+  {
+   "mint": "A5uLjxNRJEJeR7gUGYGJJePXkFC6Wijq7neJnh3s5AaL",
+   "symbol": "QEPE",
+   "verdict": "WATCH",
+   "risk": 16,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0002563279815605897,
+   "baselineReserveUsd": 53614.0089,
+   "outcomes": {}
+  },
+  {
+   "mint": "HSvdX4Z7UfMDcPtVZQtMNSDqchJqs6FAygCXuHCkpump",
+   "symbol": "CALYPSO",
+   "verdict": "WATCH",
+   "risk": 23,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.001906357078305002,
+   "baselineReserveUsd": 139657.0275,
+   "outcomes": {}
+  },
+  {
+   "mint": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+   "symbol": "TWO",
+   "verdict": "CLEAR",
+   "risk": 14,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0011434205935981863,
+   "baselineReserveUsd": 87613.4755,
+   "outcomes": {}
+  },
+  {
+   "mint": "HrXVHg2C2ckdaKtVL9N1Ls8BjTi5v9gkV4XhXErcETCH",
+   "symbol": "MOONCAT",
+   "verdict": "WATCH",
+   "risk": 27,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0001611370483936059,
+   "baselineReserveUsd": 39908.0832,
+   "outcomes": {}
+  },
+  {
+   "mint": "7gMi7ypUFGjyEcydydprhKpMoP89xHxbQGMcoZfapump",
+   "symbol": "パンチ",
+   "verdict": "WATCH",
+   "risk": 37,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00004794932577171915,
+   "baselineReserveUsd": 15784.9742,
+   "outcomes": {}
+  },
+  {
+   "mint": "9PjVeywZNMR8prDYZy29eDxeQdEcsP52dwXyKi6LEZMc",
+   "symbol": "PUNCH",
+   "verdict": "WATCH",
+   "risk": 38,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00009387286297606006,
+   "baselineReserveUsd": 21383.4219,
+   "outcomes": {}
+  },
+  {
+   "mint": "63SErNtBMa4oM2P2QFFu62YTzuNQCtxwBufH5rLHpump",
+   "symbol": "LDR",
+   "verdict": "CLEAR",
+   "risk": 9,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0001223237631690979,
+   "baselineReserveUsd": 23930.2054,
+   "outcomes": {}
+  },
+  {
+   "mint": "DEW9dSN6QpWyNthphCpMmAbZP1Q4cEKR9xQXAri98WDP",
+   "symbol": "SI",
+   "verdict": "CLEAR",
+   "risk": 6,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.014763876288257137,
+   "baselineReserveUsd": 459306.2969,
+   "outcomes": {}
+  },
+  {
+   "mint": "5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC",
+   "symbol": "PONKE",
+   "verdict": "WATCH",
+   "risk": 43,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.017230685658323603,
+   "baselineReserveUsd": 970915.0458,
+   "outcomes": {}
+  },
+  {
+   "mint": "2j5SaS7xy776qCBpyPQbZjyQSAtKiFgrwjfErthnW2ZM",
+   "symbol": "CLAUDIA",
+   "verdict": "CLEAR",
+   "risk": 6,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.011760269115776767,
+   "baselineReserveUsd": 496723.1595,
+   "outcomes": {}
+  },
+  {
+   "mint": "A3H3i6NApqJhuW17dXV6jdfKcJPmrRdz9dyAufWBXqnD",
+   "symbol": "bob",
+   "verdict": "WATCH",
+   "risk": 35,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00004743118946548724,
+   "baselineReserveUsd": 15676.4168,
+   "outcomes": {}
+  },
+  {
+   "mint": "4CxjZyMNoF1p6eXHXHv1TWpS2X47CuUmLwtGe18spump",
+   "symbol": "mihao",
+   "verdict": "WATCH",
+   "risk": 15,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0030682645449796302,
+   "baselineReserveUsd": 208354.1105,
+   "outcomes": {}
+  },
+  {
+   "mint": "F5tfztTnE4sYsMhZT5KrFpWvHmYSfJZoRjCuxKPbpump",
+   "symbol": "Aliens",
+   "verdict": "WATCH",
+   "risk": 18,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00014456879567715839,
+   "baselineReserveUsd": 56842.5468,
+   "outcomes": {}
+  },
+  {
+   "mint": "GM8EysYT8NRSsoULdeYShbRsUdhoUoiB9EN4eW3YETCH",
+   "symbol": "ETCHY",
+   "verdict": "WATCH",
+   "risk": 24,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.004209339430527551,
+   "baselineReserveUsd": 170877.516,
+   "outcomes": {}
+  },
+  {
+   "mint": "Ai66LHZG9MCzg1WKdawwqduVAXpNDUuV8M3uyq5ppump",
+   "symbol": "CATE",
+   "verdict": "CLEAR",
+   "risk": 6,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.019076380125910373,
+   "baselineReserveUsd": 1230068.4388,
+   "outcomes": {}
+  },
+  {
+   "mint": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+   "symbol": "STONK",
+   "verdict": "CLEAR",
+   "risk": 9,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.05308392673904716,
+   "baselineReserveUsd": 958600.4921,
+   "outcomes": {}
+  },
+  {
+   "mint": "24DAbYi94FaFHLHk4JQpD6oGpTRh1Gs6X3WBuRWQpump",
+   "symbol": "Koji",
+   "verdict": "WATCH",
+   "risk": 37,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00003085727421176853,
+   "baselineReserveUsd": 10765.5445,
+   "outcomes": {}
+  },
+  {
+   "mint": "B2VtVkiso83Z7L2w1KwUqQMi5JkpDzqneWxVYUxWpump",
+   "symbol": "EROSION",
+   "verdict": "WATCH",
+   "risk": 42,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000034884068290568787,
+   "baselineReserveUsd": 2381.7084,
+   "outcomes": {}
+  },
+  {
+   "mint": "DdqCzfhWAKTa27N7zy4EroK9Xj329QuGYFqfde3rpump",
+   "symbol": "song",
+   "verdict": "AVOID",
+   "risk": 49,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.000001179781040576499,
+   "baselineReserveUsd": 1184.19615105121,
+   "outcomes": {}
+  },
+  {
+   "mint": "9tagnB55qeA5aFxD6isgz5mKyayFTbpe2oTSPCBbpump",
+   "symbol": "pruple",
+   "verdict": "AVOID",
+   "risk": 57,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 8.872930727604385e-7,
+   "baselineReserveUsd": 404.355612634876,
+   "outcomes": {}
+  },
+  {
+   "mint": "39VnWVPV53A2BjmCvKTcHTBP9pWBZ6xiJRoaxBvZpump",
+   "symbol": "Q=9",
+   "verdict": "AVOID",
+   "risk": 54,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.000001849281757468624,
+   "baselineReserveUsd": 735.918930419673,
+   "outcomes": {}
+  },
+  {
+   "mint": "8zAaxx4mxr88xYfPESQf1JrUMz6cGjVJonF4gLKkpump",
+   "symbol": "brainrot",
+   "verdict": "AVOID",
+   "risk": 50,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 5.363952030869089e-7,
+   "baselineReserveUsd": 803.504794018936,
+   "outcomes": {}
+  },
+  {
+   "mint": "6UgLfu8XkzsfcErkgBnSr9zD9CN8eLBrH6bdnKmcpump",
+   "symbol": "fomo",
+   "verdict": "AVOID",
+   "risk": 47,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000028893207374556764,
+   "baselineReserveUsd": 2091.3546,
+   "outcomes": {}
+  },
+  {
+   "mint": "49ttTHwEPpVxQT6eWLyFgU9jRgiMopHyGikeTTT7pump",
+   "symbol": "#Yoimdead",
+   "verdict": "AVOID",
+   "risk": 48,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000016639463887612181,
+   "baselineReserveUsd": 1319.67588092652,
+   "outcomes": {}
+  },
+  {
+   "mint": "J2Qo7axTwmQjByvzt9k39i1omPFzBcppefog3C59pump",
+   "symbol": "FOMOCAT",
+   "verdict": "AVOID",
+   "risk": 45,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 5.641041576077299e-7,
+   "baselineReserveUsd": 1018.2659,
+   "outcomes": {}
+  },
+  {
+   "mint": "3VBCGYn91pmTHv6WQSjiq6oM9ATXW5Q49krQuPTMpump",
+   "symbol": "att",
+   "verdict": "AVOID",
+   "risk": 47,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.000002468732012276615,
+   "baselineReserveUsd": 1938.49708265042,
+   "outcomes": {}
+  },
+  {
+   "mint": "3tjunMytGdnpJY2Cgr1BxCM8cr13McjEQRBxZid9pump",
+   "symbol": "DOGE PAID",
+   "verdict": "AVOID",
+   "risk": 52,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 5.621434319418977e-7,
+   "baselineReserveUsd": 980.6232,
+   "outcomes": {}
+  },
+  {
+   "mint": "D9MpExhn2wHjaTk5WNHLBQGKUg4YcYqX2NzxxSdYpump",
+   "symbol": "EMZMEQ",
+   "verdict": "WATCH",
+   "risk": 44,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000016646496383505067,
+   "baselineReserveUsd": 1320.2336282334,
+   "outcomes": {}
+  },
+  {
+   "mint": "3xoRq9EUbiXvaHBg1r1KQF18r6GXA4oYt1BTx3TBpump",
+   "symbol": "Bird",
+   "verdict": "AVOID",
+   "risk": 45,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000016586727257034466,
+   "baselineReserveUsd": 1285.94,
+   "outcomes": {}
+  },
+  {
+   "mint": "6iAAAEf6HCMjJnavYVWqzTmSQHxWPgjwhJ74Jtswpump",
+   "symbol": "MONY",
+   "verdict": "AVOID",
+   "risk": 49,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 1.1929788081574906e-8,
+   "baselineReserveUsd": 52.986,
+   "outcomes": {}
+  },
+  {
+   "mint": "EfkZRcRb24c8hcbjGcDU3BjVWBBhiC3LfvcA9EaLpump",
+   "symbol": "EROSION",
+   "verdict": "WATCH",
+   "risk": 38,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000030250920248864356,
+   "baselineReserveUsd": 3018.7543,
+   "outcomes": {}
+  },
+  {
+   "mint": "CvVdDCvBMg7Aeh7FXtmZgK9pEyJrFSGer5E5vpwypump",
+   "symbol": "BGOST",
+   "verdict": "AVOID",
+   "risk": 45,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000016115279875805248,
+   "baselineReserveUsd": 1278.1502,
+   "outcomes": {}
+  },
+  {
+   "mint": "7cpQLuZCMrpcrUYB3oMdU5LvyVaeXDg4jdZiHE36pump",
+   "symbol": "song",
+   "verdict": "AVOID",
+   "risk": 50,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000010590134152758327,
+   "baselineReserveUsd": 873.8827,
+   "outcomes": {}
+  },
+  {
+   "mint": "HfhpiNbX7NmxHeP3nJnNZCKbVix3fJymrRiweTZ4p4kQ",
+   "symbol": "FRANK",
+   "verdict": "WATCH",
+   "risk": 44,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000016130404065942778,
+   "baselineReserveUsd": 1612.1389,
+   "outcomes": {}
+  },
+  {
+   "mint": "HcDDdKiNqQrfkJBLreXvSqV1PgKMKdtBJ9Cvi27Upump",
+   "symbol": "HEMORR",
+   "verdict": "AVOID",
+   "risk": 58,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 1.7729320366357078e-8,
+   "baselineReserveUsd": 31.51,
+   "outcomes": {}
+  },
+  {
+   "mint": "G1JoZSzsCrKLYS78ngT2namcJg9PtWWF6o2EmKvdpump",
+   "symbol": "ASTRA",
+   "verdict": "WATCH",
+   "risk": 42,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0000033293976633956804,
+   "baselineReserveUsd": 2640.616,
+   "outcomes": {}
+  },
+  {
+   "mint": "9njSFA2BoPc5yTr6wnLSongwq8gMLR4N3HzDh4hJpump",
+   "symbol": "brainrot",
+   "verdict": "AVOID",
+   "risk": 50,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 9.512385474767054e-7,
+   "baselineReserveUsd": 757.9166,
+   "outcomes": {}
+  },
+  {
+   "mint": "Cg9TukJvDYKt1h4CKmxH4nKK5kt8n6Yajc1yDuEWzVJA",
+   "symbol": "UOF",
+   "verdict": "AVOID",
+   "risk": 82,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.037017119983331764,
+   "baselineReserveUsd": 1.7977,
+   "outcomes": {}
+  },
+  {
+   "mint": "7x7gRqz2khJiixmJHwo5VhrKZ3CRHRfLhY9DXrWg17RS",
+   "symbol": "PREDICT",
+   "verdict": "AVOID",
+   "risk": 53,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0010225253670701373,
+   "baselineReserveUsd": 170078.9751,
+   "outcomes": {}
+  },
+  {
+   "mint": "8PFLZ99B3L5L1SfE8PQ4ReZ6tfJMWMNpiVSGznuzB6rJ",
+   "symbol": "Punch",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00012059142069242373,
+   "baselineReserveUsd": 0.00227390795108166,
+   "outcomes": {}
+  },
+  {
+   "mint": "41pjP97eo2zxS1HiYztf7rLgN1VrwBpionewnUpvpL2J",
+   "symbol": "OPENSEA",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0001764607443855063,
+   "baselineReserveUsd": 0.0115,
+   "outcomes": {}
+  },
+  {
+   "mint": "7PS3hXEvq7qNJwC6oDUB941cjfkvqiw3MmeHf7isCxGP",
+   "symbol": "VYN",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0012160021913316698,
+   "baselineReserveUsd": 0.1095,
+   "outcomes": {}
+  },
+  {
+   "mint": "ANTBTZQ1EUuTxUs3tfeampxdqTWPHmwyJmcWj4xoAyNe",
+   "symbol": "ANT",
+   "verdict": "AVOID",
+   "risk": 100,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 121.53994159657937,
+   "baselineReserveUsd": 87162.1169,
+   "outcomes": {}
+  },
+  {
+   "mint": "DUSTYE5XciGs4w9b167SufQm6UKtKnxBtc4nbsYECAhc",
+   "symbol": "MOONCAT",
+   "verdict": "AVOID",
+   "risk": 88,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0004985857001024179,
+   "baselineReserveUsd": 0.0173,
+   "outcomes": {}
+  },
+  {
+   "mint": "5UCHZi5hhidihKBryMmm1EPDqBqDjYH4HQHocQLyEjjR",
+   "symbol": "GPT6.3",
+   "verdict": "AVOID",
+   "risk": 45,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00010489294838506274,
+   "baselineReserveUsd": 174377.9776,
+   "outcomes": {}
+  },
+  {
+   "mint": "ELw78NyWh6LsHF5G5qkRbP8wcpirwABC13WViQiwni5H",
+   "symbol": "MOONCAT",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00011386123963009775,
+   "baselineReserveUsd": 0.0058,
+   "outcomes": {}
+  },
+  {
+   "mint": "okicjfkQNEHUzYGKzEkK8VKBePdtZH3R5EgbCyFntvp",
+   "symbol": "SCHRO",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00016846519661398035,
+   "baselineReserveUsd": 0.0058,
+   "outcomes": {}
+  },
+  {
+   "mint": "58wqA2Mw6w85JousnZjXK195h2KWGrg8SYvjdCkYbwdw",
+   "symbol": "MCU",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00009445394563977434,
+   "baselineReserveUsd": 0.002816727324,
+   "outcomes": {}
+  },
+  {
+   "mint": "CcTAxaMxRAC9h7ubdCacE3k476oJNPKRERcrJYu85zEf",
+   "symbol": "CALYPSO",
+   "verdict": "AVOID",
+   "risk": 45,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00014733404174361724,
+   "baselineReserveUsd": 146249.464,
+   "outcomes": {}
+  },
+  {
+   "mint": "7qJ5L27XwGMUmkYfDPBmWStMMe1HG3ojQsDQ8X6zFT4b",
+   "symbol": "NBR",
+   "verdict": "AVOID",
+   "risk": 82,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00009302161486208287,
+   "baselineReserveUsd": 0.023,
+   "outcomes": {}
+  },
+  {
+   "mint": "CfoqpH3ntZCk8kteJnzW85UcqsjJRgmdLHPxJLNSwntM",
+   "symbol": "Punch",
+   "verdict": "AVOID",
+   "risk": 80,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00009788151172234598,
+   "baselineReserveUsd": 0.00228936519025617,
+   "outcomes": {}
+  },
+  {
+   "mint": "ASRrEVtGAy4uiWb9UDZgSM6qHm55zAJBjHnaMAUygyAm",
+   "symbol": "GUNGUN",
+   "verdict": "AVOID",
+   "risk": 90,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00014655402940473865,
+   "baselineReserveUsd": 0.0058,
+   "outcomes": {}
+  },
+  {
+   "mint": "BpY4q5GTmKoFqEK8paW2X5E3ZNJfoyJL8zpQZbXedJh9",
+   "symbol": "PERPUP",
+   "verdict": "AVOID",
+   "risk": 85,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.0001718839896081025,
+   "baselineReserveUsd": 0.0288,
+   "outcomes": {}
+  },
+  {
+   "mint": "9j6Wj6DE16BXvpKMKyXY2EXKBj49kEgH7tJTzUgcyEpn",
+   "symbol": "qrBTC",
+   "verdict": "AVOID",
+   "risk": 75,
+   "at": "2026-12-12T02:57:08.833Z",
+   "real": true,
+   "baselinePriceUsd": 0.00019760466349246747,
+   "baselineReserveUsd": 0.0115,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoClear8888888888888888888888888888888888",
+   "symbol": "DRIFTW",
+   "verdict": "CLEAR",
+   "risk": 6,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 3.27,
+   "baselineReserveUsd": 5100000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoClear2222222222222222222222222222222222",
+   "symbol": "SOLX",
+   "verdict": "CLEAR",
+   "risk": 6,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.412,
+   "baselineReserveUsd": 890000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoClear1111111111111111111111111111111111",
+   "symbol": "HARBOR",
+   "verdict": "CLEAR",
+   "risk": 6,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 1.84,
+   "baselineReserveUsd": 2400000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoWatch3333333333333333333333333333333333",
+   "symbol": "FERRET",
+   "verdict": "WATCH",
+   "risk": 23,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.00042,
+   "baselineReserveUsd": 96000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoNewbornAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+   "symbol": "JUST",
+   "verdict": "WATCH",
+   "risk": 29,
+   "at": "2026-12-12T00:56:54.428Z",
+   "real": false,
+   "baselinePriceUsd": 0.0000031,
+   "baselineReserveUsd": null,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoWatch7777777777777777777777777777777777",
+   "symbol": "CACT",
+   "verdict": "AVOID",
+   "risk": 56,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.067,
+   "baselineReserveUsd": 210000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoWatch4444444444444444444444444444444444",
+   "symbol": "SHRIMP",
+   "verdict": "AVOID",
+   "risk": 69,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.000091,
+   "baselineReserveUsd": 41000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoHoneypot999999999999999999999999999999",
+   "symbol": "YVAULT",
+   "verdict": "AVOID",
+   "risk": 100,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.88,
+   "baselineReserveUsd": 720000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoAvoid6666666666666666666666666666666666",
+   "symbol": "ECAI",
+   "verdict": "AVOID",
+   "risk": 100,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.00027,
+   "baselineReserveUsd": 22000,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoAvoid5555555555555555555555555555555555",
+   "symbol": "SAFESOL",
+   "verdict": "AVOID",
+   "risk": 100,
+   "at": "2026-12-12T00:56:54.427Z",
+   "real": false,
+   "baselinePriceUsd": 0.000018,
+   "baselineReserveUsd": 9800,
+   "outcomes": {}
+  },
+  {
+   "mint": "DemoWatch3333333333333333333333333333333333",
+   "symbol": "FERRET",
+   "verdict": "WATCH",
+   "risk": 21,
+   "at": "2026-12-11T02:56:54.423Z",
+   "real": false,
+   "baselinePriceUsd": null,
+   "baselineReserveUsd": null,
+   "outcomes": {
+    "h24": {
+     "at": "2026-12-12T02:56:54.423Z",
+     "priceChangePct": 18.9,
+     "liquidityChangePct": 9.4,
+     "correct": null,
+     "simulated": true
+    }
+   }
+  },
+  {
+   "mint": "DemoClear8888888888888888888888888888888888",
+   "symbol": "DRIFTW",
+   "verdict": "CLEAR",
+   "risk": 0,
+   "at": "2026-12-11T01:56:54.423Z",
+   "real": false,
+   "baselinePriceUsd": null,
+   "baselineReserveUsd": null,
+   "outcomes": {
+    "h24": {
+     "at": "2026-12-12T01:56:54.423Z",
+     "priceChangePct": -3.2,
+     "liquidityChangePct": 0.8,
+     "correct": true,
+     "simulated": true
+    }
+   }
+  },
+  {
+   "mint": "DemoClear1111111111111111111111111111111111",
+   "symbol": "HARBOR",
+   "verdict": "CLEAR",
+   "risk": 0,
+   "at": "2026-12-11T00:56:54.423Z",
+   "real": false,
+   "baselinePriceUsd": null,
+   "baselineReserveUsd": null,
+   "outcomes": {
+    "h24": {
+     "at": "2026-12-12T00:56:54.423Z",
+     "priceChangePct": 4.6,
+     "liquidityChangePct": 2.1,
+     "correct": true,
+     "simulated": true
+    }
+   }
+  },
+  {
+   "mint": "DemoAvoid6666666666666666666666666666666666",
+   "symbol": "ECAI",
+   "verdict": "AVOID",
+   "risk": 78,
+   "at": "2026-12-10T23:56:54.423Z",
+   "real": false,
+   "baselinePriceUsd": null,
+   "baselineReserveUsd": null,
+   "outcomes": {
+    "h24": {
+     "at": "2026-12-11T23:56:54.423Z",
+     "priceChangePct": -44.8,
+     "liquidityChangePct": -52.1,
+     "correct": true,
+     "simulated": true
+    }
+   }
+  },
+  {
+   "mint": "DemoAvoid5555555555555555555555555555555555",
+   "symbol": "SAFESOL",
+   "verdict": "AVOID",
+   "risk": 100,
+   "at": "2026-12-10T22:56:54.423Z",
+   "real": false,
+   "baselinePriceUsd": null,
+   "baselineReserveUsd": null,
+   "outcomes": {
+    "h24": {
+     "at": "2026-12-11T22:56:54.423Z",
+     "priceChangePct": -71.2,
+     "liquidityChangePct": -83.5,
+     "correct": true,
+     "simulated": true
+    }
+   }
+  }
+ ]
+}

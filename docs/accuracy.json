@@ -1,0 +1,19 @@
+{
+ "schema": "sentinel-public-api/1",
+ "generatedAt": "2026-12-12T03:00:57.796Z",
+ "patrolAt": "2026-12-12T02:57:08.680Z",
+ "cadence": "regenerated each refresh-live patrol; generatedAt is the honesty stamp",
+ "attribution": "Data by CoinGecko; verdicts/scores/accuracy are Sentinel computation",
+ "realEntries": 56,
+ "realPending": 56,
+ "overall": {
+  "graded": 0,
+  "correct": 0,
+  "pct": null,
+  "note": "counts only — percentage suppressed below n=30"
+ },
+ "byVerdict": {},
+ "byRiskBand": {},
+ "byFlag": {},
+ "rules": "AVOID correct iff price ≤−30% or liquidity ≤−40% vs baseline; CLEAR iff neither; WATCH ungraded. Rechecks +1h/+6h/+24h."
+}

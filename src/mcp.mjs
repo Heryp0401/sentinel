@@ -4,6 +4,7 @@ import { createInterface } from 'node:readline';
 import { CoinGeckoClient } from './coingecko.mjs';
 import { runPatrol, loadLedger, computeAccuracy, seedDemoLedger } from './patrol.mjs';
 import { scoreToken } from './score.mjs';
+import { guardrail } from './guardrail.mjs';
 
 const client = new CoinGeckoClient();
 seedDemoLedger();
@@ -11,6 +12,7 @@ seedDemoLedger();
 const TOOLS = [
   { name: 'sentinel_scan', description: 'Patrol new + trending Solana pools and return CLEAR/WATCH/AVOID verdicts with grounded evidence (CoinGecko data).', inputSchema: { type: 'object', properties: { limit: { type: 'number', description: 'Max tokens to scan (default 12)' } } } },
   { name: 'sentinel_verdict', description: 'Due-diligence one Solana token mint: authority flags, holder concentration, liquidity/exit slippage, wash volume, GT score → verdict + evidence.', inputSchema: { type: 'object', properties: { mint: { type: 'string', description: 'Solana token mint address' } }, required: ['mint'] } },
+  { name: 'sentinel_guardrail', description: 'Pre-trade safety check for agents: policy profile (conservative/balanced/degen) + optional amountUsd → allow/warn/block with reason codes, modeled slippage, max position for the slippage cap, evidence hash. Advises only, never executes.', inputSchema: { type: 'object', properties: { mint: { type: 'string' }, profile: { type: 'string', enum: ['conservative','balanced','degen'] }, amountUsd: { type: 'number' } }, required: ['mint'] } },
   { name: 'sentinel_ledger', description: 'Decision ledger with outcome-graded accuracy: did past AVOID tokens actually bleed, did CLEAR tokens hold?', inputSchema: { type: 'object', properties: {} } },
 ];
 
@@ -23,6 +25,13 @@ async function callTool(name, args = {}) {
     if (!args.mint) throw new Error('mint is required');
     const ev = await client.tokenEvidence(args.mint);
     return { mode: client.mode, evidence: ev, ...scoreToken(ev) };
+  }
+  if (name === 'sentinel_guardrail') {
+    if (!args.mint) throw new Error('mint is required');
+    const ev = await client.tokenEvidence(args.mint);
+    const s = scoreToken(ev);
+    return { mode: client.mode, ...guardrail({ mint: ev.mint, symbol: ev.symbol, evidence: ev, ...s },
+      { profile: args.profile || 'balanced', amountUsd: args.amountUsd || null }) };
   }
   if (name === 'sentinel_ledger') {
     const ledger = loadLedger();

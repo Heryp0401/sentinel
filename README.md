@@ -186,6 +186,7 @@ _Cards rendered with Pillow from the real snapshot data in `docs/snapshot.json` 
 |---|---|---|
 | `sentinel_scan` | `{ limit?: number }` (default 12) | `{ mode, verdicts[] }` — mint, symbol, verdict, risk, flag codes, evidence, sources |
 | `sentinel_verdict` | `{ mint: string }` (required, base58 32–44) | `{ mode, evidence, verdict, risk, confidence, hardRejects, flags, exitSlippage, breakdown }` |
+| `sentinel_guardrail` | `{ mint, profile?: conservative\|balanced\|degen, amountUsd? }` | `{ decision: allow\|warn\|block, reasons[], modeledSlippagePct, maxPositionUsd, evidenceHash }` — advises, never executes |
 | `sentinel_ledger` | `{}` | `{ mode, accuracy {graded, correct, pct, byVerdict}, entries[] }` |
 
 Example call:
@@ -196,6 +197,13 @@ Example response (abridged, demo mode):
 ```json
 {"mode":"demo","verdict":"WATCH","risk":29,"confidence":0.09,"hardRejects":[],"flags":[{"code":"INSUFFICIENT_DATA"}]}
 ```
+
+## Exceed layer — proof, not claims (docs/EXCEED.md)
+
+- **Public accuracy API** (static JSON, schema `sentinel-public-api/1`, regenerated each refresh): [accuracy.json](https://heryp0401.github.io/sentinel/accuracy.json) · [ledger.json](https://heryp0401.github.io/sentinel/ledger.json) · [verdicts.json](https://heryp0401.github.io/sentinel/verdicts.json) — verdicts carry evidence hashes; `generatedAt` is the honesty stamp.
+- **Self-grading automation:** `node scripts/grade-ledger.mjs --write` grades matured real entries (+1h/+6h/+24h) against the latest patrol, appends outcomes immutably, accuracy by verdict/risk-band/flag; percentages suppressed below n=30 (counts only).
+- **MCP guardrail:** `sentinel_guardrail` policy profiles (conservative/balanced/degen) map verdict+risk+confidence+modeled slippage → allow/warn/block with reason codes and a max-position cap. Example agent loop: `sentinel_scan` → `sentinel_guardrail(mint, profile, amountUsd)` → swap only on `allow`, log the evidence hash.
+- **Pre-trade simulation:** dossier slider ($10–$100k) models entry impact, break-even, and exit proceeds flat / −30% / −50% / liquidity-halved (constant-product model, labeled).
 
 ## Security, performance & error handling
 

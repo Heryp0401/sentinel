@@ -171,7 +171,7 @@ footer{margin-top:88px;border-top:1px solid var(--line);padding-top:24px;color:v
 footer p{margin:0 0 10px;max-width:760px}
 
 /* ---- dossier: right-rail terminal panel ---- */
-dialog{border:0;padding:0;color:var(--txt)}
+dialog{border:1px solid var(--line2);padding:0;color:var(--txt);background:var(--bg2);border-radius:16px;max-width:min(560px,92vw)}
 dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 #dossier{position:fixed;inset:0 0 0 auto;margin:0;width:min(580px,100vw);height:100dvh;max-height:none;
  background:var(--bg2);border-left:1px solid var(--line2);overflow:auto;animation:slidein 280ms var(--spring)}
@@ -348,7 +348,7 @@ tbody tr:hover{transform:translateX(2px)}
 .setrow input{width:90px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px 11px}
 .audit{font-size:13px;color:var(--mut);display:grid;gap:8px}.audit b{color:var(--txt)}
 #helpDlg{max-width:520px;width:calc(100% - 32px);border-radius:18px;background:#101014;border:1px solid var(--line)}
-.help-in{padding:24px}.help-in table{width:100%;border-collapse:collapse}.help-in td{padding:8px 4px;border-bottom:1px solid var(--line);color:var(--mut)}.help-in td:first-child{color:var(--txt);white-space:nowrap}
+.help-in{padding:24px;background:var(--bg2);color:var(--txt)}.help-in table{width:100%;border-collapse:collapse}.help-in td{padding:8px 4px;border-bottom:1px solid var(--line);color:rgba(255,255,255,.82)}.help-in td:first-child{color:var(--txt);white-space:nowrap}
 .derived-note{font-size:12px;color:var(--amber);border:1px solid rgba(217,164,65,.35);background:rgba(217,164,65,.07);border-radius:10px;padding:9px 12px;margin-top:10px}
 #searchMsg .howto{display:block;margin-top:8px;color:var(--mut);font-size:12.5px;line-height:1.7}
 #searchMsg code{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--txt)}
@@ -357,6 +357,10 @@ tbody tr:hover{transform:translateX(2px)}
 .ttable th:first-child,.ttable td:first-child{text-align:left;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}.pulse::after{animation:none}.rise{opacity:1}}
 
+#toast{position:fixed;left:50%;bottom:84px;transform:translate(-50%,16px);z-index:200;background:#17181a;color:var(--txt);border:1px solid var(--line2);border-radius:999px;padding:10px 18px;font-size:13px;font-weight:550;opacity:0;pointer-events:none;transition:opacity 200ms var(--ease),transform 200ms var(--ease);box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#cardPreview{padding:20px;background:var(--bg2)}#cardPreview img{width:100%;border-radius:10px;display:block}
+.simrow{display:flex;align-items:center;gap:14px;margin:14px 0}.simrow input[type=range]{flex:1;accent-color:var(--accent)}
 </style></head><body>
 
 <aside class="rail" aria-label="Sentinel app navigation">
@@ -457,7 +461,7 @@ Data by CoinGecko API</div>
 <h2 style="margin-top:8px">Hard-rejects, on purpose</h2>
 <p class="sub">Clearly-labeled DEMO data (fictional tokens) showing AVOID / hard-reject behaviour the live trending feed didn't contain on 2026-12-12. The decision ledger below is this demo ledger.</p></div></div>
 <div class="tablewrap"><table aria-label="Demo fixture verdicts">
-<thead><tr><th>#</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Price</th><th>1h %</th><th>Liquidity</th><th>Mkt cap</th><th>Top-10</th><th>Tape 1h</th><th>GT</th><th>Conf.</th><th></th></tr></thead>
+<thead><tr><th>#</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Price</th><th>1h %</th><th>Liquidity</th><th>Mkt cap</th><th>Top-10</th><th>Tape 1h</th><th>GT</th><th title="Confidence = data completeness (endpoints fetched), not safety or certainty">Conf. ⓘ</th><th></th></tr></thead>
 <tbody id="demoFeed"></tbody></table></div>
 </section>
 
@@ -474,8 +478,8 @@ Data by CoinGecko API</div>
 <div class="panel"><h3>Patrol telemetry</h3><div class="kv" id="telemetry"></div></div>
 </div>
 <div class="bento" style="grid-template-columns:1.4fr 1fr;margin-top:12px">
-<div class="panel"><h3>Category heatmap — mean risk by CoinGecko category</h3><div class="heatmap" id="catHeat"></div>
-<p class="sub" style="margin-top:10px">Categories from tokens/{mint}/info. Cell colour = mean risk; click a category to filter the patrol table by it.</p></div>
+<div class="panel"><h3>Risk heatmap — by verdict, source &amp; risk band</h3><div class="heatmap" id="catHeat"></div>
+<p class="sub" style="margin-top:10px">CoinGecko categories are empty for most long-tail mints, so cells group the live universe by verdict, discovery source and risk band instead. Cell colour = mean risk; click a cell to filter the patrol table.</p></div>
 <div class="panel"><h3>Verdict thresholds (your lens)</h3>
 <div class="setrow"><label>CLEAR below risk<input id="thClear" type="number" min="1" max="60" value="15"></label>
 <label>AVOID at/above risk<input id="thAvoid" type="number" min="20" max="95" value="45"></label>
@@ -550,6 +554,7 @@ Data by CoinGecko API</div>
 <div class="panel"><h3>Accuracy by verdict type</h3><canvas id="accChart" role="img" aria-label="Accuracy by verdict type chart" width="440" height="220"></canvas>
 <div class="legend"><span><i style="background:var(--green)"></i>correct</span><span><i style="background:rgba(255,255,255,.16)"></i>graded total</span></div></div>
 </div>
+<p class="sub" id="ledgerDrift" style="margin-top:12px"></p>
 <div class="tablewrap" style="margin-top:12px"><table class="ledger" aria-label="Decision ledger entries">
 <thead><tr><th style="text-align:left">When</th><th style="text-align:left">Token</th><th>Verdict</th><th>Risk</th><th style="text-align:left">Outcome (+24h)</th><th style="text-align:left">Grade</th></tr></thead>
 <tbody id="ledger"></tbody></table></div>
@@ -558,7 +563,7 @@ Data by CoinGecko API</div>
 </div>
 <footer>
 <p><b style="color:var(--mut)">Data provided by CoinGecko</b> — market, pool, holder and trade data via the CoinGecko API, attributed per CoinGecko's attribution guide. Verdicts, risk scores, breakdowns and accuracy are Sentinel's own computation, not CoinGecko fields. Not financial advice.</p>
-<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_ledger · Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).<span id="pagesNote"></span> · <a href="https://github.com/Heryp0401/sentinel">GitHub repo</a> · <a href="https://heryp0401.github.io/sentinel/demo.mp4">Demo video (77s)</a></p>
+<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_guardrail · sentinel_ledger · Public API: <a href="accuracy.json">accuracy.json</a> · <a href="ledger.json">ledger.json</a> · <a href="verdicts.json">verdicts.json</a> · Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).<span id="pagesNote"></span> · <a href="https://github.com/Heryp0401/sentinel">GitHub repo</a> · <a href="https://heryp0401.github.io/sentinel/demo.mp4">Demo video (77s)</a></p>
 </footer>
 </main>
 <nav class="bottomnav" aria-label="Views">
@@ -582,6 +587,8 @@ Data by CoinGecko API</div>
 <tr><td>Click row / star</td><td>Open dossier / toggle watchlist</td></tr></table>
 <p class="sub">Settings: verdict thresholds live in Market view. Watchlist + thresholds persist in localStorage only.</p>
 <button class="btn" onclick="document.getElementById('helpDlg').close()">Close</button></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="cardDlg" aria-label="Verdict card preview"><div id="cardPreview"><h3>Verdict card preview</h3><img id="cardImg" alt="Sentinel verdict card"><div class="chiprow" style="margin-top:14px"><button class="btn primary" id="cardDl">Download PNG</button><button class="btn" onclick="document.getElementById('cardDlg').close()">Close</button></div></div></dialog>
 <dialog id="cmdk" aria-label="Command palette"><input id="cmdkInput" type="text" placeholder="Search tokens or actions…" aria-label="Search tokens or actions" autocomplete="off"><ul id="cmdkList" role="listbox"></ul></dialog>
 <script src="gsap.min.js"></script>
 <script>
@@ -785,7 +792,7 @@ function drawRadar(cv,series,size){
 }
 function donut(cv,counts,prog=1){
   const ctx=cv.getContext('2d'), total=counts.reduce((a,c)=>a+c.n,0)||1;
-  let a=-Math.PI/2; const cx=88,cy=115,R=74,r=48;
+  let a=-Math.PI/2; const cx=76,cy=115,R=68,r=44;
   ctx.clearRect(0,0,cv.width,cv.height);
   for(const c of counts){
     const sweep=c.n/total*Math.PI*2*prog;
@@ -795,8 +802,8 @@ function donut(cv,counts,prog=1){
   ctx.fillStyle='rgba(255,255,255,.94)'; ctx.font='650 26px system-ui'; ctx.textAlign='center'; ctx.fillText(total,cx,cy+2);
   ctx.fillStyle='rgba(255,255,255,.45)'; ctx.font='11px system-ui'; ctx.fillText('TOKENS SCANNED',cx,cy+22);
   ctx.textAlign='left'; ctx.font='12px system-ui';
-  counts.forEach((c,i)=>{ctx.fillStyle=c.color; ctx.fillRect(178,74+i*34,10,10);
-    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText(`${c.label} ${c.n} (${Math.round(c.n/total*100)}%)`,194,84+i*34);});
+  counts.forEach((c,i)=>{ctx.fillStyle=c.color; ctx.fillRect(158,74+i*34,10,10);
+    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fillText(`${c.label} ${c.n} (${Math.round(c.n/total*100)}%)`,174,84+i*34);});
 }
 function histogram(cv,risks,prog=1){
   const ctx=cv.getContext('2d'), bins=Array(10).fill(0);
@@ -966,7 +973,7 @@ function rowHtml(v,i,flash=false){
   return `<tr class="row-in${flash?' flash':''}" style="animation-delay:${Math.min(i*38,420)}ms" tabindex="0" role="button" aria-label="Open dossier for ${v.name}, verdict ${v.verdict}, risk ${v.risk}"
     onclick="showDossier('${v.mint}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDossier('${v.mint}')}">
   <td class="rank">${starBtn(v)} ${i+1}</td>
-  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol} · ${v.dex||'solana'}${v.source?` · <span class="src-tag">${v.source==='new_pools'?'new pool':v.source==='top_pools'?'top volume':'trending'}</span>`:''}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
+  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol}${DUP_SYMBOLS.has(v.symbol)?` <span class="mono" title="Duplicate symbol — mint ${v.mint}">${mintShort(v.mint)}</span>`:''} · ${v.dex||'solana'}${v.source?` · <span class="src-tag">${v.source==='new_pools'?'new pool':v.source==='top_pools'?'top volume':'trending'}</span>`:''}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
   <td><span class="pill ${v.verdict}">${icon} ${v.verdict}</span></td>
   <td><span class="riskcell"><span class="riskbar"><i style="width:${v.risk}%;background:${riskColor(v.risk)}"></i></span><span class="risknum" style="color:${riskColor(v.risk)}">${v.risk}</span></span></td>
   <td>${fmt$(e.priceUsd)}</td><td>${chg(e.priceChange1hPct)}</td>
@@ -975,6 +982,10 @@ function rowHtml(v,i,flash=false){
   <td>${tapeCell(v)}</td><td>${e.gtScore==null?'—':Math.round(e.gtScore)}</td>
   <td>${Math.round((v.confidence??0)*100)}%</td><td class="chev">›</td></tr>`;
 }
+const mintShort=m=>m?m.slice(0,4)+'…'+m.slice(-4):'';
+let DUP_SYMBOLS=new Set();
+function refreshDupSymbols(){const c={};for(const v of ALL)c[v.symbol]=(c[v.symbol]||0)+1;
+  DUP_SYMBOLS=new Set(Object.keys(c).filter(k=>c[k]>1));}
 const SORTKEYS={rank:(v,i)=>i,name:v=>v.name,verdict:v=>v.verdict,risk:v=>v.risk,
  price:v=>v.evidence?.priceUsd??-1,chg1h:v=>v.evidence?.priceChange1hPct??-999,
  liq:v=>v.evidence?.reserveUsd??-1,mcap:v=>v.evidence?.marketCapUsd??-1,
@@ -1012,14 +1023,14 @@ async function patrol(fresh){
   catch(e){
     if(PAGES){
       d={...LIVE_SNAPSHOT.patrol,snapshot:true,liveSnapshot:true};
-      try{const sr=await fetch('snapshot.json?v=20261212.4'); if(sr.ok){const sj=await sr.json();
+      try{const sr=await fetch('snapshot.json?v=20261212.6'); if(sr.ok){const sj=await sr.json();
         if(sj.live?.patrol?.verdicts?.length)d={...sj.live.patrol,snapshot:true,liveSnapshot:true};}}catch(_){}
     } else {
       $('feed').innerHTML=`<tr class="skelrow"><td colspan="13">⚠ Patrol failed (${e.message}). <button class="btn" onclick="patrol(true)">Retry</button></td></tr>`;
       $('mode').textContent='Connection error'; btn.disabled=false; btn.textContent='Run patrol'; return;
     }
   }
-  FEED=d.verdicts||[]; DEMO=PAGES?SNAPSHOT.patrol.verdicts:[]; ALL=[...FEED,...DEMO];
+  FEED=d.verdicts||[]; DEMO=PAGES?SNAPSHOT.patrol.verdicts:[]; ALL=[...FEED,...DEMO]; refreshDupSymbols();
   LAST_PATROL_AT=new Date(d.at).getTime()||Date.now(); tickClock();
   const pill=$('livePill');
   pill.classList.toggle('snap',!!(d.liveSnapshot||d.stale));
@@ -1202,17 +1213,35 @@ function applyThresholds(){
 function resetThresholds(){ $('thClear').value=15; $('thAvoid').value=45; applyThresholds(); }
 function renderHeatmap(){
   const el=$('catHeat'); if(!el)return;
-  const by={};
-  for(const v of FEED) for(const c of (v.evidence?.categories||['Uncategorized'])){
-    (by[c]??=[]).push(v); }
-  const rows=Object.entries(by).map(([c,vs])=>({c,n:vs.length,
-    mean:Math.round(vs.reduce((a,v)=>a+v.risk,0)/vs.length),
-    avoid:vs.filter(v=>v.verdict==='AVOID').length}))
-    .sort((a,b)=>b.n-a.n||b.mean-a.mean).slice(0,18);
+  const groups={};
+  const add=(label,key,v)=>(groups[key]??={label,key,vs:[]}).vs.push(v);
+  for(const v of FEED){
+    add('Verdict · '+v.verdict,'verdict:'+v.verdict,v);
+    add('Source · '+(v.source==='new_pools'?'new pools':v.source==='top_pools'?'top volume':'trending'),'source:'+v.source,v);
+    const band=v.risk<15?'0–14':v.risk<45?'15–44':v.risk<70?'45–69':'70–100';
+    add('Risk band · '+band,'band:'+band,v);
+    for(const c of (v.evidence?.categories||[])) add('Category · '+c,'cat:'+c,v);
+  }
+  const rows=Object.values(groups).map(g=>({label:g.label,key:g.key,n:g.vs.length,
+    mean:Math.round(g.vs.reduce((a,v)=>a+v.risk,0)/g.vs.length),
+    avoid:g.vs.filter(v=>v.verdict==='AVOID').length}))
+    .sort((a,b)=>b.mean-a.mean);
   el.innerHTML=rows.map(r=>`<button class="heat" style="background:${riskColor(r.mean)}22;border-color:${riskColor(r.mean)}66"
-    onclick="filterCategory('${r.c.replace(/'/g,"\\'")}')" aria-label="Filter patrol by ${escHtml(r.c)}">
-    <b>${escHtml(r.c)}</b><span>${r.n} token(s) · mean risk ${r.mean} · ${r.avoid} AVOID</span></button>`).join('')
-    ||'<p class="sub">No category data in this snapshot.</p>';
+    onclick="filterHeat('${r.key}')" aria-label="Filter patrol by ${escHtml(r.label)}">
+    <b>${escHtml(r.label)}</b><span>${r.n} token(s) · mean risk ${r.mean} · ${r.avoid} AVOID</span></button>`).join('')
+    ||'<p class="sub">No patrol data in this snapshot.</p>';
+}
+function filterHeat(key){
+  const [kind,val]=key.split(/:(.*)/s).filter(Boolean);
+  const bandRange={'0–14':[0,15],'15–44':[15,45],'45–69':[45,70],'70–100':[70,101]}[val];
+  const rows=FEED.filter(v=>kind==='verdict'?v.verdict===val
+    :kind==='source'?v.source===val
+    :kind==='band'?(v.risk>=bandRange[0]&&v.risk<bandRange[1])
+    :(v.evidence?.categories||[]).includes(val));
+  showView('patrol');
+  $('feed').innerHTML=rows.map((v,i)=>rowHtml(v,i)).join('');
+  $('feedTitle').textContent=`Filtered: ${key.replace(':',' · ')} (${rows.length} of ${FEED.length} live)`;
+  toast(rows.length+' token(s) match '+key.replace(':',' · '));
 }
 function filterCategory(cat){
   showView('patrol');
@@ -1304,12 +1333,18 @@ function riskTimelineHtml(d){
   return pts.map(p=>`<div class="momrow"><span>${p.label}</span><span class="mombar"><i style="left:0;width:${p.risk}%;background:${riskColor(p.risk)}"></i></span><b>${p.verdict} ${p.risk}</b></div>`).join('')
    +`<p class="sub" style="margin-top:8px">${ohlcv.length?`Price timeline: ${ohlcv.length} real hourly candles in the chart above (oldest ${new Date(ohlcv[0].t*1000).toLocaleString()}).`:'Risk timeline grows with each patrol of this mint; price timeline uses derived windows until OHLCV is fetched for this pool.'} Ledger rechecks at +1h/+6h/+24h extend this timeline with graded outcomes.</p>`;
 }
+let toastTimer;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3200);}
 function shareVerdict(d){
   const text=`SENTINEL verdict: ${d.symbol} — ${d.verdict} (risk ${d.risk}/100, confidence ${Math.round((d.confidence??0)*100)}%)\n${(d.flags||[]).slice(0,3).map(f=>'• '+f.detail).join('\n')}\nData by CoinGecko · https://heryp0401.github.io/sentinel/`;
-  if(navigator.share){navigator.share({title:'Sentinel verdict — '+d.symbol,text}).catch(()=>{});}
-  else if(navigator.clipboard){navigator.clipboard.writeText(text);alert('Verdict copied to clipboard.');}
+  const done=()=>toast('✓ Verdict for $'+d.symbol+' copied — paste it anywhere');
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(text).then(done).catch(()=>toast('Copy blocked by browser — use the verdict card instead'));}
+  else if(navigator.share){navigator.share({title:'Sentinel verdict — '+d.symbol,text}).then(()=>toast('✓ Shared')).catch(()=>toast('Share cancelled'));}
+  else toast('Sharing unavailable in this browser');
+  previewCard(d);
 }
-function downloadCard(d){
+function cardDataUrl(d){
   const cv=document.createElement('canvas');cv.width=1200;cv.height=630;const x=cv.getContext('2d');
   x.fillStyle='#08090a';x.fillRect(0,0,1200,630);
   x.strokeStyle='rgba(255,255,255,.14)';x.strokeRect(24,24,1152,582);
@@ -1321,8 +1356,16 @@ function downloadCard(d){
   (d.flags||[]).slice(0,4).forEach((f,i)=>x.fillText('• '+f.detail.slice(0,72),64,386+i*46));
   x.fillStyle='rgba(255,255,255,.45)';x.font='24px system-ui';
   x.fillText('Data by CoinGecko · Sentinel verdicts graded in public · Not financial advice',64,566);
-  const a=document.createElement('a');a.download='sentinel-'+d.symbol+'-verdict.png';a.href=cv.toDataURL('image/png');a.click();
+  return cv.toDataURL('image/png');
 }
+function previewCard(d){
+  const url=cardDataUrl(d); $('cardImg').src=url;
+  $('cardDl').onclick=()=>{const a=document.createElement('a');
+    a.download='sentinel-'+d.symbol+'-verdict.png';a.href=url;a.click();
+    toast('✓ Verdict card PNG downloaded');};
+  const dlg=$('cardDlg'); if(!dlg.open)dlg.showModal();
+}
+function downloadCard(d){previewCard(d);toast('Verdict card ready — preview below');}
 
 /* ---------- ledger ---------- */
 async function loadLedger(){
@@ -1339,11 +1382,13 @@ async function loadLedger(){
    <div class="stat"><div class="v">${a.byVerdict.AVOID.correct}/${a.byVerdict.AVOID.graded}</div><div class="l">Demo AVOID calls that bled</div></div>
    <div class="stat"><div class="v">${d.entries.length}</div><div class="l">Ledger entries (${real.length} real + ${demo.length} demo)</div></div>`;
   renderLedgerAnalytics(d);
+  const seededAt=real.length?new Date(Math.max(...real.map(e=>new Date(e.at)))).toLocaleString():'—';
+  $('ledgerDrift').textContent=`Ledger vs patrol drift: ${real.length} real entries were seeded at patrol time (${seededAt}); the patrol table above is the latest snapshot (${LAST_PATROL_AT?new Date(LAST_PATROL_AT).toLocaleString():'—'}). Verdicts may differ between the two — the ledger keeps the original call and baseline, grading compares against later patrols. Duplicate symbols are disambiguated by mint (first4…last4).`;
   $('ledger').innerHTML=d.entries.length?d.entries.slice(0,80).map(e=>{
     const o=e.outcomes?.h24||e.outcomes?.h6||e.outcomes?.h1;
     const icon=e.verdict==='CLEAR'?'✓':e.verdict==='WATCH'?'!':'✕';
     return `<tr><td style="text-align:left;color:var(--mut)">${new Date(e.at).toLocaleString()}</td>
-    <td style="text-align:left"><b>${e.symbol}</b> <span style="color:var(--faint)">${e.name}</span> <span class="mode-tag${e.real?'':' demo'}">${e.real?'REAL · pending':'DEMO'}</span>${e.real?`<br><span class="sub">baseline ${fmt$(e.grading?.baselinePriceUsd??e.evidence?.priceUsd)} · reserve ${fmtBig(e.grading?.baselineReserveUsd??e.evidence?.reserveUsd)}</span>`:''}</td>
+    <td style="text-align:left"><b>${e.symbol}</b> <span class="mono" title="Mint ${e.mint||''}">${mintShort(e.mint)}</span> <span style="color:var(--faint)">${e.name}</span> <span class="mode-tag${e.real?'':' demo'}">${e.real?'REAL · pending':'DEMO'}</span>${e.real?`<br><span class="sub">baseline ${fmt$(e.grading?.baselinePriceUsd??e.evidence?.priceUsd)} · reserve ${fmtBig(e.grading?.baselineReserveUsd??e.evidence?.reserveUsd)}</span>`:''}</td>
     <td><span class="pill ${e.verdict}">${icon} ${e.verdict}</span></td><td>${e.risk}</td>
     <td style="text-align:left;color:var(--mut)">${o?`price ${o.priceChangePct>0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':''}`:(e.real?'pending — recheck +1h/+6h/+24h':'pending…')}</td>
     <td style="text-align:left">${o?(o.correct===null?'—':o.correct?'✅ correct':'❌ wrong'):'—'}</td></tr>`;
@@ -1587,7 +1632,7 @@ async function showDossier(mint){
     d=await r.json(); d={...d,mint,name:d.evidence.name,symbol:d.evidence.symbol};}
   catch(err){const v=ALL.find(x=>x.mint===mint);
     if(!v){$('searchMsg').textContent='Live scan failed for '+mint+' — API unreachable or token not found. No verdict invented; check the mint / COINGECKO_API_KEY and retry.';return;}
-    d={...v,evidence:{...v.evidence,name:v.name,symbol:v.symbol,mint:v.mint,sources:v.sources}};}
+    d={...v,evidence:{...v.evidence,name:v.name,symbol:v.symbol,mint:v.mint,sources:v.evidence?.sources||v.sources}};}
   const e=d.evidence,bd=breakdownOf(d);
   const icon=d.verdict==='CLEAR'?'✓':d.verdict==='WATCH'?'!':'✕';
   $('dossierBody').innerHTML=`
@@ -1601,7 +1646,7 @@ async function showDossier(mint){
   <div class="verdict-line"><span class="pill ${d.verdict}" style="font-size:13px;padding:6px 14px">${icon} ${d.verdict}</span>
     <span class="riskbar"><i style="width:${d.risk}%;background:${riskColor(d.risk)}"></i></span>
     <span class="big-risk" style="color:${riskColor(d.risk)}">${d.risk}</span>
-    <span class="sub">risk / 100<br>${Math.round((d.confidence??0)*100)}% confidence</span></div>
+    <span class="sub">risk / 100<br>${Math.round((d.confidence??0)*100)}% confidence<br><span style="color:var(--faint);font-size:11px">= data completeness,<br>not safety</span></span></div>
   ${d.hardRejects?.length?`<p style="margin-top:16px"><span class="pill AVOID">⛔ HARD REJECT: ${d.hardRejects.join(' · ')}</span></p>`:''}
   <p style="margin-top:16px">${tapeBadge(d)}</p>
   <p class="summary">${verdictSummary(d)}</p>
@@ -1655,6 +1700,10 @@ async function showDossier(mint){
   <span>LP status</span><b>${e.lpStatus??'unknown — assume pullable'}</b>
   <span>Volume 24h / reserve</span><b>${e.volume24hUsd&&e.reserveUsd?(e.volume24hUsd/e.reserveUsd).toFixed(2)+'×':'—'}</b></div>
   <p class="sub" style="margin-top:8px">Constant-product model on reported reserve; real depth varies by pool/route. Bars = share of sell value retained after price impact.</p>
+  <span class="micro" style="display:block;margin:22px 0 10px">Pre-trade simulation — what happens if I buy $X?</span>
+  <div class="simrow"><b id="simAmt">$1,000</b><input type="range" id="simSlider" min="1" max="5" step="0.01" value="3" aria-label="Trade size in USD, log scale" oninput="updateSim()"><span class="sub">$10 – $100k</span></div>
+  <div class="kv" id="simOut"></div>
+  <p class="sub" style="margin-top:8px">Constant-product model on reported reserve — labeled model, not execution. CLMM/DLMM depth differs by tick/bin; treat as a sizing guardrail, not a quote.</p>
   <span class="micro" style="display:block;margin:22px 0 10px">Exit-slippage curve</span>
   <canvas id="dSlip" width="460" height="220" role="img" aria-label="Exit slippage curve"></canvas></div>
 
@@ -1687,7 +1736,7 @@ async function showDossier(mint){
   <details class="acc"><summary>Decision trace — auditable agent steps</summary><div class="acc-in">
   <ol class="trace">${traceHtml(d,true)}</ol></div></details>
 
-  <p class="mono" style="margin-top:32px">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||(d.mode==='demo'?'demo fixture (labeled)':'CoinGecko Analyst API — live patrol snapshot')}<br>
+  <p class="mono" style="margin-top:32px">Evidence sources: ${(e.sources||d.sources||[]).filter(Boolean).join(' · ')||(d.mode==='demo'?'demo fixture (labeled)':'CoinGecko Analyst API — live patrol snapshot')}<br>
   Data provided by CoinGecko. Score, breakdown &amp; verdict are Sentinel's own computation.</p>`;
   const dlg=$('dossier'); if(!dlg.open)dlg.showModal();
   dlg.scrollTop=0;
@@ -1698,7 +1747,24 @@ async function showDossier(mint){
   slippageChart($('dSlip'),d);
   animateIn('#dossierBody .dsec, #dossierBody .tile');
   window._dossier=d; setTf(document.querySelector('.tf button[data-tf="1h"]'));
-  bubbleMap($('dBubbles'),d); wireBubbleSync(d);
+  bubbleMap($('dBubbles'),d); wireBubbleSync(d); updateSim();
+}
+function updateSim(){
+  const d=window._dossier, e=d?.evidence||{}, amt=Math.round(10**(+$('simSlider').value));
+  $('simAmt').textContent='$'+amt.toLocaleString();
+  const R=e.reserveUsd, out=$('simOut');
+  if(!R){out.innerHTML='<span>Simulation</span><b>reserve unknown — cannot model exit</b>';return;}
+  const slip=x=>x/(R/2+x), entry=slip(amt);
+  const exitAt=(mult,liqMult=1)=>{const v=amt*mult;return v*(1- (v/((R*liqMult)/2+v)));};
+  const rows=[['Entry price impact',(entry*100).toFixed(2)+'%'],
+    ['Break-even move needed','+'+(entry/(1-entry)*100).toFixed(1)+'% just to cover entry+exit impact'],
+    ['Exit proceeds — flat price',fmt$(exitAt(1))],
+    ['Exit proceeds — price −30%',fmt$(exitAt(.7))],
+    ['Exit proceeds — price −50%',fmt$(exitAt(.5))],
+    ['Exit proceeds — liquidity halves',fmt$(exitAt(1,.5))],
+    ['Max size for ≤2% impact',fmt$(Math.floor(.02*(R/2)/.98))],
+    ['Sizing verdict',entry>.1?'⛔ Position too big for this pool':entry>.02?'⚠ Heavy impact — size down':'✓ Pool can absorb this size (model)']];
+  out.innerHTML=rows.map(([k,v])=>`<span>${k}</span><b>${v}</b>`).join('');
 }
 function dScroll(id){const el=$(id); if(!el)return;
   if(el.tagName==='DETAILS')el.open=true;
