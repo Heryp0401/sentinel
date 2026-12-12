@@ -24,11 +24,11 @@ One-shot submission: verify every line before spending the credit.
 - [x] Live evidence included — LIVE snapshot 2026-12-12 patrol (9 tokens) as Pages primary feed + README table
 
 ## Technical QA (run before submit)
-- [ ] `npm test` green (score, patrol, goplus, alert suites)
-- [ ] Fresh clone in /tmp: `npm test` + `npm run patrol` work with no install
-- [ ] Pages demo 200 and video 200
-- [ ] `git ls-files | grep -E '^\.env$'` empty; secret-pattern grep clean
-- [ ] `PATROL_SECONDS=2 node src/patrol.mjs --watch` ticks and Ctrl+C stops gracefully
+- [x] `npm test` green (score, patrol, goplus, alert suites)
+- [x] Fresh clone in /tmp: `npm test` + `npm run patrol` work with no install
+- [x] Pages demo 200 and video 200
+- [x] `git ls-files | grep -E '^\.env$'` empty; secret-pattern grep clean
+- [x] `PATROL_SECONDS=2 node src/patrol.mjs --watch` ticks and Ctrl+C stops gracefully
 - [ ] Submission text pasted from docs/SUBMISSION.md, links clicked through once
 - [ ] X build-in-public post: draft only until explicit approval to post
 
