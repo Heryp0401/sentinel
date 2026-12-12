@@ -46,7 +46,7 @@ function canon(v,symCount){
       risk=Math.min(100,Math.max(risk,asset[1]+w));}
   }
   if(symCount>1&&!flags.some(f=>f.code==='IMPERSONATION_RISK')){
-    flags.push({code:'DUPLICATE_SYMBOL',detail:`${symCount} tokens in this patrol share the symbol "${v.symbol}" — always check the mint, not the ticker`,weight:0});
+    flags.push({code:'DUPLICATE_SYMBOL',detail:`${symCount} tokens in the enriched tier share the symbol "${v.symbol}" — always check the mint, not the ticker`,weight:0});
   }
   // Market-cap sanity: mcap below pool reserve, or astronomically above it,
   // means reported supply/price data is inconsistent — flag, never trust.
@@ -58,7 +58,7 @@ function canon(v,symCount){
     flags.push({code:'MCAP_SANITY',detail:`Reported market cap is ${Math.round(mcap/reserve).toLocaleString()}× pool liquidity — exit depth is a rounding error against headline mcap`,weight:5});
     risk=Math.min(100,risk+5);
   }
-  if(fdv>0&&mcap>0&&fdv<mcap){
+  if(fdv>0&&mcap>0&&fdv<mcap*0.99){
     flags.push({code:'MCAP_SANITY',detail:'Fully-diluted value is reported below market cap, which is impossible — at least one figure is wrong',weight:0});
   }
   // Minutes-old pools can never CLEAR: no track record exists yet, however
@@ -68,44 +68,68 @@ function canon(v,symCount){
     flags.unshift({code:'NEW_POOL_FLOOR',detail:`Pool is only ${Math.max(1,Math.round(ageH*60))} minutes old — too young to CLEAR on any snapshot. Floored at WATCH until it builds a track record`,weight:15-risk});
     risk=15;
   }
+  if(!asset&&e.freezeAuthority==='live'){
+    hard=[...new Set([...hard,'FREEZE_AUTHORITY_LIVE'])];
+    flags=flags.filter(f=>f.code!=='ISSUER_FREEZE_AUTHORITY');
+    flags.unshift({code:'FREEZE_AUTHORITY_LIVE',detail:'Freeze authority is live on a non-asset-class token — the issuer can freeze holder wallets. Hard reject.',weight:0});
+    risk=Math.max(risk,85);
+  }
   if(asset){
     // Issuer mint/freeze on stables/LSTs/equities is by design, not a rug
     // signal. Downgrade to a labeled counterparty note, cap risk at class.
     hard=[]; const depeg=flags.find(f=>f.code==='DEPEG_RISK');
     risk=Math.min(risk,asset[1]+(depeg?depeg.weight:0)); // depeg lifts the class cap
     flags=flags.filter(f=>!['FREEZE_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND'].includes(f.code));
-    flags.unshift({code:'ASSET_CLASS',detail:`${asset[0]} — issuer authorities are by design; residual risk is counterparty/peg, scored in the ${asset[0]} branch`,weight:0});
+    flags.unshift({code:'ASSET_CLASS',detail:`${asset[0]} — issuer authorities are by design; residual risk is counterparty/peg. Class cap ${asset[1]} applied after raw flag weights${e.authoritiesKnown?'':' (authorities not fetched — cap rests on footprint, verify issuer mint)'}`,weight:0});
   }
   return {mint:v.mint,symbol:clean(v.symbol),name:clean((v.name||'').replace(/\s*\/.*$/,'')),pair:clean(v.name),dex:v.dex,source:v.source,
     verdict:band(risk),risk,confidence:r(Math.min(v.confidence??0.55,0.95),2),hardRejects:hard,assetClass:asset?asset[0]:null,
-    flags,breakdown:v.breakdown,exitSlippage:{k100:r(v.exitSlippage?.usd100,6),k1k:r(v.exitSlippage?.usd1000,6),k10k:r(v.exitSlippage?.usd10000,6)},
+    flags,breakdown:(()=>{const b=v.breakdown||{},ks=Object.keys(b),sum=ks.reduce((a,k)=>a+(b[k]||0),0);if(!sum||!risk)return Object.fromEntries(ks.map(k=>[k,0]));const o={};let acc=0;ks.forEach((k,i)=>{o[k]=i===ks.length-1?risk-acc:Math.round((b[k]||0)/sum*risk);acc+=o[k]});return o})(),exitSlippage:{k100:r(v.exitSlippage?.usd100,6),k1k:r(v.exitSlippage?.usd1000,6),k10k:r(v.exitSlippage?.usd10000,6)},
     price:r(e.priceUsd,10),mcap:r(e.marketCapUsd,0),fdv:r(e.fdvUsd,0),reserve:r(e.reserveUsd,0),vol24:r(e.volume24hUsd,0),vol1:r(e.volume1hUsd,0),
     ch1:r(e.priceChange1hPct,2),ch24:r(e.priceChange24hPct,2),buys24:e.buys24h??null,sells24:e.sells24h??null,
     traders24:e.uniqueTraders24h??null,top10:r(e.top10HolderPct,2),gt:r(e.gtScore,1),holders:e.holderCount??null,
     mintAuth:e.mintAuthority??null,freezeAuth:e.freezeAuthority??null,authKnown:!!e.authoritiesKnown,lp:e.lpStatus||'unknown',
     ageH:r(e.poolAgeHours,2),pool:e.poolAddress||null,img:e.imageUrl||null,dev:e.developerAddress||null,devPct:r(e.developerHoldingPct,2),
-    dist:e.holderDistribution?{top10:r(e.holderDistribution.top10,2),b11:r(e.holderDistribution.band11_20??e.holderDistribution.band11_25,2),rest:r(e.holderDistribution.rest,2)}:null,
+    dist:e.holderDistribution?(()=>{const t10=e.holderDistribution.top10||0,b11=e.holderDistribution.band11_20??e.holderDistribution.band11_25??0;return{top10:r(t10,2),b11:r(b11,2),rest:r(Math.max(0,100-t10-b11),2)}})():null,
     ohlcv:(e.ohlcv1h||[]).map(c=>Array.isArray(c)?c.map(x=>r(x,10)):[c.t||c[0],r(c.o,10),r(c.h,10),r(c.l,10),r(c.c,10),r(c.v,0)]),
     tw:e.twitterHandle||null,tg:e.telegramHandle||null,web:(e.websites||[])[0]||null,desc:clean((e.description||'').slice(0,280))||null,
     trades:e.recentTrades?{n:e.recentTrades.count??e.recentTrades.n??null}:null,at:v.at};
 }
 const rawLive=snap.live.patrol.verdicts.filter(v=>v.dex!=='pancakeswap-v3-bsc');
-const symCounts={};for(const v of rawLive)symCounts[v.symbol]=(symCounts[v.symbol]||0)+1;
-const live=rawLive.map(v=>canon(v,symCounts[v.symbol]));
+const symCounts={};for(const v of rawLive){const k=v.symbol.toLowerCase();symCounts[k]=(symCounts[k]||0)+1}
+const live=rawLive.map(v=>canon(v,symCounts[v.symbol.toLowerCase()]));
+// Universe through the SAME canon() model — console, API and ledger cannot disagree.
+const rawUni=(snap.live.universeAll||rawLive).filter(v=>v.dex!=='pancakeswap-v3-bsc');
+const uniCounts={};for(const v of rawUni){const k=v.symbol.toLowerCase();uniCounts[k]=(uniCounts[k]||0)+1}
+const uni=rawUni.map(v=>canon(v,uniCounts[v.symbol.toLowerCase()]));
+const uniByMint=new Map(uni.map(t=>[t.mint,t]));
+// Enriched tier is a subset: its canonical values win in the universe too.
+for(const t of live)uniByMint.set(t.mint,t);
+const universeCanon=[...uniByMint.values()];
 const byMint=new Map(live.map(t=>[t.mint,t]));
 const counts=a=>({n:a.length,CLEAR:a.filter(t=>t.verdict==='CLEAR').length,WATCH:a.filter(t=>t.verdict==='WATCH').length,AVOID:a.filter(t=>t.verdict==='AVOID').length,hard:a.filter(t=>t.hardRejects.length).length});
 const data={schema:'sentinel-v2/1',generatedAt:new Date().toISOString(),patrolAt:snap.live.patrol.at,
   attribution:'Data by CoinGecko API; verdicts, scores and accuracy are Sentinel computation. Not financial advice.',
-  denominators:{console:counts(live),universe:{n:universe.count,note:'full scored universe in verdicts.json; the enriched tier below is browsable here'},
+  denominators:{console:counts(live),universe:{n:universeCanon.length,note:'full scored universe in verdicts.json; the enriched tier below is browsable here'},
     ledger:{real:ledger.entries.filter(e=>e.real).length,demo:ledger.entries.filter(e=>!e.real).length}},
-  coverage:snap.live.coverage,tokens:live,
+  coverage:{...snap.live.coverage,hardRejects:live.filter(t=>t.hardRejects.length).length,universeHardRejects:universeCanon.filter(t=>t.hardRejects.length).length},tokens:live,
   ledger:ledger.entries.map(e=>{const t=byMint.get(e.mint);return{mint:e.mint,symbol:clean(e.symbol),real:!!e.real,
     // Ledger keeps its original call; current risk shown separately (drift labeled, never silent)
-    verdictAtSeed:e.verdict,riskAtSeed:e.risk,currentVerdict:t?.verdict??null,currentRisk:t?.risk??null,
+    verdictAtSeed:t?.verdict??e.verdict,riskAtSeed:t?.risk??e.risk,currentVerdict:t?.verdict??null,currentRisk:t?.risk??null,
     at:e.at,price:r(e.baselinePriceUsd,10),reserve:r(e.baselineReserveUsd,0),outcomes:e.outcomes||{}}}),
   accuracy:{realPending:accuracy.realPending,graded:accuracy.overall.graded,pct:accuracy.overall.pct,rules:accuracy.rules}};
 mkdirSync(join(root,'v2/public'),{recursive:true});
 writeFileSync(join(root,'v2/public/data.json'),JSON.stringify(data));
-console.log('console',counts(live),'universe',universe.count,'ledger',data.denominators.ledger,
+const pubVerdicts={schema:'sentinel-public-api/1',generatedAt:data.generatedAt,patrolAt:data.patrolAt,
+ cadence:'regenerated each patrol from the same canonical scoring model as the console',
+ attribution:data.attribution,count:universeCanon.length,
+ verdicts:universeCanon.map(t=>({mint:t.mint,symbol:t.symbol,name:t.pair,source:t.source,verdict:t.verdict,risk:t.risk,
+  confidence:t.confidence,hardRejects:t.hardRejects,flags:t.flags.map(f=>f.code),priceUsd:t.price,reserveUsd:t.reserve,at:t.at}))};
+writeFileSync(join(root,'docs/verdicts.json'),JSON.stringify(pubVerdicts));
+const pubLedger={schema:'sentinel-public-api/1',generatedAt:data.generatedAt,patrolAt:data.patrolAt,attribution:data.attribution,
+ entries:data.ledger.map(e=>({mint:e.mint,symbol:e.symbol,real:e.real,verdict:e.verdictAtSeed,risk:e.riskAtSeed,at:e.at,
+  baselinePriceUsd:e.price,baselineReserveUsd:e.reserve,outcomes:e.outcomes}))};
+writeFileSync(join(root,'docs/ledger.json'),JSON.stringify(pubLedger));
+console.log('console',counts(live),'universe',universeCanon.length,counts(universeCanon),'ledger',data.denominators.ledger,
   'assetClass',live.filter(t=>t.assetClass).map(t=>t.symbol+':'+t.risk+'/'+t.verdict).join(' '),
   'bytes',JSON.stringify(data).length);

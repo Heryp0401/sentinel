@@ -11,8 +11,8 @@ const $=(s:string,r:ParentNode=document)=>r.querySelector(s) as HTMLElement;
 const $$=(s:string,r:ParentNode=document)=>[...r.querySelectorAll(s)] as HTMLElement[];
 const esc=(s:any)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 const VC:any={CLEAR:'#34d399',WATCH:'#fbbf24',AVOID:'#fb7185'};
-const usd=(n:number|null)=>n==null?'—':n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0);
-const price=(n:number|null)=>n==null||n===0?'—':n>=1000?'$'+n.toLocaleString(undefined,{maximumFractionDigits:0}):n>=1?'$'+n.toFixed(2):n>=0.01?'$'+n.toFixed(4):'$'+n.toPrecision(3);
+const usd=(n:number|null)=>n==null||n===0?'—':n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0);
+const price=(n:number|null)=>n==null||n===0?'—':n>=1000?'$'+n.toLocaleString(undefined,{maximumFractionDigits:0}):n>=1?'$'+n.toFixed(2):n>=0.01?'$'+n.toFixed(4):'$'+n.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
 const pct=(n:number|null)=>n==null?'—':`<span class="${n>=0?'pos':'neg'}">${n>=0?'+':''}${n.toFixed(1)}%</span>`;
 const num=(n:number|null)=>n==null?'—':n.toLocaleString();
 const short=(m:string)=>m.slice(0,4)+'…'+m.slice(-4);
@@ -21,7 +21,7 @@ const watch=new Set<string>(JSON.parse(localStorage.getItem('sentinel-watch')||'
 const saveWatch=()=>localStorage.setItem('sentinel-watch',JSON.stringify([...watch]));
 let view='patrol',filter='ALL',src='ALL',query='',sortK='reserve',sortD=-1,page=0,seg:string|null=null;const PER=50;
 const SEGS:any={hard:(t:Tok)=>t.hardRejects.length>0,asset:(t:Tok)=>!!t.assetClass,big:(t:Tok)=>t.reserve>1e6,
- small:(t:Tok)=>t.reserve&&t.reserve<1e4,young:(t:Tok)=>t.ageH!=null&&t.ageH<1,conc:(t:Tok)=>t.top10>40,
+ small:(t:Tok)=>t.reserve==null||t.reserve<1e4,young:(t:Tok)=>t.ageH!=null&&t.ageH<1,conc:(t:Tok)=>t.top10>40,
  imp:(t:Tok)=>t.flags.some((f:any)=>f.code==='IMPERSONATION_RISK')};
 const toast=(m:string)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,6 +43,27 @@ ASSET_CLASS:'Established asset class: issuer authorities exist by design. Scored
 NEW_POOL_FLOOR:'A pool minutes old has no track record. Sentinel floors it at WATCH however clean the first snapshot looks — CLEAR must be earned over time.',
 MCAP_SANITY:'Headline market cap contradicts pool liquidity or FDV. At least one reported figure is wrong, so mcap-derived ratios are unreliable for this token.'};
 const AXES:[string,string][]=[['authority','Authority'],['concentration','Holder concentration'],['liquidity','Liquidity depth'],['age','Pool age'],['flow','Flow / wash'],['dataGaps','Data gaps']];
+Object.assign(FLAGDEF,{
+LOW_GT_SCORE:'CoinGecko GT score is low — trust signals (liquidity, activity, holders) are weak.',
+POOL_NEWBORN:'Pool launched minutes ago. No track record exists yet; most rugs die in this window.',
+POOL_YOUNG:'Pool is young — history is too short to trust the current price.',
+THIN_LIQUIDITY:'Pool liquidity is thin — modest sells move the price hard.',
+SHALLOW_LIQUIDITY:'Liquidity depth is shallow relative to trading interest.',
+FLOW_THIN:'Very few trades — price is set by a handful of wallets.',
+PRICE_CRASH_1H:'Price crashed in the last hour — distribution or a rug in progress.',
+PRICE_DROP_1H:'Price dropped sharply in the last hour.',
+HOLDER_CONCENTRATION_EXTREME:'A tiny group of holders controls most supply — exit depends on their mercy.',
+HOLDER_CONCENTRATION_ELEVATED:'Holder concentration is elevated — watch the top wallets.',
+LIQ_MCAP_CRITICAL:'Liquidity is a tiny fraction of market cap — headline value cannot exit.',
+LIQ_MCAP_THIN:'Liquidity is thin versus market cap — exits will slip.',
+VOL_LIQ_ELEVATED:'Volume is high versus liquidity — churn, momentum, or wash.',
+WASH_VOLUME_SUSPECT:'Trading pattern looks like wash volume rather than real demand.',
+ISSUER_MINT_AUTHORITY:'Issuer can mint more supply. Normal for asset-class tokens; dilution risk otherwise.',
+ISSUER_FREEZE_AUTHORITY:'Issuer can freeze wallets. Normal for regulated assets; dangerous otherwise.',
+MINT_AUTHORITY_LIVE:'Mint authority is live — supply can be inflated against holders.',
+HOLDER_COUNT_LOW:'Very few holders — one wallet is the market.',
+SELL_PRESSURE:'Sells dominate buys — holders are exiting.',
+INSUFFICIENT_DATA:'Core data is missing, so confidence is floored at WATCH rather than assumed clean.'});
 const flagDef=(c:string)=>FLAGDEF[c]||c.replaceAll('_',' ').toLowerCase();
 
 function filtered(){let a=T.filter(t=>(filter==='ALL'||t.verdict===filter)&&(src==='ALL'||t.source===src)&&
@@ -54,13 +75,13 @@ function row(t:Tok){return `<tr data-mint="${t.mint}" style="--vc:${VC[t.verdict
  <div><b>${esc(t.symbol)} ${t.assetClass?`<span class="dim" title="asset class">· ${t.assetClass}</span>`:''}</b>
  <small>${esc(t.name)} · ${short(t.mint)} · ${esc(t.dex)}</small></div></div></td>
  <td><span class="v ${t.verdict}">${t.verdict}</span></td>
- <td class="num"><b>${t.risk}</b><span class="riskbar"><i style="width:${t.risk}%;background:${VC[t.verdict]}"></i></span></td>
+ <td class="num"><b>${t.risk}</b><span class="riskbar"><i style="--w:${t.risk}%;background:${VC[t.verdict]}"></i></span></td>
  <td class="num" title="confidence = data completeness, not safety">${Math.round(t.confidence*100)}%</td>
  <td class="num">${price(t.price)}</td><td class="num">${pct(t.ch24)}</td>
  <td class="num">${usd(t.reserve)}</td><td class="num">${usd(t.vol24)}</td><td class="num">${usd(t.mcap)}</td>
  <td class="num">${t.top10==null?'—':t.top10.toFixed(1)+'%'}</td><td class="num">${t.gt??'—'}</td>
  <td class="num">${age(t.ageH)}</td>
- <td><button class="star ${watch.has(t.mint)?'on':''}" data-star="${t.mint}" aria-label="watch">${watch.has(t.mint)?'★':'☆'}</button></td></tr>`}
+ <td><button class="star ${watch.has(t.mint)?'on':''}" data-star="${t.mint}" aria-label="watch ${esc(t.symbol)}" aria-pressed="${watch.has(t.mint)}">${watch.has(t.mint)?'★':'☆'}</button></td></tr>`}
 function setFilter(f:string){filter=f;page=0;$$('#filters [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===f));renderTable()}
 function renderTable(){const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PER));page=Math.min(page,pages-1);
  $('#tbody').innerHTML=a.slice(page*PER,page*PER+PER).map(row).join('')||
@@ -75,9 +96,9 @@ function renderTable(){const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PE
  bindRows($('#tbody'));staggerIn('#tbody tr:nth-child(-n+18)',document,10)}
 function bindRows(r:ParentNode){$$('tr[data-mint]',r).forEach(tr=>tr.onclick=e=>{if((e.target as HTMLElement).dataset.star)return;openDossier(tr.dataset.mint!)});
  $$('[data-star]',r).forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.dataset.star!;
-  watch.has(m)?watch.delete(m):watch.add(m);saveWatch();renderTable();renderWatch();toast(watch.has(m)?'Added to watchlist':'Removed from watchlist')})}
+  watch.has(m)?watch.delete(m):watch.add(m);saveWatch();renderTable();renderWatch();const nb=$(`[data-star="${m}"]`);if(nb)nb.classList.add('pop');toast(watch.has(m)?'Added to watchlist':'Removed from watchlist')})}
 
-function chart(el:HTMLElement,opt:any){const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1100,animationDurationUpdate:650,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
+function chart(el:HTMLElement,opt:any){echarts.getInstanceByDom(el)?.dispose();const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1100,animationDurationUpdate:650,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
 const axis={axisLine:{lineStyle:{color:'rgba(255,255,255,.12)'}},axisLabel:{color:'#8b95a5',fontFamily:'monospace',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
 const tip={backgroundColor:'#10141b',borderColor:'rgba(255,255,255,.15)',textStyle:{color:'#e8ecf1',fontSize:12}};
 
@@ -91,13 +112,13 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <div><b class="num" style="font-size:30px">${t.risk}</b><span class="mut"> / 100 risk</span></div>
  <div class="mut">confidence ${Math.round(t.confidence*100)}%<br><small>= data completeness, not safety</small></div></div>
  <p class="mut">${t.verdict==='CLEAR'?'No hard rejects and risk is low on current evidence. Still verify before swapping.':
-  t.verdict==='WATCH'?'Tradeable only with eyes open — the flags below are what could hurt you.':
+  t.verdict==='WATCH'?'Tradable only with eyes open — the flags below are what could hurt you.':
   'Evidence says stay away unless you understand exactly which flag you are accepting.'}</p>
  <div class="tiles">
   ${[['Price',price(t.price)],['Liquidity',usd(t.reserve)],['Market cap',usd(t.mcap)],
      ['Top-10 holders',t.top10==null?'unknown':t.top10.toFixed(1)+'%'],['GT score',t.gt==null?'unknown':t.gt.toFixed(1)],
      ['Exit slippage $1k',t.exitSlippage.k1k==null?'—':(t.exitSlippage.k1k*100).toFixed(2)+'%'],
-     ['Authorities',t.authKnown?(t.freezeAuth?'freeze live':'checked'):'unknown'],['LP lock/burn',t.lp==='unknown'?'unverified':t.lp],['Holders',num(t.holders)]]
+     ['Authorities',t.authKnown?(t.freezeAuth==='live'?'freeze live':t.mintAuth==='live'?'mint live':'revoked'):'unknown'],['LP lock/burn',t.lp==='unknown'?'unverified':t.lp],['Holders',num(t.holders)]]
      .map(([k,v])=>`<div class="tile"><span>${k}</span><b>${v}</b></div>`).join('')}
  </div>
  ${t.ohlcv.length>2?`<h2>Price — real hourly candles</h2><div class="sub">CoinGecko OHLCV, ${t.ohlcv.length} candles. Not derived.</div><div id="dchart" class="chart"></div>`
@@ -115,7 +136,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <details><summary>Evidence &amp; decision trace</summary>
  <table><tbody>
  ${[['Source',t.source],['DEX',t.dex],['Pool',t.pool||'—'],['Volume 24h',usd(t.vol24)],['Buys / sells 24h',`${num(t.buys24)} / ${num(t.sells24)}`],
- ['Unique traders 24h',num(t.traders24)],['Mint authority',t.mintAuth??'unknown'],['Freeze authority',t.freezeAuth??'unknown'],
+ ['Unique traders 24h',num(t.traders24)],['Mint authority',t.mintAuth??(t.authKnown?'revoked':'unknown')],['Freeze authority',t.freezeAuth??(t.authKnown?'revoked':'unknown')],
  ['Deployer',t.dev?short(t.dev):'unknown'],['Patrol at',t.at],['Data','CoinGecko API (trending/new/top pools + token info + OHLCV)']]
  .map(([k,v])=>`<tr><td class="mut">${k}</td><td class="num">${esc(v)}</td></tr>`).join('')}
  </tbody></table>
@@ -126,14 +147,14 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <button class="btn" id="share">Share verdict</button>
  <button class="btn ghost" id="star2">${watch.has(t.mint)?'★ Watching':'☆ Watch'}</button></div>`;
  $('#drawer').classList.add('open');$('#sheet').scrollTop=0;
- staggerIn('#sheet > *',document,18);staggerIn('#sheet .tile',document,12);staggerIn('#sheet .flag',document,10);
+ staggerIn('#sheet .tile, #sheet .flag',document,12);
  $('#close').onclick=closeDossier;
  $('#copymint').onclick=()=>{navigator.clipboard?.writeText(t.mint);toast('Mint copied')};
  $('#star2').onclick=()=>{watch.has(t.mint)?watch.delete(t.mint):watch.add(t.mint);saveWatch();renderTable();renderWatch();openDossier(t.mint)};
  $('#share').onclick=()=>{const s=`SENTINEL verdict: ${t.symbol} ${t.verdict} · risk ${t.risk}/100 · confidence ${Math.round(t.confidence*100)}% (completeness) · ${t.mint} · Data by CoinGecko API`;
   navigator.clipboard?.writeText(s);toast('Verdict copied — paste anywhere')};
- const sim=(amt:number)=>{const R=t.reserve||0;const impact=R?amt/(R+amt):1;
-  const scen=(label:string,mult:number,liq:number)=>{const out=amt*mult*(1-(R*liq?amt/(R*liq+amt):1));return `<tr><td>${label}</td><td class="num">${usd(out)}</td><td class="num ${out>=amt?'pos':'neg'}">${((out/amt-1)*100).toFixed(1)}%</td></tr>`};
+ const sim=(amt:number)=>{const R=t.reserve||0;if(!R){$('#simout').innerHTML='<p class="mut">Reserve unknown or zero — simulation would be fiction, so none is shown.</p>';return}const impact=amt/(R/2+amt);
+  const scen=(label:string,mult:number,liq:number)=>{const out=amt*mult*(1-amt/((R*liq)/2+amt));return `<tr><td>${label}</td><td class="num">${usd(out)}</td><td class="num ${out>=amt?'pos':'neg'}">${((out/amt-1)*100).toFixed(1)}%</td></tr>`};
   $('#simout').innerHTML=`<p>Entry impact <b class="num">${(impact*100).toFixed(2)}%</b> · break-even move needed <b class="num">+${(impact/(1-impact)*100).toFixed(2)}%</b></p>
   <table><thead><tr><th>Exit scenario</th><th>Proceeds</th><th>Return</th></tr></thead><tbody>
   ${scen('Flat',1,1)}${scen('Price −30%',.7,1)}${scen('Price −50%',.5,1)}${scen('Liquidity −50%',1,.5)}</tbody></table>
@@ -148,7 +169,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
   series:[{type:'candlestick',data:t.ohlcv.map((c:any)=>[c[1],c[4],c[3],c[2]]),
    itemStyle:{color:'#34d399',color0:'#fb7185',borderColor:'#34d399',borderColor0:'#fb7185'}}]});
  const b=t.breakdown||{};
- chart($('#dradar'),{tooltip:tip,radar:{indicator:AXES.map(([,n])=>({name:n,max:40})),radius:'62%',center:['50%','54%'],
+ chart($('#dradar'),{tooltip:tip,radar:{indicator:AXES.map(([,n])=>({name:n,max:50})),radius:'62%',center:['50%','54%'],
   axisName:{color:'#8b95a5',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},splitArea:{show:false}},
   series:[{type:'radar',data:[{value:AXES.map(([k])=>b[k]||0)}],
    lineStyle:{color:VC[t.verdict]},itemStyle:{color:VC[t.verdict]},areaStyle:{color:VC[t.verdict]+'33'}}]});
@@ -157,19 +178,20 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
   {name:'Rest',value:t.dist.rest||0,itemStyle:{color:'#34d399'}}]}]});
  if(t.dist)bubbles($('#dbubble') as HTMLCanvasElement,t);
 }
-function closeDossier(){$('#drawer').classList.remove('open')}
+function closeDossier(){const d=$('#drawer');if(reducedMotion()){d.classList.remove('open');return}
+ gsap.to('#sheet',{x:90,opacity:0,duration:.26,ease:'power2.in',onComplete:()=>{d.classList.remove('open');gsap.set('#sheet',{clearProps:'all'})}})}
 
 function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
  const bands=[['Top 10 holders',t.dist.top10,'#fb7185'],['Next band',t.dist.b11||0,'#fbbf24'],['Everyone else',t.dist.rest||0,'#34d399']];
- if(t.devPct)bands.push(['Developer',t.devPct,'#a78bfa']);
- const draw=(hi=-1)=>{const w=cv.width=cv.clientWidth*2,h=cv.height=340;ctx.clearRect(0,0,w,h);
-  let x=30;bands.forEach(([n,v,c]:any,i:number)=>{const r=Math.max(16,Math.sqrt(v)*7.2);const cx=x+r,cy=h/2+(i%2?26:-26);
+ const draw=(hi=-1,dy=0)=>{const w=cv.width=cv.clientWidth*2,h=cv.height=340;ctx.clearRect(0,0,w,h);
+  let x=30;bands.forEach(([n,v,c]:any,i:number)=>{const r=Math.max(16,Math.sqrt(v)*7.2);const cx=x+r,cy=h/2+(i%2?26:-26)+dy*(i%2?-1:1);
    ctx.beginPath();ctx.arc(cx,cy,r,0,6.29);ctx.fillStyle=c+(hi===i?'':'55');ctx.fill();
    ctx.strokeStyle=c;ctx.lineWidth=hi===i?4:2;ctx.stroke();
    ctx.fillStyle='#e8ecf1';ctx.font='700 24px monospace';ctx.textAlign='center';
    ctx.fillText(v.toFixed(1)+'%',cx,cy+8);ctx.font='19px sans-serif';ctx.fillStyle='#8b95a5';
    ctx.fillText(n,cx,cy+r+30);x+=r*2+26})};
- draw();cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*2;
+ let bt=0;const anim=()=>{bt+=.03;draw(-1,Math.sin(bt)*7);if(!reducedMotion()&&document.body.contains(cv))requestAnimationFrame(anim)};anim();
+ cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*2;
   let x=30,hi=-1;bands.forEach((b:any,i:number)=>{const rad=Math.max(16,Math.sqrt(b[1])*7.2);
    if(Math.abs(mx-(x+rad))<rad)hi=i;x+=rad*2+26});draw(hi);
   cv.title=hi>=0?`${bands[hi][0]}: ${bands[hi][1].toFixed(2)}% of supply`:'Bubble size = share of supply per holder band'}}
@@ -177,8 +199,8 @@ function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
 function tokenOptions(sel:string){return T.map(t=>`<option value="${t.mint}" ${t.mint===sel?'selected':''}>${esc(t.symbol)} · ${short(t.mint)} · ${t.verdict} ${t.risk}</option>`).join('')}
 function renderTrace(){const sel=($('#tracesel') as HTMLSelectElement).value||T[0].mint;
  const t=T.find(x=>x.mint===sel)||T[0];const led=D.ledger.find((e:any)=>e.mint===t.mint);
- const stages=[['Pool tape (price, reserve, flow)',true],['Token info (authorities, GT)',t.authKnown||t.gt!=null],
-  ['Holder distribution',!!t.dist],['OHLCV candles',t.ohlcv.length>2],['Socials / description',!!(t.tw||t.desc)]];
+ const stages=[['Pool tape (price, reserve, flow)',t.reserve!=null&&t.price!=null],['Authorities checked',t.authKnown],['GT score',t.gt!=null],
+  ['Holder distribution',!!t.dist],['OHLCV candles',t.ohlcv.length>2],['Socials / description',!!(t.tw||t.tg||t.web||t.desc)]];
  $('#tracebody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">${esc(t.symbol)} — decision trace</h2>
  <p><span class="v ${t.verdict}">${t.verdict}</span> <b class="num">${t.risk}/100 risk</b> <span class="mut">· confidence ${Math.round(t.confidence*100)}% (completeness)</span></p>
  ${t.hardRejects.map((h:string)=>`<div class="flag hard"><b>⛔ ${h}</b><p>${flagDef(h)}</p></div>`).join('')}
@@ -187,11 +209,11 @@ function renderTrace(){const sel=($('#tracesel') as HTMLSelectElement).value||T[
  <button class="btn" id="traceopen">Open full dossier</button></div>
  <div class="card"><h2 style="margin-top:0">Evidence stages</h2>
  ${stages.map(([n,ok]:any)=>`<div class="alert"><span>${ok?'✅':'⬜'}</span><span>${n}</span><span class="mut" style="margin-left:auto">${ok?'fetched':'unknown — lowers confidence'}</span></div>`).join('')}
- <h2>Risk axis contribution</h2><div class="sub">Bars are risk points per axis on a fixed 0–40 scale (same scale as every radar), so lengths compare across tokens.</div><div id="tracechart" class="chart sm"></div></div></div>`;
+ <h2>Risk axis contribution</h2><div class="sub">Normalized axis contributions — they sum to the final risk score, on a fixed 0–50 scale so lengths compare across tokens.</div><div id="tracechart" class="chart sm"></div></div></div>`;
  $('#traceopen').onclick=()=>openDossier(t.mint);
  const b=t.breakdown||{};
  chart($('#tracechart'),{tooltip:tip,grid:{left:8,right:24,top:26,bottom:10,containLabel:true},
-  xAxis:{...axis,max:40,name:'risk points per axis (scale 0–40)',nameLocation:'middle',nameGap:26,
+  xAxis:{...axis,max:50,name:'risk points per axis (scale 0–50)',nameLocation:'middle',nameGap:26,
    nameTextStyle:{color:'#5b6575',fontSize:10}},
   yAxis:{type:'category',inverse:true,data:AXES.map(([,n])=>n),...axis},
   series:[{type:'bar',data:AXES.map(([k])=>({value:b[k]||0,itemStyle:{color:VC[t.verdict],borderRadius:[0,4,4,0]}})),
@@ -201,12 +223,12 @@ function renderCompare(){const a=T.find(x=>x.mint===($('#cmpa') as HTMLSelectEle
  const b=T.find(x=>x.mint===($('#cmpb') as HTMLSelectElement).value)||T[1];
  const metrics:[string,(t:Tok)=>string,(t:Tok)=>number,boolean][]=[
   ['Risk (lower wins)',t=>String(t.risk),t=>t.risk,true],['Confidence',t=>Math.round(t.confidence*100)+'%',t=>t.confidence,false],
-  ['Liquidity',t=>usd(t.reserve),t=>t.reserve||0,false],['Market cap',t=>usd(t.mcap),t=>t.mcap||0,false],
+  ['Liquidity',t=>usd(t.reserve),t=>t.reserve||0,false],['Market cap (context, no winner)',t=>usd(t.mcap),t=>0,false],
   ['Top-10 holders (lower wins)',t=>t.top10==null?'unknown':t.top10.toFixed(1)+'%',t=>t.top10??999,true],
   ['GT score',t=>t.gt==null?'unknown':t.gt.toFixed(1),t=>t.gt??-1,false],
   ['Exit slippage $1k (lower wins)',t=>t.exitSlippage.k1k==null?'—':(t.exitSlippage.k1k*100).toFixed(2)+'%',t=>t.exitSlippage.k1k??9,true],
-  ['24h change',t=>t.ch24==null?'—':t.ch24.toFixed(1)+'%',t=>t.ch24??-999,false]];
- $('#cmpbody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">Risk axes overlay</h2><div class="sub">Each axis 0–40 risk points; bigger shape = riskier.</div><div id="cmpradar" class="chart" style="height:360px"></div></div>
+  ['24h change (context, no winner)',t=>t.ch24==null?'—':t.ch24.toFixed(1)+'%',t=>0,false]];
+ $('#cmpbody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">Risk axes overlay</h2><div class="sub">Each axis 0–50 normalized risk points summing to final risk; bigger shape = riskier.</div><div id="cmpradar" class="chart" style="height:360px"></div></div>
  <div class="card"><h2 style="margin-top:0">Head to head</h2><table><thead><tr><th>Metric</th><th>${esc(a.symbol)} ${short(a.mint)}</th><th>${esc(b.symbol)} ${short(b.mint)}</th></tr></thead>
  <tbody>${metrics.map(([n,f,v,low])=>{const wa=low?v(a)<v(b):v(a)>v(b),wb=low?v(b)<v(a):v(b)>v(a);
   return `<tr><td class="mut" style="text-align:left">${n}</td><td class="num" style="${wa?'color:var(--grn);font-weight:700':''}">${f(a)}${wa?' ✓':''}</td><td class="num" style="${wb?'color:var(--grn);font-weight:700':''}">${f(b)}${wb?' ✓':''}</td></tr>`}).join('')}
@@ -215,7 +237,7 @@ function renderCompare(){const a=T.find(x=>x.mint===($('#cmpa') as HTMLSelectEle
  <button class="btn ghost" id="cmpopen-b">Dossier ${esc(b.symbol)}</button></div></div></div>`;
  $('#cmpopen-a').onclick=()=>openDossier(a.mint);$('#cmpopen-b').onclick=()=>openDossier(b.mint);
  chart($('#cmpradar'),{tooltip:tip,legend:{bottom:0,textStyle:{color:'#8b95a5'}},
-  radar:{indicator:AXES.map(([,n])=>({name:n,max:40})),radius:'66%',center:['50%','48%'],
+  radar:{indicator:AXES.map(([,n])=>({name:n,max:50})),radius:'66%',center:['50%','48%'],
   axisName:{color:'#aeb8c6',fontSize:11},splitLine:{lineStyle:{color:'rgba(255,255,255,.08)'}},splitArea:{show:false}},
   series:[{type:'radar',data:[a,b].map((t,i)=>({name:t.symbol+' '+short(t.mint),
    value:AXES.map(([k])=>(t.breakdown||{})[k]||0),lineStyle:{color:i?'#a78bfa':VC[a.verdict]},
@@ -226,7 +248,7 @@ function renderWatch(){const w=T.filter(t=>watch.has(t.mint));
  const safe=[...T].filter(t=>t.reserve>50000).sort((a,b)=>a.risk-b.risk).slice(0,8);
  const risky=[...T].sort((a,b)=>b.risk-a.risk).slice(0,8);
  $('#watchbody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">Alerts</h2>
- <div class="sub">Hard rejects and extreme risk in the current patrol (${T.length} enriched tokens).</div>
+ <div class="sub">Hard rejects and risk ≥80 in the current patrol (${T.length} enriched tokens), top 12 shown. Other AVOID tokens are in the patrol feed, not alerted.</div>
  ${alerts.map(t=>`<div class="alert" data-mint="${t.mint}"><span class="v ${t.verdict}">${t.verdict}</span>
  <div><b>${esc(t.symbol)}</b> <span class="dim num">${short(t.mint)}</span><div class="mut">${t.hardRejects.join(', ')||'risk '+t.risk}</div></div>
  <b class="num" style="margin-left:auto">${t.risk}</b></div>`).join('')||'<p class="mut">No alerts.</p>'}</div>
@@ -247,16 +269,17 @@ function renderMarket(){const c=D.denominators.console;
  chart($('#donut'),{tooltip:tip,legend:{bottom:0,textStyle:{color:'#8b95a5'}},
   series:[{type:'pie',radius:['48%','74%'],label:{color:'#e8ecf1',formatter:'{b} {c}'},
   data:[['CLEAR',c.CLEAR],['WATCH',c.WATCH],['AVOID',c.AVOID]].map(([n,v]:any)=>({name:n,value:v,itemStyle:{color:VC[n]}}))}]});
- const bins=Array(10).fill(0);T.forEach(t=>bins[Math.min(9,Math.floor(t.risk/10))]++);
+ const edges=[0,15,30,45,60,80,101],bins=Array(6).fill(0);
+ T.forEach(t=>{for(let i=0;i<6;i++)if(t.risk>=edges[i]&&t.risk<edges[i+1])bins[i]++});
  chart($('#hist'),{tooltip:tip,grid:{left:8,right:8,top:16,bottom:22,containLabel:true},
-  xAxis:{type:'category',data:bins.map((_,i)=>i*10+'–'+(i*10+9)),...axis},yAxis:{...axis},
-  series:[{type:'bar',data:bins.map((v,i)=>({value:v,itemStyle:{color:i<2?VC.CLEAR:i<5?VC.WATCH:VC.AVOID,borderRadius:[4,4,0,0]}}))}]});
+  xAxis:{type:'category',data:['0–14 CLEAR','15–29','30–44 WATCH','45–59','60–79','80+ AVOID'],...axis},yAxis:{...axis},
+  series:[{type:'bar',data:bins.map((v,i)=>({value:v,itemStyle:{color:i<1?VC.CLEAR:i<3?VC.WATCH:VC.AVOID,borderRadius:[4,4,0,0]}}))}]});
  const bands:[string,string,Tok[]][]=[['Trending pools','src:trending_pools',T.filter(t=>t.source==='trending_pools')],
   ['New pools','src:new_pools',T.filter(t=>t.source==='new_pools')],
   ['Hard rejects','seg:hard',T.filter(SEGS.hard)],['Impersonation risk','seg:imp',T.filter(SEGS.imp)],
   ['Asset-class branch','seg:asset',T.filter(SEGS.asset)],['Reserve > $1M','seg:big',T.filter(SEGS.big)],
   ['Reserve < $10K','seg:small',T.filter(SEGS.small)],['Age < 1h','seg:young',T.filter(SEGS.young)],
-  ['Top-10 > 40%','seg:conc',T.filter(SEGS.conc)]];
+  ['Top-10 > 40% (of 193 known)','seg:conc',T.filter(SEGS.conc)]];
  $('#heat').innerHTML=bands.map(([n,k,a])=>{const avoid=a.filter(t=>t.verdict==='AVOID').length;
   const heat=a.length?avoid/a.length:0;
   return `<button data-heat="${k}" data-label="${esc(n)}" style="background:linear-gradient(160deg,rgba(251,113,133,${(heat*.35).toFixed(2)}),var(--panel2))">
@@ -266,7 +289,8 @@ function renderMarket(){const c=D.denominators.console;
   setView('patrol');setFilter('ALL');toast('Patrol filtered: '+(b.dataset.label||'segment'))});
  renderSettings()}
 
-function renderSettings(){const cl=+($('#lens-clear') as HTMLInputElement).value,wa=+($('#lens-watch') as HTMLInputElement).value;
+function renderSettings(){let cl=+($('#lens-clear') as HTMLInputElement).value,wa=+($('#lens-watch') as HTMLInputElement).value;
+ if(cl>=wa){wa=cl+5;($('#lens-watch') as HTMLInputElement).value=String(wa)}
  $('#lens-clear-v').textContent=String(cl);$('#lens-watch-v').textContent=String(wa);
  const band=(t:Tok)=>t.hardRejects.length?'AVOID':t.risk<cl?'CLEAR':t.risk<wa?'WATCH':'AVOID';
  const n=(v:string)=>T.filter(t=>band(t)===v).length;
@@ -279,15 +303,17 @@ function renderLedger(){const L=D.ledger,real=L.filter((e:any)=>e.real);
  <td class="num">${e.currentRisk??'—'}${e.currentRisk!=null&&e.currentRisk!==e.riskAtSeed?' <span class="dim">(drift labeled)</span>':''}</td>
  <td class="num">${price(e.price)}</td><td class="num">${usd(e.reserve)}</td>
  <td class="mut">${Object.keys(e.outcomes||{}).length?Object.entries(e.outcomes).map(([k,o]:any)=>
-  `${k}: price ${o.priceChangePct>=0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>=0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':o.correct==null?' · ungraded':o.correct?' · ✓ correct':' · ✗ wrong'}`).join('<br>')
+  `${k.replace('h','+')+'h'}: price ${o.priceChangePct>=0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>=0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':o.correct==null?' · ungraded':o.correct?' · ✓ correct':' · ✗ wrong'}`).join('<br>')
   :'pending +1h/+6h/+24h'}</td></tr>`).join('');
- $('#ledgerbody').innerHTML=rows;bindRows($('#ledgerbody'))}
+ $('#ledgerbody').innerHTML=rows;bindRows($('#ledgerbody'));
+ const demo=L.filter((e:any)=>!e.real);
+ $('#ledgerdemo').innerHTML=demo.map((e:any)=>`<div class="alert"><span class="v WATCH">DEMO</span><b>${esc(e.symbol)}</b><span class="mut">${e.verdictAtSeed} risk ${e.riskAtSeed} — simulated, excluded from accuracy</span></div>`).join('')}
 
 function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d')!;
  // Blips live in polar space (angle, dist 0.12–0.92 of radius) and are
  // projected through the actual circle geometry at draw/hit time, so none
  // can clip outside the radar ring on any canvas aspect ratio.
- const blips=T.slice(0,220).map((t,i)=>{const a=(i*2.399)%6.283,r=.12+.8*((t.risk*37+i*13)%100)/100;
+ const blips=T.slice(0,400).map((t,i)=>{const a=(i*2.399)%6.283,r=.12+.8*((t.risk*37+i*13)%100)/100;
   return{a,r,c:VC[t.verdict],s:t.symbol,m:t.mint,risk:t.risk,v:t.verdict}});
  let ang=0,hover:any=null;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const draw=()=>{const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H){requestAnimationFrame(draw);return}
@@ -331,7 +357,7 @@ function setView(v:string){view=v;$$('.nav').forEach(n=>n.classList.toggle('on',
  $$('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));location.hash=v;
  if(v==='market')renderMarket();if(v==='watch')renderWatch();if(v==='ledger')renderLedger();if(v==='trace')renderTrace();if(v==='compare')renderCompare();
  scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});
- staggerIn('#view-'+v+' > h2, #view-'+v+' > .sub, #view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,16);
+ staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,16);
  requestAnimationFrame(revealScan)}
 
 async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const c=D.denominators.console;
@@ -358,7 +384,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    <div class="stat"><b>${c.hard}</b><span>hard rejects</span></div></div>
   <p style="margin-top:18px"><span class="live"><span class="dot"></span><span id="fresh">Last patrol ${ago}m ago</span> · ${new Date(D.patrolAt).toUTCString().slice(5,25)} UTC · hourly patrol pipeline</span></p></div>
   <div><canvas id="radar" title="Radar: each blip is a token, colored by verdict. Click a blip."></canvas>
-  <p class="dim" style="text-align:center;font-size:12px">Radar blips = enriched tokens by verdict · click a blip for its dossier</p></div></div>
+  <p class="dim" style="text-align:center;font-size:12px">Radar: all ${c.n} enriched tokens by verdict · distance is layout only, color is the verdict · click a blip</p></div></div>
   <h2>Patrol feed</h2><div class="sub">One risk number per token, everywhere on this page — table, ticker, dossier and ledger read the same canonical dataset. Confidence = data completeness, not safety. Unknowns stay labeled unknown.</div>
   <div class="toolbar" id="filters">
    ${['ALL','CLEAR','WATCH','AVOID','WATCHLIST'].map(f=>`<button class="chip ${f==='ALL'?'on':''} ${f}" data-f="${f}">${f==='ALL'?'All '+c.n:f==='WATCHLIST'?'★ Watchlist':f+' '+c[f]}</button>`).join('')}
@@ -375,7 +401,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   <div class="sub">Denominators labeled: every chart below counts the ${c.n} enriched tokens unless stated. Full universe (${D.denominators.universe.n.toLocaleString()}) lives in <a href="verdicts.json">verdicts.json</a>. Universe size changes each patrol as pools launch, drain, drop out of trending/new/top-volume pages, and dedupe by mint — compare patrol timestamps, not just counts.</div>
   <div class="grid g2"><div class="card"><h2 style="margin-top:0">Verdict mix (${c.n})</h2><div id="donut" class="chart"></div></div>
   <div class="card"><h2 style="margin-top:0">Risk distribution (${c.n})</h2><div id="hist" class="chart"></div></div></div>
-  <h2>Segments</h2><div class="sub">Cell tint = share of AVOID in the segment. Click any segment to filter the patrol feed.</div><div class="heat" id="heat"></div>
+  <h2>Segments</h2><div class="sub">Segments overlap — a token can sit in several. Cell tint = share of AVOID. Click any segment to filter the patrol feed.</div><div class="heat" id="heat"></div>
   <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Verdict threshold lens (settings)</h2>
   <div class="sub">Your risk appetite, applied as a lens over the same canonical risk numbers.</div>
   <label class="mut">CLEAR below <b class="num" id="lens-clear-v">15</b></label>
@@ -385,7 +411,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   <p class="mut" id="lens-out" style="margin-top:10px"></p>
   <button class="chip" id="lens-reset">Reset to canonical 15 / 45</button></div>
   <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Coverage honesty</h2>
-  <p class="mut">Token info ${D.coverage.tokenInfo}/${D.coverage.tokens} · holder distribution ${D.coverage.holderDistribution} · GT score ${D.coverage.gtScore} · authorities checked ${D.coverage.authoritiesChecked} · real OHLCV candles ${D.coverage.ohlcvCandles} pools. Missing data lowers confidence; it never defaults to clean.</p></div>
+  <p class="mut">Of ${D.coverage.tokens} enriched tokens: token info ${D.coverage.tokenInfo} · holder distribution ${D.coverage.holderDistribution} · GT score ${D.coverage.gtScore} · authorities checked ${D.coverage.authoritiesChecked} · real OHLCV candles ${D.coverage.ohlcvCandles} pools · hard rejects ${D.coverage.hardRejects} here (${D.coverage.universeHardRejects} in full universe). LP lock/burn is unverified for every token in this patrol — that is why LP_UNKNOWN appears on all of them. Missing data lowers confidence; it never defaults to clean.</p></div>
  </section>
  <section class="view" id="view-trace"><h2>Trace</h2><div class="sub">Replay one decision end to end: evidence stages, every flag with its weight, axis contributions, and ledger drift. Nothing hidden.</div>
  <div class="toolbar"><select id="tracesel" aria-label="trace token"></select></div><div id="tracebody"></div></section>
@@ -397,10 +423,10 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   <div class="sub" id="ledgermeta"></div>
   <div class="card"><b>Pre-registered rules.</b> <span class="mut">${esc(D.accuracy.rules)} Rechecks at +1h/+6h/+24h append outcomes immutably. No accuracy percentage is shown below n=30 graded — counts only. Public API: <a href="accuracy.json">accuracy.json</a> · <a href="ledger.json">ledger.json</a> · <a href="verdicts.json">verdicts.json</a></span></div>
   <div class="tblwrap" style="margin-top:14px"><table><thead><tr><th>Token</th><th>Call at seed</th><th>Risk at seed</th><th>Current risk</th><th>Baseline price</th><th>Baseline liquidity</th><th>Outcome</th></tr></thead>
-  <tbody id="ledgerbody"></tbody></table></div><p class="mut" style="margin-top:10px">Showing first 80 of ${D.ledger.length} entries; full ledger in the public API.</p></section>
+  <tbody id="ledgerbody"></tbody></table></div><p class="mut" style="margin-top:10px">Showing first 80 real entries of ${D.ledger.length} total; full ledger in the public API.</p><h2>Demo entries (labeled, excluded)</h2><div id="ledgerdemo"></div></section>
  <section class="view" id="view-method"><h2>Method</h2><div class="sub">How a verdict is made, and what Sentinel refuses to fake.</div>
   <div class="grid g2">
-  <div class="card"><h2 style="margin-top:0">Scoring</h2><p class="mut">Hard rejects first: live freeze authority, permanent delegate, transfer hooks and compounding mint risk veto a token outright — except the asset-class branch, where issuer authorities on stablecoins, liquid-staking tokens, established assets and tokenized equities are by design and scored as counterparty risk instead. Then six axes — authority, concentration, liquidity, age, flow, data gaps — sum to risk 0–100. CLEAR &lt;15 · WATCH 15–44 · AVOID ≥45. Confidence measures data completeness only and is capped below 100%.</p></div>
+  <div class="card"><h2 style="margin-top:0">Scoring</h2><p class="mut">Hard rejects first: live freeze authority, permanent delegate, transfer hooks and compounding mint risk veto a token outright — except the asset-class branch, where issuer authorities on stablecoins, liquid-staking tokens, established assets and tokenized equities are by design and scored as counterparty risk instead. Then six axes — authority, concentration, liquidity, age, flow, data gaps — are normalized so their contributions sum exactly to risk 0–100. CLEAR &lt;15 · WATCH 15–44 · AVOID ≥45. Confidence measures data completeness only and is capped below 100%.</p></div>
   <div class="card"><h2 style="margin-top:0">Data</h2><p class="mut">CoinGecko API only: trending, new and top-volume Solana pools across DEXes, megafilter, search, token info (holders, authorities, GT score) and hourly OHLCV. ${D.denominators.universe.n.toLocaleString()} unique mints scored; the ${c.n} enriched tier is browsable here. Unknown fields render as unknown — never invented, never assumed clean.</p></div>
   <div class="card"><h2 style="margin-top:0">Agent guardrail (MCP)</h2><p class="mut">Other agents call <span class="num">sentinel_guardrail</span> before swapping: policy profiles (conservative / balanced / degen) map verdict + risk + confidence + exit slippage to allow / warn / block with reason codes and a max position sized from pool depth. Sentinel advises; it never executes trades or touches funds.</p></div>
   <div class="card"><h2 style="margin-top:0">Honest limits</h2><p class="mut">Snapshot patrol, not second-by-second streaming. No wallet funding-graph — CoinGecko does not expose it, so Sentinel does not draw one. Ledger outcomes are pending until rechecks mature; no accuracy claim is made on tiny samples. Parity with references is measured per core job, not by feature count.</p></div>
@@ -424,7 +450,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
  ($('#q') as HTMLInputElement).oninput=e=>{query=(e.target as HTMLInputElement).value.toLowerCase();page=0;renderTable()};
  $$('th[data-sort]').forEach(th=>th.onclick=()=>{const k=th.dataset.sort!;sortD=sortK===k?-sortD:-1;sortK=k;renderTable()});
  const go=()=>{const q=($('#heroq') as HTMLInputElement).value.trim().toLowerCase();if(!q)return;
-  const t=T.find(x=>x.mint.toLowerCase()===q)||T.find(x=>x.symbol.toLowerCase()===q)||T.find(x=>x.symbol.toLowerCase().includes(q));
+  const t=T.find(x=>x.mint.toLowerCase()===q)||T.find(x=>x.symbol.toLowerCase()===q)||T.find(x=>(x.symbol+' '+x.name).toLowerCase().includes(q));
   t?openDossier(t.mint):toast('Not in current patrol universe — no verdict invented')};
  $('#herogo').onclick=go;($('#heroq') as HTMLInputElement).onkeydown=e=>{if(e.key==='Enter')go()};
  $('#drawer').onclick=e=>{if(e.target===e.currentTarget)closeDossier()};
@@ -470,4 +496,5 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString(),
    onComplete:()=>{el.textContent=final}})}); // land on the exact canonical value
 }
+addEventListener('resize',()=>{$$('.chart').forEach(el=>echarts.getInstanceByDom(el)?.resize())});
 boot().catch(e=>{$('#app').innerHTML='<p style="padding:40px">Failed to load patrol data: '+esc(e.message)+'</p>'});

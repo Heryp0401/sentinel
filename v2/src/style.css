@@ -205,3 +205,10 @@ input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.25)}
 .pager .chip:not(:disabled):hover{transform:translateY(-2px)}
 footer a,.sub a{transition:opacity .2s}footer a:hover,.sub a:hover{opacity:.75;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+/* audit-zero fixes */
+.riskbar i{width:var(--w);animation:riskgrow .9s var(--ease)}
+@keyframes riskgrow{from{width:0}}
+.star.on{animation:none}.star.pop{animation:starpop .45s var(--ease2)}
+.drawer{display:block;visibility:hidden;pointer-events:none;transition:opacity .28s,visibility .28s}
+.drawer.open{visibility:visible;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

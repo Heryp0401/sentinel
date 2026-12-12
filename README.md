@@ -4,7 +4,7 @@
 
 Sentinel is **security infrastructure for Solana agents** — the pre-trade safety
 layer other agents call via MCP before they swap. It patrols Solana's long
-tail through the CoinGecko API, scores every token it finds, issues a grounded
+tail through the CoinGecko API, scores the tokens its patrol finds, issues a grounded
 verdict (**CLEAR / WATCH / AVOID**), and then does what no other scanner does:
 **it grades its own verdicts** against what actually happened +1h / +6h / +24h
 later, and publishes the result.
@@ -19,9 +19,9 @@ Built for the **Superteam × CoinGecko Long Tail hackathon (AI Agents track)**.
 [verdicts.json](https://heryp0401.github.io/sentinel/verdicts.json)
 
 > **One-liner:** For Solana trading agents that can't watch every launch,
-> Sentinel is the autonomous security layer that due-diligences new tokens
-> 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and
-> publishes its own graded track record.
+> Sentinel is the autonomous security layer that runs due diligence on new tokens
+> issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and
+> publishes its own ledger for grading as outcomes mature.
 
 ## Live patrol (v2 console)
 
@@ -39,7 +39,7 @@ API all read the same risk number per token — by construction, not by sync.
 - **Asset-class branch:** stablecoins, liquid-staking tokens, established
   assets and tokenized equities carry issuer mint/freeze authorities by
   design, so they are scored for counterparty/peg risk instead of being
-  false hard-rejected — while small pools wearing a famous ticker without
+  falsely hard-rejected — while small pools wearing a famous ticker without
   the reserve/market-cap footprint are flagged **impersonation risk** and
   never inherit the asset-class cap.
 - **Calibration floors:** a pool minutes old can never CLEAR (floored at
