@@ -191,6 +191,36 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
 #dRadar{margin:0 auto}
 #cmpRadar{margin:0 auto}
 
+/* ---- verdict-first tiles, accordions, sync (CONCLUSION.md) ---- */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:20px}
+.tile{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;color:var(--txt);font:inherit;transition:border-color 150ms var(--ease),background 150ms var(--ease)}
+.tile:hover{border-color:var(--line2);background:var(--panel2)}
+.tile .tl{font-size:10.5px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.tile .tv{font-size:19px;font-weight:650;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.tile .td{font-size:12px;color:var(--mut);margin-top:3px}
+.summary{font-size:15px;line-height:1.6;color:var(--mut);margin:18px 0 0}
+.summary b{color:var(--txt)}
+details.acc{border:1px solid var(--line);border-radius:12px;margin-top:14px;background:var(--panel)}
+details.acc>summary{cursor:pointer;list-style:none;padding:15px 18px;font-size:11px;font-weight:650;letter-spacing:.09em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary::after{content:'+';color:var(--faint);font-size:14px}
+details.acc[open]>summary::after{content:'–'}
+details.acc .acc-in{padding:0 18px 18px}
+.tf{display:inline-flex;border:1px solid var(--line2);border-radius:999px;padding:3px;gap:2px}
+.tf button{border:0;background:none;color:var(--mut);font:550 12px var(--font);padding:5px 14px;border-radius:999px;cursor:pointer}
+.tf button[aria-pressed="true"]{background:#fff;color:#08090a}
+.holderlist{list-style:none;margin:14px 0 0;padding:0}
+.holderlist li{display:flex;justify-content:space-between;gap:14px;padding:9px 12px;border-radius:9px;font-size:13px;color:var(--mut);cursor:default;transition:background 120ms var(--ease)}
+.holderlist li:hover,.holderlist li.hl{background:rgba(255,255,255,.06);color:var(--txt)}
+.holderlist b{color:var(--txt);font-variant-numeric:tabular-nums}
+.entity{font-size:10.5px;font-weight:650;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(139,124,255,.4);border-radius:999px;padding:1px 7px;margin-left:8px}
+tbody tr{box-shadow:inset 2px 0 0 transparent}
+tbody tr:hover,tbody tr:focus-visible{box-shadow:inset 2px 0 0 var(--accent)}
+.judgepath{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:12px;color:var(--faint)}
+.judgepath a{color:var(--mut);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.judgepath a:hover{color:var(--txt);border-color:var(--line2)}
+@media (max-width:640px){.tiles{grid-template-columns:1fr 1fr}}
+
 /* ---- Cmd-K ---- */
 #cmdk{width:min(560px,92vw);margin:12vh auto auto;background:var(--panel2);border:1px solid var(--line2);
  border-radius:16px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.65);animation:pop 220ms var(--spring)}
@@ -233,6 +263,8 @@ Sentinel</a>
 </form>
 <div class="chips" id="quickChips"><span class="micro" style="letter-spacing:.04em">Trending now</span></div>
 <p id="searchMsg" role="status"></p>
+<div class="judgepath" aria-label="Two minute judge path"><span class="micro">2-min path</span>
+<a href="#patrol">1 · Verdict table</a><span>→</span><a href="#trace-sec">2 · Decision trace</a><span>→</span><a href="#ledger-sec">3 · Ledger proof</a><span>· or press</span><kbd>⌘K</kbd></div>
 <div class="mode-line"><span class="dot" aria-hidden="true"></span><span class="sub" id="mode">Connecting…</span><span class="sub" id="clock"></span></div>
 </header>
 
@@ -493,7 +525,7 @@ function tapeBadge(v){
   return `<span class="pill ${t.kind==='up'?'CLEAR':t.kind==='dn'?'AVOID':'WATCH'}">${icon} ${t.label} · ${t.b.toLocaleString()} buys / ${t.s.toLocaleString()} sells</span>`;
 }
 /* holder bubble map — signature visualization, deterministic packing */
-function bubbleMap(cv,v){
+function bubbleMap(cv,v,highlight=null){
   const dpr=Math.min(2,window.devicePixelRatio||1),W=460,H=380,CAPTION_H=40;
   cv.width=W*dpr; cv.height=H*dpr; cv.style.width='100%';
   const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -506,7 +538,7 @@ function bubbleMap(cv,v){
   if(d?.band21_40!=null) bubbles.push({label:'21–40',share:d.band21_40,color:'rgba(255,255,255,.75)'});
   if(d?.rest!=null) bubbles.push({label:'Rest / retail',share:d.rest,color:'#3fb97f'});
   else if(e.top10HolderPct!=null) bubbles.push({label:'Rest (split unknown)',share:100-e.top10HolderPct,color:'rgba(255,255,255,.35)'});
-  if(e.reserveUsd!=null&&e.marketCapUsd) bubbles.push({label:'Pool liquidity',share:Math.min(40,e.reserveUsd/e.marketCapUsd*100),color:'#ffffff'});
+  if(e.reserveUsd!=null&&e.marketCapUsd) bubbles.push({label:'Pool · known entity',share:Math.min(40,e.reserveUsd/e.marketCapUsd*100),color:'#ffffff'});
   const known=bubbles.filter(b=>b.share>0);
   if(!known.length){ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='13px system-ui';ctx.textAlign='center';
     ctx.fillText('Bubble map unknown — holder distribution not fetched in this patrol',W/2,H/2);return;}
@@ -535,7 +567,8 @@ function bubbleMap(cv,v){
     return Math.hypot(c.x-nx,c.y-ny)<c.r+2;};
   placed.forEach(b=>{
     ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle=b.color+'2b';ctx.fill();
-    ctx.strokeStyle=b.color;ctx.lineWidth=1.8;ctx.stroke();
+    ctx.strokeStyle=b.color;ctx.lineWidth=highlight===b.label?3.5:1.8;ctx.stroke();
+    if(highlight===b.label){ctx.beginPath();ctx.arc(b.x,b.y,b.r+5,0,7);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.5;ctx.stroke();}
     const pct=b.share.toFixed(1)+'%'; ctx.textAlign='center';
     if(b.r>=38){
       ctx.fillStyle='rgba(255,255,255,.95)';ctx.font='650 13px system-ui';ctx.fillText(pct,b.x,b.y-2);
@@ -568,6 +601,7 @@ function bubbleMap(cv,v){
     ctx.fillStyle='rgba(8,9,10,.82)';ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,5);ctx.fill();
     ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillText(label,lx,ly);
   });
+  cv._placed=placed;
   const equalBags=known.some((a,i)=>known.some((b,j)=>j>i&&Math.abs(a.share-b.share)<=2&&a.share>=8));
   ctx.textAlign='left';ctx.font='12px system-ui';
   const caption=equalBags?'⚠ Equal-sized bags linked — possible coordinated cluster':'Bubble size = supply share · dashed links = equal-sized bags';
@@ -799,7 +833,60 @@ function renderLedgerAnalytics(d){
   ctx.fillText('WATCH is intentionally ungraded — a wait signal, not a bet.',6,200);
 }
 
-/* ---------- dossier: right-rail terminal panel ---------- */
+/* plain-English risk definitions (RugCheck pattern): what it does to a buyer */
+const FLAG_DEFS={
+ FREEZE_AUTHORITY_LIVE:'The creator can freeze your wallet — you may be unable to sell, ever.',
+ PERMANENT_DELEGATE:'A delegate can move tokens out of your wallet without your signature.',
+ NON_TRANSFERABLE:'Tokens cannot be transferred — there is no exit.',
+ DEFAULT_FROZEN:'New wallets start frozen; sells need the creator\u2019s permission.',
+ TRANSFER_HOOK:'Custom code runs on every transfer — it can block or tax sells selectively.',
+ BALANCE_MUTABLE_AUTHORITY:'An authority can rewrite balances directly.',
+ TRANSFER_FEE_CONFISCATORY:'Transfer fees confiscate most of every sell.',
+ TRANSFER_FEE_HIGH:'High transfer fee eats a large share of every sell.',
+ MINT_AUTHORITY_LIVE:'The creator can mint unlimited new supply and dilute you.',
+ MINT_AUTHORITY_COMPOUND:'Mint authority plus other control levers — full creator control.',
+ CLOSABLE_MINT:'The mint account can be closed, stranding holders.',
+ METADATA_MUTABLE:'Name/image can be swapped after launch — impersonation risk.',
+ HOLDER_CONCENTRATION_EXTREME:'A handful of wallets hold most supply; one sell can zero the price.',
+ HOLDER_CONCENTRATION_HIGH:'Top holders control enough supply to crash the price alone.',
+ HOLDER_CONCENTRATION_ELEVATED:'Holder concentration is above healthy long-tail levels.',
+ TOP1_WHALE:'One wallet holds a dominant share.',
+ TOP1_ELEVATED:'The largest wallet is big enough to move the market.',
+ HHI_VERY_HIGH:'Supply is extremely concentrated (HHI).',
+ HHI_HIGH:'Supply concentration is high (HHI).',
+ NAKAMOTO_LOW:'Very few wallets would need to collude to control supply.',
+ NAKAMOTO_MODERATE:'Few wallets could collude to control supply.',
+ THIN_LIQUIDITY:'Almost no liquidity — exits will slip violently or fail.',
+ SHALLOW_LIQUIDITY:'Liquidity is shallow; moderate sells move price hard.',
+ LP_SHORT_LOCK:'Liquidity lock expires soon — rug window opens.',
+ LP_DEPLOYER_HELD:'Deployer holds LP unlocked — the pool can be pulled at any time.',
+ LP_UNKNOWN:'LP lock/burn unverified — assume it could be pulled.',
+ LIQ_MCAP_CRITICAL:'Liquidity is a tiny fraction of market cap — exit door is fake.',
+ LIQ_MCAP_THIN:'Liquidity/market-cap ratio is thin.',
+ POOL_NEWBORN:'Pool is minutes old — no track record at all.',
+ POOL_YOUNG:'Pool is young; most rugs happen in this window.',
+ WASH_VOLUME_SUSPECT:'Volume looks manufactured (wash trading), not real demand.',
+ VOLUME_ELEVATED:'Volume is elevated vs liquidity — check who is trading.',
+ VOL_LIQ_MANUFACTURED:'Volume/liquidity ratio suggests manufactured activity.',
+ VOL_LIQ_ELEVATED:'Volume/liquidity ratio is elevated.',
+ UNIQUE_TRADERS_VERY_LOW:'Almost no unique traders — activity is likely a few wallets.',
+ UNIQUE_TRADERS_LOW:'Few unique traders behind the volume.',
+ BUNDLE_CLUSTER:'Same-slot buy cluster — bundled launch, insiders loaded together.',
+ BUNDLE_SUSPECT:'Possible bundled launch pattern.',
+ SELL_PRESSURE:'Sellers dominate the tape.',
+ LOW_GT_SCORE:'CoinGecko GT Score is low — weak pool health.',
+ HOLDERS_LEAVING:'Holder count is falling.',
+ INSUFFICIENT_DATA:'Core evidence missing — unknown is not safe.'};
+const flagDef=c=>FLAG_DEFS[c]||'Risk signal fired on cited evidence.';
+function verdictSummary(d){
+  const top=[...(d.flags||[])].sort((a,b)=>b.weight-a.weight)[0];
+  if(d.hardRejects?.length) return `<b>Hard reject.</b> ${flagDef(d.hardRejects[0])} No other signal can offset this.`;
+  if(d.verdict==='AVOID') return `<b>Avoid.</b> ${top?flagDef(top.code):'Rug mechanics present.'}`;
+  if(d.verdict==='WATCH') return `<b>Wait.</b> ${top?flagDef(top.code):'Evidence is mixed or incomplete.'} WATCH is a wait signal, not a bet.`;
+  return `<b>No major rug mechanics detected</b> in the evidence fetched${top?' — the only flag: '+flagDef(top.code).toLowerCase():''} Still not financial advice.`;
+}
+
+/* ---------- dossier: verdict-first right-rail terminal panel ---------- */
 async function showDossier(mint){
   let d;
   try{const r=await fetch('/api/token/'+encodeURIComponent(mint)); if(!r.ok)throw 0;
@@ -821,29 +908,39 @@ async function showDossier(mint){
     <span class="sub">risk / 100<br>${Math.round((d.confidence??0)*100)}% confidence</span></div>
   ${d.hardRejects?.length?`<p style="margin-top:16px"><span class="pill AVOID">⛔ HARD REJECT: ${d.hardRejects.join(' · ')}</span></p>`:''}
   <p style="margin-top:16px">${tapeBadge(d)}</p>
+  <p class="summary">${verdictSummary(d)}</p>
+  <div class="tiles" role="navigation" aria-label="Key metrics">
+    <button class="tile" onclick="dScroll('dsec-exit')"><span class="tl">Liquidity</span><div class="tv">${fmtBig(e.reserveUsd)}</div><div class="td">pool reserve</div></button>
+    <button class="tile" onclick="dScroll('dsec-holders')"><span class="tl">Top-10 holders</span><div class="tv">${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</div><div class="td">supply concentration</div></button>
+    <button class="tile" onclick="dScroll('dsec-evidence')"><span class="tl">Authorities</span><div class="tv">${(e.mintAuthority||e.freezeAuthority)?'⚠ LIVE':'Revoked'}</div><div class="td">mint / freeze</div></button>
+    <button class="tile" onclick="dScroll('dsec-evidence')"><span class="tl">LP status</span><div class="tv" style="font-size:16px">${e.lpStatus??'unknown'}</div><div class="td">lock / burn</div></button>
+    <button class="tile" onclick="dScroll('dsec-exit')"><span class="tl">Exit $1k</span><div class="tv">${d.exitSlippage?.usd1000==null?'—':(d.exitSlippage.usd1000*100).toFixed(2)+'%'}</div><div class="td">slippage selling</div></button>
+    <button class="tile" onclick="dScroll('dsec-radar')"><span class="tl">Pool age · GT</span><div class="tv" style="font-size:16px">${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'} · ${e.gtScore==null?'—':Math.round(e.gtScore)}</div><div class="td">age · GT Score</div></button>
+  </div>
 
-  <div class="dsec"><span class="micro">Risk radar — 6 axes</span>
+  <div class="dsec" id="dsec-radar"><span class="micro">Risk radar — 6 axes</span>
   <canvas id="dRadar" width="320" height="320" role="img" aria-label="6-axis risk radar"></canvas>
   ${AXES.map(([k,l])=>`<div class="axisrow"><span>${l}</span><span class="riskbar"><i style="width:${bd[k]}%;background:${riskColor(bd[k])}"></i></span><b>${bd[k]}</b></div>`).join('')}</div>
 
-  <div class="dsec"><span class="micro">Holder bubble map</span>
+  <div class="dsec" id="dsec-holders"><span class="micro">Holder bubble map — hover list ↔ canvas</span>
   <canvas id="dBubbles" width="460" height="380" role="img" aria-label="Holder bubble map"></canvas>
+  <ul class="holderlist" id="holderList" aria-label="Holder bands"></ul>
   <div style="margin-top:14px">${holderBar(d)}</div>
   <p class="sub" style="margin-top:12px">Basis note: CoinGecko holder distribution can include pool/CEX wallets, so concentration may overstate insider share — Sentinel scores it as reported and labels LP status separately rather than silently excluding pools.</p>
   <p class="sub" style="margin-top:8px">HHI ${e.hhi??'—'} · Nakamoto ${e.nakamoto??'—'} · top-1 ${e.top1HolderPct==null?'—':e.top1HolderPct.toFixed(1)+'%'} · holders ${e.holderCount?.toLocaleString()??'—'}</p></div>
 
-  <div class="dsec"><span class="micro">Exit-slippage curve</span>
+  <div class="dsec" id="dsec-exit"><span class="micro">Exit-slippage curve</span>
   <canvas id="dSlip" width="460" height="220" role="img" aria-label="Exit slippage curve"></canvas></div>
 
-  <div class="dsec"><span class="micro">Evidence</span><div class="kv">
+  <details class="acc" id="dsec-evidence"><summary>Evidence — show your work</summary><div class="acc-in">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+  <span class="sub">Window</span><span class="tf" role="group" aria-label="Stats timeframe">
+  <button data-tf="1h" aria-pressed="true" onclick="setTf(this)">1h</button><button data-tf="24h" aria-pressed="false" onclick="setTf(this)">24h</button></span></div>
+  <div class="kv" id="tfStats"></div>
+  <div class="kv" style="margin-top:10px">
   <span>Price</span><b>${fmt$(e.priceUsd)}</b>
   <span>${e.marketCapIsFdv?'FDV':'Market cap'}</span><b>${fmt$(e.marketCapUsd)}</b>
   <span>Liquidity reserve</span><b>${fmt$(e.reserveUsd)}</b>
-  <span>Volume 1h / 24h</span><b>${fmtBig(e.volume1hUsd)} / ${fmtBig(e.volume24hUsd)}</b>
-  <span>Buys / sells 1h</span><b>${e.buys1h??'—'} / ${e.sells1h??'—'}</b>
-  <span>Buys / sells 24h</span><b>${e.buys24h??'—'} / ${e.sells24h??'—'}</b>
-  <span>Unique traders 1h / 24h</span><b>${e.uniqueTraders1h??'—'} / ${e.uniqueTraders24h??'—'}</b>
-  <span>Price change 1h / 24h</span><b>${chg(e.priceChange1hPct)} / ${chg(e.priceChange24hPct)}</b>
   <span>FDV</span><b>${fmt$(e.fdvUsd)}</b>
   <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':'revoked / checked'}</b>
   <span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':'revoked / checked'}</b>
@@ -851,13 +948,13 @@ async function showDossier(mint){
   <span>Pool age</span><b>${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'}</b>
   <span>GT Score</span><b>${e.gtScore??'—'}</b>
   ${d.hardRejects?.length?`<span>Hard rejects</span><b style="color:var(--red)">⛔ ${d.hardRejects.join(', ')}</b>`:''}
-  </div></div>
+  </div></div></details>
 
   <div class="dsec"><span class="micro">Why this verdict</span>
-  <ul class="flags">${d.flags?.length?d.flags.map(f=>`<li>⚠ <b>${f.code}</b> — ${f.detail} (+${f.weight})</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul></div>
+  <ul class="flags">${d.flags?.length?d.flags.map(f=>`<li>⚠ <b>${f.code}</b> (+${f.weight})<br>${flagDef(f.code)}<br><span style="color:var(--faint);font-size:12px">Evidence: ${f.detail}</span></li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul></div>
 
-  <div class="dsec"><span class="micro">Decision trace</span>
-  <ol class="trace">${traceHtml(d,true)}</ol></div>
+  <details class="acc"><summary>Decision trace — auditable agent steps</summary><div class="acc-in">
+  <ol class="trace">${traceHtml(d,true)}</ol></div></details>
 
   <p class="mono" style="margin-top:32px">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||'demo fixture'}<br>
   Data provided by CoinGecko. Score, breakdown &amp; verdict are Sentinel's own computation.</p>`;
@@ -866,7 +963,46 @@ async function showDossier(mint){
   requestAnimationFrame(()=>{dlg.scrollTop=0;$('dossierTitle')?.focus({preventScroll:true});});
   radar($('dRadar'),[{values:bd,color:riskColor(d.risk)}],320,true);
   slippageChart($('dSlip'),d);
-  bubbleMap($('dBubbles'),d);
+  window._dossier=d; setTf(document.querySelector('.tf button[data-tf="1h"]'));
+  bubbleMap($('dBubbles'),d); wireBubbleSync(d);
+}
+function dScroll(id){const el=$(id); if(!el)return;
+  if(el.tagName==='DETAILS')el.open=true;
+  el.scrollIntoView({behavior:'smooth',block:'start'});}
+function setTf(btn){
+  if(!btn)return;
+  document.querySelectorAll('.tf button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
+  const e=window._dossier?.evidence||{}, w=btn.dataset.tf;
+  const g=k=>e[k+w]??e[k+(w==='1h'?'h1':'h24')];
+  $('tfStats').innerHTML=`
+  <span>Volume ${w}</span><b>${fmtBig(e['volume'+w+'Usd'])}</b>
+  <span>Buys / sells ${w}</span><b>${g('buys')??'—'} / ${g('sells')??'—'}</b>
+  <span>Buyers / sellers ${w}</span><b>${g('buyers')??'—'} / ${g('sellers')??'—'}</b>
+  <span>Unique traders ${w}</span><b>${g('uniqueTraders')?.toLocaleString()??'—'}</b>
+  <span>Price change ${w}</span><b>${chg(g('priceChange')??e['priceChange'+w+'Pct'])}</b>`;
+}
+function wireBubbleSync(d){
+  const cv=$('dBubbles'), list=$('holderList'); if(!cv||!list)return;
+  const placed=cv._placed||[];
+  const entity=l=>l.startsWith('Pool')?'<span class="entity">known entity · pool</span>'
+    :l.startsWith('Whale')?'<span class="entity">largest wallet</span>':'';
+  list.innerHTML=placed.map(b=>`<li data-label="${b.label}"><span><i style="display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px;background:${b.color}"></i>${b.label}${entity(b.label)}</span><b>${b.share.toFixed(1)}%</b></li>`).join('')
+    ||'<li>Holder bands unknown in this patrol</li>';
+  const hl=label=>{
+    list.querySelectorAll('li').forEach(li=>li.classList.toggle('hl',li.dataset.label===label));
+    bubbleMap(cv,d,label);
+  };
+  list.querySelectorAll('li[data-label]').forEach(li=>{
+    li.addEventListener('mouseenter',()=>hl(li.dataset.label));
+    li.addEventListener('mouseleave',()=>hl(null));
+  });
+  cv.onmousemove=ev=>{
+    const r=cv.getBoundingClientRect(), x=(ev.clientX-r.left)*460/r.width, y=(ev.clientY-r.top)*380/r.height;
+    const hit=(cv._placed||[]).find(b=>Math.hypot(b.x-x,b.y-y)<=b.r);
+    const label=hit?hit.label:null;
+    if(label!==cv._hl){cv._hl=label;hl(label);}
+  };
+  cv.onmouseleave=()=>{cv._hl=null;hl(null);};
 }
 
 /* ---------- Cmd-K ---------- */
