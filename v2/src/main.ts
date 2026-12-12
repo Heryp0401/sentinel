@@ -15,10 +15,11 @@ const VC:any={CLEAR:'#34d399',WATCH:'#fbbf24',AVOID:'#fb7185'};
 const usd=(n:number|null)=>n==null||n===0?'—':Math.abs(n)>=1e9?'$'+(n/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(2)+'M':Math.abs(n)>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(2);
 const SUB='₀₁₂₃₄₅₆₇₈₉';
 const price=(n:number|null)=>{if(n==null||n===0||!isFinite(n))return '—';const a=Math.abs(n);
- if(a>=1000)return '$'+n.toLocaleString(undefined,{maximumFractionDigits:2});
- if(a>=1)return '$'+n.toFixed(2);
+ if(a>=1000)return '$'+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+ if(a>=100)return '$'+n.toFixed(2);
+ if(a>=1)return '$'+n.toFixed(3);
  if(a>=0.01)return '$'+n.toFixed(4);
- if(a>=0.0001)return '$'+n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+ if(a>=0.0001)return '$'+n.toFixed(6);
  // tiny prices: Dexscreener-style subscript zeros, 3 significant digits, never $0 / e-notation
  const zeros=Math.ceil(-Math.log10(a))-1, sig=(a*Math.pow(10,zeros+1)).toFixed(2).replace('.','').replace(/0+$/,'');
  return '$0.'+String(zeros).split('').map(d=>SUB[+d]).join('')+sig};
@@ -28,7 +29,7 @@ const short=(m:string)=>m.slice(0,4)+'…'+m.slice(-4);
 const age=(h:number|null)=>h==null?'—':h<1?Math.round(h*60)+'m':h<48?h.toFixed(1)+'h':(h/24).toFixed(0)+'d';
 const watch=new Set<string>(JSON.parse(localStorage.getItem('sentinel-watch')||'[]'));
 const saveWatch=()=>localStorage.setItem('sentinel-watch',JSON.stringify([...watch]));
-let view='patrol',filter='ALL',src='ALL',query='',sortK='reserve',sortD=-1,page=0,seg:string|null=null;const PER=50;
+let view='patrol',filter='ALL',src='ALL',query='',sortK='rankScore',sortD=-1,page=0,seg:string|null=null;const PER=50;
 const SEGS:any={hard:(t:Tok)=>t.hardRejects.length>0,asset:(t:Tok)=>!!t.assetClass,big:(t:Tok)=>t.reserve>1e6,
  small:(t:Tok)=>t.reserve==null||t.reserve<1e4,young:(t:Tok)=>t.ageH!=null&&t.ageH<1,conc:(t:Tok)=>t.top10>40,
  imp:(t:Tok)=>t.flags.some((f:any)=>f.code==='IMPERSONATION_RISK')};
@@ -37,7 +38,7 @@ const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Motion gate: ambient loops (radar, ticker, bubbles) pause when the tab is
 // hidden or the dossier drawer covers the page — no CPU/GPU burn off-screen.
 let drawerOpen=false,radarKick:(()=>void)|null=null;
-const motionPaused=()=>document.hidden||drawerOpen;
+const motionPaused=()=>document.hidden; // continuous motion: pause ONLY when tab hidden, never drawer/view
 function syncMotion(){document.body.classList.toggle('paused',motionPaused());
  if(!motionPaused())radarKick?.()}
 document.addEventListener('visibilitychange',syncMotion);
@@ -59,6 +60,7 @@ DEPEG_RISK:'A dollar stablecoin trading away from $1. Small deviations can be po
 DUPLICATE_SYMBOL:'Several patrol tokens share this ticker. The mint address is the identity — the symbol is not.',
 ASSET_CLASS:'Established asset class: issuer authorities exist by design. Scored for counterparty/peg risk instead.',
 NEW_POOL_FLOOR:'A pool minutes old has no track record. Sentinel floors it at WATCH however clean the first snapshot looks — CLEAR must be earned over time.',
+HEADLINE_WASH:'A brand-new pool headlining huge reserve/market cap on negligible real volume — seeded or wash liquidity dressed as depth. Demoted in feed ranking.',
 MCAP_SANITY:'Headline market cap contradicts pool liquidity or FDV. At least one reported figure is wrong, so mcap-derived ratios are unreliable for this token.'};
 const AXES:[string,string][]=[['authority','Authority'],['concentration','Holder concentration'],['liquidity','Liquidity depth'],['age','Pool age'],['flow','Flow / wash'],['dataGaps','Data gaps']];
 Object.assign(FLAGDEF,{
@@ -83,13 +85,14 @@ HOLDER_COUNT_LOW:'Very few holders — one wallet is the market.',
 SELL_PRESSURE:'Sells dominate buys — holders are exiting.',
 INSUFFICIENT_DATA:'Core data is missing, so confidence is floored at WATCH rather than assumed clean.'});
 const flagDef=(c:string)=>FLAGDEF[c]||c.replaceAll('_',' ').toLowerCase();
+const humanFlag=(c:string)=>c.replaceAll('_',' ').toLowerCase().replace(/^./,x=>x.toUpperCase());
 
 function filtered(){let a=T.filter(t=>(filter==='ALL'||t.verdict===filter)&&(src==='ALL'||t.source===src)&&
  (!query||(t.symbol+' '+t.name+' '+t.mint).toLowerCase().includes(query))&&(!seg||SEGS[seg](t)));
  if(filter==='WATCHLIST')a=T.filter(t=>watch.has(t.mint)&&(!query||(t.symbol+' '+t.name+' '+t.mint).toLowerCase().includes(query)));
  return a.sort((x,y)=>{const A=x[sortK],B=y[sortK];return (typeof A==='string'?String(A).localeCompare(String(B)):((A??-1e18)-(B??-1e18)))*sortD})}
 function row(t:Tok){return `<tr data-mint="${t.mint}" style="--vc:${VC[t.verdict]}">
- <td><div class="tok">${t.img?`<img src="${esc(t.img)}" alt="" width="26" height="26" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer" onerror="this.remove()">`:''}
+ <td><div class="tok"><span class="tokico">${t.img?`<img src="${esc(t.img)}" alt="" width="26" height="26" loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:''}<i>${esc(String(t.symbol||'?').slice(0,1).toUpperCase())}</i></span>
  <div><b>${esc(t.symbol)} ${t.assetClass?`<span class="dim" title="asset class">· ${t.assetClass}</span>`:''}</b>
  <small>${esc(t.name)} · ${short(t.mint)} · ${esc(t.dex)}</small></div></div></td>
  <td><span class="v ${t.verdict}">${t.verdict}</span></td>
@@ -145,7 +148,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  ${t.hardRejects.map((h:string)=>`<div class="flag hard"><b>⛔ ${h}</b><p>${flagDef(h)}</p></div>`).join('')}
  ${t.flags.map((f:any)=>`<div class="flag ${f.code==='ASSET_CLASS'?'info':''}"><b>${f.code}${f.weight?` · +${f.weight}`:''}</b><p>${esc(f.detail)}</p><p>${flagDef(f.code)}</p></div>`).join('')||'<p class="mut">No flags raised.</p>'}
  <div class="grid g2"><div><h2>Risk axes</h2><div id="dradar" class="chart sm"></div></div>
- <div><h2>Holder bubble map</h2>${t.dist?`<canvas id="dbubble" class="bubble" title="Bubble size = share of supply per holder band"></canvas><div id="dbands" class="chart sm"></div><div class="sub">Top-10 ${t.dist.top10}% · next band ${t.dist.b11??'—'}% · rest ${t.dist.rest??'—'}%</div>`:'<p class="mut">Holder distribution unknown for this token — labeled, not invented.</p>'}</div></div>
+ <div><h2>Holder bubble map</h2>${t.dist?`<canvas id="dbubble" class="bubble" title="Bubble size = share of supply per holder band"></canvas><div id="dbands" class="chart sm"></div><div class="sub">Top-10 ${t.dist.top10}% · next band ${t.dist.b11??'—'}% · rest ${t.dist.rest??'—'}%</div>`:`<p class="mut">Holder distribution not returned by CoinGecko for this token (${D.coverage.holderDistribution} of ${D.coverage.tokens} enriched tokens have it). Unknown lowers confidence — it is never assumed clean or invented.</p>`}</div></div>
  <h2>Pre-trade simulation</h2><div class="sub">Constant-product model on current reserve — a model, not execution. CLMM/DLMM depth differs.</div>
  <label class="mut">Position size <b class="num" id="simamt">${usd(sim0)}</b></label>
  <input type="range" id="sim" min="10" max="100000" step="10" value="${sim0}">
@@ -214,7 +217,7 @@ function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
    ctx.fillText(v.toFixed(1)+'%',cx,cy+8);ctx.font='19px sans-serif';ctx.fillStyle='#8b95a5';
    ctx.fillText(n,cx,cy+r+30);x+=r*2+26*sc})};
  let bt=0,last=0;const anim=(ts=0)=>{if(reducedMotion()||!document.body.contains(cv))return;
-  if(document.hidden||!drawerOpen){requestAnimationFrame(anim);return} // bubbles live in the drawer: pause when it closes or tab hides
+  if(document.hidden){requestAnimationFrame(anim);return}
   if(ts-last<33){requestAnimationFrame(anim);return}last=ts; // ~30fps is plenty for a float
   bt+=.06;draw(-1,Math.sin(bt)*7);requestAnimationFrame(anim)};anim();
  cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*2;
@@ -273,19 +276,21 @@ function renderCompare(){const a=T.find(x=>x.mint===($('#cmpa') as HTMLSelectEle
    itemStyle:{color:i?'#a78bfa':VC[a.verdict]},areaStyle:{color:(i?'#a78bfa':VC[a.verdict])+'2e'}}))}]})}
 
 function renderWatch(){const w=T.filter(t=>watch.has(t.mint));
- const alerts=T.filter(t=>t.hardRejects.length||t.risk>=80).slice(0,12);
+ const alertAll=T.filter(t=>t.hardRejects.length||t.risk>=80);const alerts=alertAll.filter(t=>t.hardRejects.length||(t.reserve||0)>=1000).slice(0,12);const dust=alertAll.length-alerts.length;
  const safe=[...T].filter(t=>t.reserve>50000).sort((a,b)=>a.risk-b.risk).slice(0,8);
  const risky=[...T].sort((a,b)=>b.risk-a.risk).slice(0,8);
  $('#watchbody').innerHTML=`<div class="grid g2"><div class="card"><h2 style="margin-top:0">Alerts</h2>
- <div class="sub">Hard rejects and risk ≥80 in the current patrol (${T.length} enriched tokens), top 12 shown. Other AVOID tokens are in the patrol feed, not alerted.</div>
+ <div class="sub">Hard rejects and high-risk (≥80) tokens with real liquidity in this patrol, top 12 shown${dust?` · ${dust} dust-liquidity alert${dust>1?'s':''} hidden (reserve under $1K)`:''}. Other AVOID tokens are in the patrol feed, not alerted.</div>
  ${alerts.map(t=>`<div class="alert" data-mint="${t.mint}"><span class="v ${t.verdict}">${t.verdict}</span>
- <div><b>${esc(t.symbol)}</b> <span class="dim num">${short(t.mint)}</span><div class="mut">${t.hardRejects.join(', ')||'risk '+t.risk}</div></div>
+ <div><b>${esc(t.symbol)}</b> <span class="dim num">${short(t.mint)}</span><div class="mut">${t.hardRejects.length?t.hardRejects.map(humanFlag).join(' · '):'High risk '+t.risk+' — '+(t.flags[0]?humanFlag(t.flags[0].code):'see dossier')}</div></div>
  <b class="num" style="margin-left:auto">${t.risk}</b></div>`).join('')||'<p class="mut">No alerts.</p>'}</div>
  <div class="card"><h2 style="margin-top:0">Watchlist (${w.length})</h2><div class="sub">Stored locally in your browser.</div>
  ${w.map(t=>`<div class="alert" data-mint="${t.mint}"><span class="v ${t.verdict}">${t.verdict}</span><b>${esc(t.symbol)}</b>
  <span class="num mut">${price(t.price)}</span><span style="margin-left:auto">${pct(t.ch24)}</span></div>`).join('')||`<p class="mut">Nothing watched yet — your shortlist lives here, stored only in this browser.</p>
  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="wcta-clear" style="padding:8px 14px">Browse CLEAR tokens</button>
- <button class="btn ghost" id="wcta-all" style="padding:8px 14px">Open patrol feed</button></div>`}</div></div>
+ <button class="btn ghost" id="wcta-all" style="padding:8px 14px">Open patrol feed</button></div>
+ <div class="sub" style="margin-top:14px">Start with the safest liquid tokens — tap to inspect, star to watch:</div>
+ ${safe.slice(0,4).map(t=>`<div class="alert" data-mint="${t.mint}"><span class="v ${t.verdict}">${t.verdict}</span><b>${esc(t.symbol)}</b><span class="mut num">${usd(t.reserve)} liquidity</span><b class="num" style="margin-left:auto">risk ${t.risk}</b></div>`).join('')}`}</div></div>
  <div class="grid g2" style="margin-top:14px">
  ${[['Safest with real liquidity (reserve > $50K)',safe],['Riskiest right now',risky]].map(([h,a]:any)=>`<div class="card"><h2 style="margin-top:0">${h}</h2>
  ${(a as Tok[]).map(t=>`<div class="alert" data-mint="${t.mint}"><span class="v ${t.verdict}">${t.verdict}</span><b>${esc(t.symbol)}</b>
@@ -329,11 +334,11 @@ function renderLedger(){const L=D.ledger,real=L.filter((e:any)=>e.real);
  const rows=L.slice(0,80).map((e:any)=>`<tr ${e.currentRisk!=null?`data-mint="${e.mint}"`:''}>
  <td><b>${esc(e.symbol)}</b> <small class="dim num">${short(e.mint)}</small> ${e.real?'':'<span class="v WATCH">DEMO</span>'}</td>
  <td><span class="v ${e.verdictAtSeed}">${e.verdictAtSeed}</span></td><td class="num">${e.riskAtSeed}</td>
- <td class="num">${e.currentRisk??'—'}${e.currentRisk!=null&&e.currentRisk!==e.riskAtSeed?' <span class="dim">(drift labeled)</span>':''}</td>
+ <td class="num">${e.currentRisk??'—'}${e.drift?` <span class="${e.drift>0?'neg':'pos'}">(${e.drift>0?'+':''}${e.drift} drift)</span>`:' <span class="dim">(no drift)</span>'}</td>
  <td class="num">${price(e.price)}</td><td class="num">${usd(e.reserve)}</td>
  <td class="mut">${Object.keys(e.outcomes||{}).length?Object.entries(e.outcomes).map(([k,o]:any)=>
   `${k.replace('h','+')+'h'}: price ${o.priceChangePct>=0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>=0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':o.correct==null?' · ungraded':o.correct?' · ✓ correct':' · ✗ wrong'}`).join('<br>')
-  :'pending +1h/+6h/+24h'}</td></tr>`).join('');
+  :`pending +1h/+6h/+24h<br><small class="dim">seeded ${esc(String(e.at||'').slice(0,16).replace('T',' '))} UTC</small>`}</td></tr>`).join('');
  $('#ledgerbody').innerHTML=rows;bindRows($('#ledgerbody'));
  const demo=L.filter((e:any)=>!e.real);
  $('#ledgerdemo').innerHTML=demo.map((e:any)=>`<div class="alert"><span class="v WATCH">DEMO</span><b>${esc(e.symbol)}</b><span class="mut">${e.verdictAtSeed} risk ${e.riskAtSeed} — simulated, excluded from accuracy</span></div>`).join('')}
@@ -348,7 +353,7 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const DPR=Math.min(devicePixelRatio||1,1.5); // cap: 2x bitmap + per-frame realloc was the jank
  const draw=(ts=0)=>{running=true;
-  if((motionPaused()||view!=='patrol')&&!reduced){running=false;return} // fully stop off-view/hidden/drawer; radarKick restarts
+  if(motionPaused()&&!reduced){running=false;return} // stop only when tab hidden; radarKick restarts on visibility
   if(!reduced&&ts-lastDraw<33){requestAnimationFrame(draw);return}lastDraw=ts; // ~30fps sweep
   const W=cv.clientWidth,H=cv.clientHeight;
   if(!W||!H){requestAnimationFrame(draw);return}
@@ -400,7 +405,7 @@ function setView(v:string,animate=true){view=v;$$('.nav').forEach(n=>n.classList
  $$('.view').forEach(s=>s.classList.remove('on'));const sec=$('#view-'+v);void sec.offsetWidth;sec.classList.add('on');location.hash=v;
  if(v==='market')renderMarket();if(v==='watch')renderWatch();if(v==='ledger')renderLedger();if(v==='trace')renderTrace();if(v==='compare')renderCompare();
  scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});if(v==='patrol')radarKick?.();
- if(animate)staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,28,.8);
+ if(animate){staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,28,.85);if(v==='patrol')staggerIn('#tbody tr:nth-child(-n+12)',document,22,.75)}
  requestAnimationFrame(revealScan)}
 
 async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const c=D.denominators.console;
@@ -436,7 +441,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    <span class="mut" id="tblmeta" style="margin-left:auto"></span></div>
   <div class="tblwrap"><table><thead><tr>
    ${[['symbol','Token'],['verdict','Verdict'],['risk','Risk'],['confidence','Conf.'],['price','Price'],['ch24','24h'],
-     ['reserve','Liquidity'],['vol24','Vol 24h'],['mcap','Mcap'],['top10','Top-10'],['gt','GT'],['ageH','Age']]
+     ['rankScore','Liquidity'],['vol24','Vol 24h'],['mcap','Mcap'],['top10','Top-10'],['gt','GT'],['ageH','Age']]
      .map(([k,n])=>`<th data-sort="${k}">${n}</th>`).join('')}<th></th></tr></thead>
    <tbody id="tbody"></tbody></table></div><div class="pager" id="pager"></div>
  </section>
@@ -515,12 +520,15 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   if(e.key==='Escape')closeDossier();
   if(e.key==='?')keys.showModal();
   const v=['patrol','market','trace','compare','watch','ledger','method'][+e.key-1];if(v)setView(v)});
- const byRisk=[...T].sort((a,b)=>b.reserve-a.reserve);
+ const byRisk=[...T].sort((a,b)=>(b.rankScore||0)-(a.rankScore||0));
+ const pick=(syms:string[],fb:Tok)=>T.find(t=>syms.includes(t.symbol)&&t.reserve>1e6)||fb;
+ const cmpDefA=pick(['PYUSD','JupUSD','EURC'],byRisk[0]),cmpDefB=pick(['BONK','WIF','MEW','BOME','JUP','RAY'],byRisk[1]);
+ const traceDef=T.find(t=>t.hardRejects.length&&t.reserve>50000)||byRisk[0];
  const lazyOpts=(id:string,def:Tok)=>{const sel=$('#'+id) as HTMLSelectElement;
   sel.innerHTML=`<option value="${def.mint}">${esc(def.symbol)} · ${short(def.mint)} · ${def.verdict} ${def.risk}</option>`;
   const fill=()=>{if(sel.options.length>1)return;const cur=sel.value;sel.innerHTML=tokenOptions(cur);sel.value=cur};
   sel.addEventListener('pointerdown',fill);sel.addEventListener('focus',fill);sel.addEventListener('keydown',fill)};
- lazyOpts('tracesel',byRisk[0]);lazyOpts('cmpa',byRisk[0]);lazyOpts('cmpb',byRisk[1]);
+ lazyOpts('tracesel',traceDef);lazyOpts('cmpa',cmpDefA);lazyOpts('cmpb',cmpDefB);
  ($('#tracesel') as HTMLSelectElement).onchange=renderTrace;
  ($('#cmpa') as HTMLSelectElement).onchange=renderCompare;
  ($('#cmpb') as HTMLSelectElement).onchange=renderCompare;

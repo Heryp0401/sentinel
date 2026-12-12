@@ -244,3 +244,26 @@ body.paused .nav.on::before,body.paused .hero h1 .g,body.paused .hero h1 .r{anim
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
 .toast{max-width:min(92vw,560px);text-align:center}
+/* 17-defect pass: icons, method spacing, mobile, continuous motion */
+.tokico{position:relative;flex:0 0 26px;width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#1b2432,#0d1219);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;overflow:hidden}
+.tokico i{font:700 12px var(--mono);color:var(--acc);font-style:normal}
+.tokico img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#view-method .grid{gap:18px;margin-top:6px}
+#view-method .card{padding:22px}
+#view-method .card p{line-height:1.75}
+#view-method h2{margin-bottom:10px}
+.drawer{backdrop-filter:none!important}
+@media(max-width:900px){
+ .hero h1{font-size:34px}.lede{font-size:15px}
+ .toolbar .chip{padding:7px 11px}
+ .tblwrap table{min-width:600px}
+ .alert{gap:8px}.alert .v{flex-basis:58px}
+ #view-method .card{padding:18px}
+ .stats{grid-template-columns:repeat(3,1fr);display:grid}
+}
+@media(max-width:480px){
+ main{padding:0 10px 86px}.ticker{margin:0 -10px}
+ .search{flex-direction:column}.search .btn{width:100%}
+ .tiles{grid-template-columns:1fr 1fr}
+ .sheet{padding:16px 12px 86px}
+}

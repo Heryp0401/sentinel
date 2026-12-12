@@ -27,7 +27,7 @@ const band=risk=>risk<15?'CLEAR':risk<45?'WATCH':'AVOID';
 // Brand symbols that impostors copy. A token wearing one without the
 // reserve/market-cap footprint of the real asset is impersonation risk,
 // and must NOT inherit the asset-class risk cap (symbol alone proves nothing).
-const BRAND=new Set([...ASSET.keys(),'SOL','BTC','ETH','WBTC','cbBTC','JITOSOL','MSOL','BONK','WIF','POPCAT','MEW','BOME','SLERF','NVIDIA','APPLE','TESLA']);
+const BRAND=new Set([...ASSET.keys(),'SOL','BTC','ETH','WBTC','cbBTC','JITOSOL','MSOL','BONK','WIF','POPCAT','MEW','BOME','SLERF','NVIDIA','APPLE','TESLA','OPENAI','TOPENAI','CHATGPT','GOOGLE','MICROSOFT','AMAZON','META','NETFLIX','COINBASE','BINANCE','SOLANA','ETHEREUM','BITCOIN']);
 const USD_PEG=new Set(['USDC','USDT','PYUSD','JupUSD','USDG','USDS','DAI']); // EURC pegs to EUR, excluded
 function canon(v,symCount){
   const e=v.evidence||{}; let asset=ASSET.get(v.symbol);
@@ -35,9 +35,10 @@ function canon(v,symCount){
   const reserve=e.reserveUsd||0,mcap=e.marketCapUsd||0,price=e.priceUsd;
   const footprint=reserve>=500000||mcap>=20000000||(reserve>=100000&&mcap>=3000000);
   if(asset&&!footprint)asset=null; // small pool wearing a big-asset symbol
-  if(BRAND.has(v.symbol)&&!asset&&!footprint){
+  const brandHit=BRAND.has(v.symbol)||BRAND.has(String(v.symbol).toUpperCase())||/openai|chatgpt/i.test(v.symbol+' '+(v.name||''));
+  if(brandHit&&!asset&&(!footprint||/openai|chatgpt/i.test(v.symbol+' '+(v.name||'')))){ // no legit OPENAI token exists on Solana pools
     flags.unshift({code:'IMPERSONATION_RISK',detail:`Symbol "${v.symbol}" matches a well-known asset but reserve ${Math.round(reserve)} USD / mcap ${Math.round(mcap)} USD do not match its footprint — verify the mint from official channels before trusting this token`,weight:25});
-    risk=Math.min(100,risk+25);
+    risk=Math.min(100,Math.max(risk+25,45)); // famous-brand impostor is AVOID, never a mild WATCH
   }
   if(asset&&USD_PEG.has(v.symbol)&&price>0){
     const dev=Math.abs(price-1)*100;
@@ -74,6 +75,24 @@ function canon(v,symCount){
     flags.unshift({code:'FREEZE_AUTHORITY_LIVE',detail:'Freeze authority is live on a non-asset-class token — the issuer can freeze holder wallets. Hard reject.',weight:0});
     risk=Math.max(risk,85);
   }
+  // Headline wash: minutes/hours-old pool claiming huge reserve/mcap with
+  // negligible real volume — seeded/wash liquidity dressed as a headline.
+  const vol=e.volume24hUsd||0;
+  if(!asset&&ageH!=null&&ageH<24&&(reserve>5e6||mcap>5e7)&&vol<Math.max(250000,reserve*0.02)){
+    flags.unshift({code:'HEADLINE_WASH',detail:`Pool is ${ageH<1?Math.max(1,Math.round(ageH*60))+' minutes':ageH.toFixed(1)+' hours'} old yet headlines $${Math.round(Math.max(reserve,mcap)).toLocaleString()} reserve/mcap on only $${Math.round(vol).toLocaleString()} 24h volume — seeded or wash liquidity, not earned depth. Demoted in feed ranking.`,weight:25});
+    risk=Math.min(100,Math.max(risk+25,45));
+  }
+  // Stable-like ticker far from $1 is depeg risk even without asset-class cap.
+  if(!asset&&/usd$/i.test(v.symbol)&&price>0&&Math.abs(price-1)>0.05&&!flags.some(f=>f.code==='DEPEG_RISK')){
+    const dev=Math.abs(price-1)*100;
+    flags.unshift({code:'DEPEG_RISK',detail:`Stablecoin-style ticker trading at $${price.toFixed(4)} — ${dev.toFixed(1)}% off the $1 peg`,weight:20});
+    risk=Math.min(100,Math.max(risk+20,30));
+  }
+  // Billion-mcap / thin-reserve young duplicate (UOF pattern): never CLEAR.
+  if(!asset&&mcap>1e8&&reserve>0&&mcap/reserve>300){
+    if(!flags.some(f=>f.code==='MCAP_SANITY'))flags.push({code:'MCAP_SANITY',detail:`Market cap is ${Math.round(mcap/reserve).toLocaleString()}x pool liquidity — headline value cannot exit`,weight:10});
+    risk=Math.min(100,Math.max(risk+10,30));
+  }
   if(asset){
     // Issuer mint/freeze on stables/LSTs/equities is by design, not a rug
     // signal. Downgrade to a labeled counterparty note, cap risk at class.
@@ -85,7 +104,7 @@ function canon(v,symCount){
   return {mint:v.mint,symbol:clean(v.symbol),name:clean((v.name||'').replace(/\s*\/.*$/,'')),pair:clean(v.name),dex:v.dex,source:v.source,
     verdict:band(risk),risk,confidence:r(Math.min(v.confidence??0.55,0.95),2),hardRejects:hard,assetClass:asset?asset[0]:null,
     flags,breakdown:(()=>{const b=v.breakdown||{},ks=Object.keys(b),sum=ks.reduce((a,k)=>a+(b[k]||0),0);if(!sum||!risk)return Object.fromEntries(ks.map(k=>[k,0]));const o={};let acc=0;ks.forEach((k,i)=>{o[k]=i===ks.length-1?risk-acc:Math.round((b[k]||0)/sum*risk);acc+=o[k]});return o})(),exitSlippage:{k100:r(v.exitSlippage?.usd100,6),k1k:r(v.exitSlippage?.usd1000,6),k10k:r(v.exitSlippage?.usd10000,6)},
-    price:r(e.priceUsd,10),mcap:r(e.marketCapUsd,0),fdv:r(e.fdvUsd,0),reserve:r(e.reserveUsd,0),vol24:r(e.volume24hUsd,0),vol1:r(e.volume1hUsd,0),
+    price:r(e.priceUsd,10),mcap:e.marketCapUsd>0?r(e.marketCapUsd,0):null,rankScore:r((e.reserveUsd||0)*(flags.some(f=>f.code==='HEADLINE_WASH')?0.001:1)*(ageH!=null&&ageH<1?0.05:1),0),fdv:r(e.fdvUsd,0),reserve:r(e.reserveUsd,0),vol24:r(e.volume24hUsd,0),vol1:r(e.volume1hUsd,0),
     ch1:r(e.priceChange1hPct,2),ch24:r(e.priceChange24hPct,2),buys24:e.buys24h??null,sells24:e.sells24h??null,
     traders24:e.uniqueTraders24h??null,top10:r(e.top10HolderPct,2),gt:r(e.gtScore,1),holders:e.holderCount??null,
     mintAuth:e.mintAuthority??null,freezeAuth:e.freezeAuthority??null,authKnown:!!e.authoritiesKnown,lp:e.lpStatus||'unknown',
@@ -115,7 +134,7 @@ const data={schema:'sentinel-v2/1',generatedAt:new Date().toISOString(),patrolAt
   coverage:{...snap.live.coverage,hardRejects:live.filter(t=>t.hardRejects.length).length,universeHardRejects:universeCanon.filter(t=>t.hardRejects.length).length},tokens:live,
   ledger:ledger.entries.map(e=>{const t=byMint.get(e.mint);return{mint:e.mint,symbol:clean(e.symbol),real:!!e.real,
     // Ledger keeps its original call; current risk shown separately (drift labeled, never silent)
-    verdictAtSeed:t?.verdict??e.verdict,riskAtSeed:t?.risk??e.risk,currentVerdict:t?.verdict??null,currentRisk:t?.risk??null,
+    verdictAtSeed:e.verdict??t?.verdict,riskAtSeed:e.risk??t?.risk,currentVerdict:t?.verdict??null,currentRisk:t?.risk??null,drift:(t&&e.risk!=null)?t.risk-e.risk:null,
     at:e.at,price:r(e.baselinePriceUsd,10),reserve:r(e.baselineReserveUsd,0),outcomes:e.outcomes||{}}}),
   accuracy:{realPending:accuracy.realPending,graded:accuracy.overall.graded,pct:accuracy.overall.pct,rules:accuracy.rules}};
 mkdirSync(join(root,'v2/public'),{recursive:true});

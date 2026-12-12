@@ -35,3 +35,15 @@ for(const t of T){
 console.log('floor/sanity/masking tests green: new-pool floors',
  T.filter(t=>t.flags.some(f=>f.code==='NEW_POOL_FLOOR')).length,
  'mcap-sanity',T.filter(t=>t.flags.some(f=>f.code==='MCAP_SANITY')).length);
+// 17-defect calibration
+for(const t of T){
+ if(/openai|chatgpt/i.test(t.symbol+' '+t.name)&&!t.assetClass)
+   assert(t.flags.some(f=>f.code==='IMPERSONATION_RISK')&&t.verdict==='AVOID','OPENAI impostor AVOID '+t.symbol);
+ if(t.flags.some(f=>f.code==='HEADLINE_WASH'))assert(t.verdict==='AVOID'&&t.rankScore<=(t.reserve||0),'headline wash demoted '+t.symbol);
+ if(t.mcap!=null)assert(t.mcap>0,'mcap zero shown as unknown '+t.symbol);
+ if(/usd$/i.test(t.symbol)&&t.price>0&&Math.abs(t.price-1)>0.05)
+   assert(t.flags.some(f=>f.code==='DEPEG_RISK'),'stable-like depeg '+t.symbol);
+}
+const uof=T.filter(t=>t.symbol==='UOF'&&t.mcap>1e8);
+for(const t of uof)assert(t.verdict!=='CLEAR','UOF billion-mcap never CLEAR');
+console.log('17-defect tests green: headline-wash',T.filter(t=>t.flags.some(f=>f.code==='HEADLINE_WASH')).length);
