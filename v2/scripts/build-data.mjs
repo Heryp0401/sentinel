@@ -19,13 +19,35 @@ for (const s of ['SPCX','SPCXx','AMC','MU','TTWO','AAPLx','TSLAx','NVDAx','GOOGL
 const r=(n,d=4)=>n==null||!isFinite(n)?null:+n.toFixed(d);
 const band=risk=>risk<15?'CLEAR':risk<45?'WATCH':'AVOID';
 
-function canon(v){
-  const e=v.evidence||{}; const asset=ASSET.get(v.symbol);
+// Brand symbols that impostors copy. A token wearing one without the
+// reserve/market-cap footprint of the real asset is impersonation risk,
+// and must NOT inherit the asset-class risk cap (symbol alone proves nothing).
+const BRAND=new Set([...ASSET.keys(),'SOL','BTC','ETH','WBTC','cbBTC','JITOSOL','MSOL','BONK','WIF','POPCAT','MEW','BOME','SLERF','NVIDIA','APPLE','TESLA']);
+const USD_PEG=new Set(['USDC','USDT','PYUSD','JupUSD','USDG','USDS','DAI']); // EURC pegs to EUR, excluded
+function canon(v,symCount){
+  const e=v.evidence||{}; let asset=ASSET.get(v.symbol);
   let risk=Math.round(v.risk), hard=[...(v.hardRejects||[])], flags=(v.flags||[]).map(f=>({code:f.code,detail:f.detail,weight:f.weight}));
+  const reserve=e.reserveUsd||0,mcap=e.marketCapUsd||0,price=e.priceUsd;
+  const footprint=reserve>=500000||mcap>=20000000||(reserve>=100000&&mcap>=3000000);
+  if(asset&&!footprint)asset=null; // small pool wearing a big-asset symbol
+  if(BRAND.has(v.symbol)&&!asset&&!footprint){
+    flags.unshift({code:'IMPERSONATION_RISK',detail:`Symbol "${v.symbol}" matches a well-known asset but reserve ${Math.round(reserve)} USD / mcap ${Math.round(mcap)} USD do not match its footprint — verify the mint from official channels before trusting this token`,weight:25});
+    risk=Math.min(100,risk+25);
+  }
+  if(asset&&USD_PEG.has(v.symbol)&&price>0){
+    const dev=Math.abs(price-1)*100;
+    if(dev>1.5){const w=dev>5?30:15;
+      flags.unshift({code:'DEPEG_RISK',detail:`USD stablecoin trading at $${price.toFixed(4)} — ${dev.toFixed(2)}% off the $1 peg`,weight:w});
+      risk=Math.min(100,Math.max(risk,asset[1]+w));}
+  }
+  if(symCount>1&&!flags.some(f=>f.code==='IMPERSONATION_RISK')){
+    flags.push({code:'DUPLICATE_SYMBOL',detail:`${symCount} tokens in this patrol share the symbol "${v.symbol}" — always check the mint, not the ticker`,weight:0});
+  }
   if(asset){
     // Issuer mint/freeze on stables/LSTs/equities is by design, not a rug
     // signal. Downgrade to a labeled counterparty note, cap risk at class.
-    hard=[]; risk=Math.min(risk,asset[1]);
+    hard=[]; const depeg=flags.find(f=>f.code==='DEPEG_RISK');
+    risk=Math.min(risk,asset[1]+(depeg?depeg.weight:0)); // depeg lifts the class cap
     flags=flags.filter(f=>!['FREEZE_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND'].includes(f.code));
     flags.unshift({code:'ASSET_CLASS',detail:`${asset[0]} — issuer authorities are by design; residual risk is counterparty/peg, scored in the ${asset[0]} branch`,weight:0});
   }
@@ -42,12 +64,14 @@ function canon(v){
     tw:e.twitterHandle||null,tg:e.telegramHandle||null,web:(e.websites||[])[0]||null,desc:(e.description||'').slice(0,280)||null,
     trades:e.recentTrades?{n:e.recentTrades.count??e.recentTrades.n??null}:null,at:v.at};
 }
-const live=snap.live.patrol.verdicts.filter(v=>v.dex!=='pancakeswap-v3-bsc').map(canon);
+const rawLive=snap.live.patrol.verdicts.filter(v=>v.dex!=='pancakeswap-v3-bsc');
+const symCounts={};for(const v of rawLive)symCounts[v.symbol]=(symCounts[v.symbol]||0)+1;
+const live=rawLive.map(v=>canon(v,symCounts[v.symbol]));
 const byMint=new Map(live.map(t=>[t.mint,t]));
 const counts=a=>({n:a.length,CLEAR:a.filter(t=>t.verdict==='CLEAR').length,WATCH:a.filter(t=>t.verdict==='WATCH').length,AVOID:a.filter(t=>t.verdict==='AVOID').length,hard:a.filter(t=>t.hardRejects.length).length});
 const data={schema:'sentinel-v2/1',generatedAt:new Date().toISOString(),patrolAt:snap.live.patrol.at,
   attribution:'Data by CoinGecko API; verdicts, scores and accuracy are Sentinel computation. Not financial advice.',
-  denominators:{console:counts(live),universe:{n:universe.count,note:'full scored universe in verdicts.json; console browses the enriched tier below'},
+  denominators:{console:counts(live),universe:{n:universe.count,note:'full scored universe in verdicts.json; the enriched tier below is browsable here'},
     ledger:{real:ledger.entries.filter(e=>e.real).length,demo:ledger.entries.filter(e=>!e.real).length}},
   coverage:snap.live.coverage,tokens:live,
   ledger:ledger.entries.map(e=>{const t=byMint.get(e.mint);return{mint:e.mint,symbol:e.symbol,real:!!e.real,

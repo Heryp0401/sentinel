@@ -10,3 +10,17 @@ assert(!T.some(t=>t.dex==='pancakeswap-v3-bsc'),'solana only');
 assert.equal(D.denominators.console.n,T.length,'denominator matches');
 assert(D.accuracy.pct===null||D.accuracy.graded>=30,'no small-n accuracy claim');
 console.log('v2 data tests green:',T.length,'console /',D.denominators.universe.n,'universe');
+// impersonation / depeg calibration
+for(const t of T){
+  const imp=t.flags.some(f=>f.code==='IMPERSONATION_RISK');
+  if(imp){assert(!t.assetClass,'impostor must not inherit asset class '+t.symbol);
+    assert(t.risk>=25,'impostor risk floor '+t.symbol)}
+  if(t.assetClass==='stablecoin'&&t.symbol!=='EURC'&&t.price>0&&Math.abs(t.price-1)>0.015)
+    assert(t.flags.some(f=>f.code==='DEPEG_RISK'),'depeg flagged '+t.symbol);
+  const dup=T.filter(x=>x.symbol===t.symbol).length;
+  if(dup>1&&!imp)assert(t.flags.some(f=>f.code==='DUPLICATE_SYMBOL'),'dup symbol labeled '+t.symbol);
+}
+const solFakes=T.filter(t=>t.symbol==='SOL');
+for(const t of solFakes)assert(t.flags.some(f=>f.code==='IMPERSONATION_RISK'),'fake SOL flagged');
+console.log('calibration tests green: impostors',T.filter(t=>t.flags.some(f=>f.code==='IMPERSONATION_RISK')).length,
+ 'depeg',T.filter(t=>t.flags.some(f=>f.code==='DEPEG_RISK')).length);

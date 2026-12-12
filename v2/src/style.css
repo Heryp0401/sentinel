@@ -86,3 +86,15 @@ footer{border-top:1px solid var(--line);margin-top:44px;padding-top:18px;color:v
 .rail .logo,.railfoot,.nav kbd{display:none}.nav{flex-direction:column;gap:2px;font-size:11px;padding:7px 9px}.badge{display:none}
 main{padding:0 14px 90px}.ticker{margin:0 -14px}.hero{grid-template-columns:1fr}.g2,.g3,.g4{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v2 maximal fixes: bright radar frame, bubble map, responsive table */
+html,body{overflow-x:hidden}
+#radar{width:100%;height:min(440px,80vw);aspect-ratio:auto;display:block;border:1px solid rgba(52,211,153,.25);border-radius:18px;background:radial-gradient(circle at 50% 50%,#0a1512,#07090c 72%);box-shadow:0 0 60px rgba(52,211,153,.12),inset 0 0 80px rgba(52,211,153,.05)}
+.bubble{width:100%;height:170px;display:block}
+.tblwrap{max-width:100%}
+.tblwrap table{min-width:1060px}
+.tblwrap th:first-child,.tblwrap td:first-child{position:sticky;left:0;background:var(--panel);z-index:1}
+.tblwrap tbody tr:hover td:first-child{background:var(--panel2)}
+select{max-width:min(420px,88vw)}
+@media(max-width:1180px){.tblwrap table{min-width:880px}.tblwrap th:nth-child(9),.tblwrap td:nth-child(9),.tblwrap th:nth-child(11),.tblwrap td:nth-child(11){display:none}}
+@media(max-width:760px){.tblwrap table{min-width:640px}.tblwrap th:nth-child(4),.tblwrap td:nth-child(4),.tblwrap th:nth-child(8),.tblwrap td:nth-child(8),.tblwrap th:nth-child(10),.tblwrap td:nth-child(10){display:none}
+.hero{padding-top:26px}.stats{gap:18px}.sheet{width:100vw}}
