@@ -76,8 +76,17 @@ dialog{animation:pop .26s cubic-bezier(.22,1,.36,1)}
 .step .n{font-size:26px;font-weight:800;color:var(--teal)}
 .step h3{margin:4px 0 6px}.step p{margin:0;color:var(--mut);font-size:14px}
 .gloss{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.gloss span{border:1px solid var(--line);background:#14142a;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut);cursor:help}
+.gloss>span{position:relative;border:1px solid var(--line);background:#14142a;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut);cursor:help}
+.gloss>span:hover,.gloss>span:focus-visible{border-color:var(--vio);color:var(--txt)}
 .gloss b{color:var(--txt)}
+.gloss .tip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translate(-50%,4px);width:max-content;max-width:min(270px,82vw);background:#1d1d33;color:var(--txt);border:1px solid var(--vio);border-radius:10px;padding:9px 11px;font-size:12.5px;line-height:1.45;box-shadow:var(--shadow);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,transform .18s ease,visibility .18s;z-index:30}
+.gloss .tip::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--vio)}
+.gloss>span:first-child .tip{left:0;transform:translate(0,4px)}
+.gloss>span:first-child .tip::after{left:26px}
+.gloss>span:last-child .tip{left:auto;right:0;transform:translate(0,4px)}
+.gloss>span:last-child .tip::after{left:auto;right:20px;transform:none}
+.gloss>span:hover .tip,.gloss>span:focus .tip,.gloss>span:focus-visible .tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.gloss>span:first-child:hover .tip,.gloss>span:first-child:focus .tip,.gloss>span:first-child:focus-visible .tip,.gloss>span:last-child:hover .tip,.gloss>span:last-child:focus .tip,.gloss>span:last-child:focus-visible .tip{transform:translate(0,0)}
 .chg-up{color:var(--teal);font-weight:700}.chg-dn{color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:640px){
@@ -105,11 +114,11 @@ dialog{animation:pop .26s cubic-bezier(.22,1,.36,1)}
 <div class="step"><div class="n">3 · Prove</div><h3>Grades itself</h3><p>Every call re-checked at +1h/+6h/+24h in a public ledger. Other agents query Sentinel over MCP before they swap.</p></div>
 </div>
 <div class="gloss" aria-label="Verdict glossary">
-<span title="No major rug mechanics detected in the evidence. Still not financial advice."><b style="color:var(--green)">CLEAR</b> no major rug mechanics</span>
-<span title="Mixed or incomplete evidence. Wait, or size tiny. WATCH is a wait signal, not a bet, so it is not graded."><b style="color:var(--amber)">WATCH</b> mixed evidence — wait</span>
-<span title="Rug mechanics present or hard-reject honeypot traits. Correct only if the token actually bleeds."><b style="color:var(--red)">AVOID</b> rug mechanics present</span>
-<span title="Confidence measures data completeness, not certainty. More endpoints fetched = higher confidence."><b>Confidence</b> = data completeness</span>
-<span title="Risk 0-100 is Sentinel's own computation from cited evidence, not a CoinGecko field."><b>Risk</b> 0–100, Sentinel's computation</span>
+<span tabindex="0" aria-describedby="tip-clear"><b style="color:var(--green)">CLEAR</b> no major rug mechanics<span class="tip" role="tooltip" id="tip-clear">No major rug mechanics detected in the evidence. Still not financial advice.</span></span>
+<span tabindex="0" aria-describedby="tip-watch"><b style="color:var(--amber)">WATCH</b> mixed evidence — wait<span class="tip" role="tooltip" id="tip-watch">Mixed or incomplete evidence. Wait, or size tiny. WATCH is a wait signal, not a bet, so it is not graded.</span></span>
+<span tabindex="0" aria-describedby="tip-avoid"><b style="color:var(--red)">AVOID</b> rug mechanics present<span class="tip" role="tooltip" id="tip-avoid">Rug mechanics present or hard-reject honeypot traits. Correct only if the token actually bleeds.</span></span>
+<span tabindex="0" aria-describedby="tip-confidence"><b>Confidence</b> = data completeness<span class="tip" role="tooltip" id="tip-confidence">Confidence measures data completeness, not certainty. More endpoints fetched = higher confidence.</span></span>
+<span tabindex="0" aria-describedby="tip-risk"><b>Risk</b> 0–100, Sentinel's computation<span class="tip" role="tooltip" id="tip-risk">Risk 0–100 is Sentinel's own computation from cited evidence, not a CoinGecko field.</span></span>
 </div>
 
 <section><h2>Market context — what the patrol sees</h2>
@@ -292,7 +301,7 @@ function tapeBadge(v){
 }
 /* ---------- holder bubble map (Bubblemaps-style, canvas) ---------- */
 function bubbleMap(cv, v){
-  const dpr=Math.min(2,window.devicePixelRatio||1), W=420, H=280;
+  const dpr=Math.min(2,window.devicePixelRatio||1), W=420, H=324, CAPTION_H=34;
   cv.width=W*dpr; cv.height=H*dpr; const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
   const e=v.evidence||{}, d=e.holderDistribution;
@@ -308,15 +317,25 @@ function bubbleMap(cv, v){
   const known=bubbles.filter(b=>b.share>0);
   if(!known.length){ctx.fillStyle='#9a9ab5';ctx.font='13px system-ui';ctx.textAlign='center';
     ctx.fillText('Bubble map unknown — holder distribution not fetched in this patrol',W/2,H/2);return;}
-  // deterministic pseudo-random placement, radius ~ sqrt(share)
-  let seed=42; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;};
+  // Deterministic packing (radius ~ sqrt(share)): grid-search each bubble
+  // (largest first) for the spot minimising overlap with placed bubbles,
+  // biased toward spread-out anchors. No randomness, so labels are stable
+  // and the top-right pair (Pool liquidity / Rest) can never collide.
+  const anchors=[[.27,.40],[.68,.36],[.90,.68],[.11,.76],[.47,.76],[.90,.14],[.11,.14]];
   const placed=[];
-  known.sort((a,b)=>b.share-a.share).forEach(b=>{
-    const r=Math.max(16,Math.sqrt(b.share)*11);
-    let x,y,tries=0;
-    do{ x=r+8+rnd()*(W-2*r-16); y=r+8+rnd()*(H-2*r-16); tries++; }
-    while(tries<80 && placed.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+r-6));
-    placed.push({x,y,r,...b});
+  known.sort((a,b)=>b.share-a.share).forEach((b,idx)=>{
+    const r=Math.max(16,Math.sqrt(b.share)*10.5);
+    const [ax,ay]=anchors[idx%anchors.length];
+    let best=null;
+    for(let x=r+6;x<=W-r-6;x+=4) for(let y=r+6;y<=H-CAPTION_H-r-4;y+=4){
+      let score=Math.hypot(x-ax*W,y-ay*(H-CAPTION_H))*0.55;
+      for(const p of placed){
+        const gap=Math.hypot(p.x-x,p.y-y)-(p.r+r+10);
+        if(gap<0) score+=gap*gap*14; else score+=Math.max(0,26-gap)*1.6;
+      }
+      if(!best||score<best.score) best={x,y,score};
+    }
+    placed.push({x:best.x,y:best.y,r,...b});
   });
   // cluster links between similar-sized bags (bundle signature)
   ctx.strokeStyle='#ff4d6d88'; ctx.setLineDash([4,4]);
@@ -325,33 +344,61 @@ function bubbleMap(cv, v){
     if(Math.abs(a.share-b.share)<=2 && a.share>=8){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
   }
   ctx.setLineDash([]);
+  // Label layout: large bubbles carry pct+label inside. Small bubbles get an
+  // outside label chosen from 8 directions by collision score against every
+  // bubble, every already-placed label box, the canvas edges and the caption.
+  const labelBoxes=[];
+  const rectHit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+  const circleRectHit=(c,rc)=>{const nx=Math.max(rc.x,Math.min(c.x,rc.x+rc.w)),ny=Math.max(rc.y,Math.min(c.y,rc.y+rc.h));
+    return Math.hypot(c.x-nx,c.y-ny)<c.r+2;};
   placed.forEach(b=>{
     ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fillStyle=b.color+'33';ctx.fill();
     ctx.strokeStyle=b.color;ctx.lineWidth=2;ctx.stroke();
     const pct=b.share.toFixed(1)+'%';
     ctx.textAlign='center';
-    if(b.r>=34){ // roomy bubble: pct + wrapped label inside
+    if(b.r>=38){ // roomy bubble: pct + wrapped label inside
       ctx.fillStyle='#e8e8f2';ctx.font='700 13px system-ui';ctx.fillText(pct,b.x,b.y-2);
       ctx.font='10.5px system-ui';ctx.fillStyle='#c9c9dd';
       const words=b.label.split(' '); let line='',ly=b.y+13;
       words.forEach(w=>{ if(ctx.measureText(line+' '+w).width>b.r*1.7&&line){ctx.fillText(line,b.x,ly);ly+=12;line=w;} else line=line?line+' '+w:w; });
       if(line)ctx.fillText(line,b.x,ly);
-    } else { // small bubble: pct inside if it fits, label outside with leader line
-      if(b.r>=20){ctx.fillStyle='#e8e8f2';ctx.font='700 11px system-ui';ctx.fillText(pct,b.x,b.y+4);}
-      const above=b.y-b.r>34, ly=above?b.y-b.r-8:b.y+b.r+16;
-      ctx.strokeStyle=b.color;ctx.lineWidth=1;ctx.beginPath();
-      ctx.moveTo(b.x,above?b.y-b.r:b.y+b.r);ctx.lineTo(b.x,above?ly+3:ly-11);ctx.stroke();
-      ctx.font='10.5px system-ui';ctx.fillStyle='#c9c9dd';
-      const label=b.label.replace('Rest (split unknown)','Rest'), tw=ctx.measureText(label+' '+pct).width;
-      const lx=Math.max(tw/2+4,Math.min(W-tw/2-4,b.x));
-      ctx.fillText(label+(b.r>=20?'':' '+pct),lx,ly);
+      labelBoxes.push({x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2});
+      return;
     }
+    if(b.r>=20){ctx.fillStyle='#e8e8f2';ctx.font='700 11px system-ui';ctx.fillText(pct,b.x,b.y+4);}
+    const label=b.label.replace('Rest (split unknown)','Rest')+(b.r>=20?'':' '+pct);
+    ctx.font='10.5px system-ui';
+    const tw=ctx.measureText(label).width, lh=13, pad=5;
+    const dirs=[[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+    let best=null;
+    for(const [dx,dy] of dirs){
+      const cx=b.x+dx*(b.r+tw/2+8)*(dx?1:0), cy=b.y+dy*(b.r+lh/2+7);
+      const box={x:(dx?cx-tw/2:b.x-tw/2)-pad,y:cy-lh/2-2,w:tw+pad*2,h:lh+4};
+      let score=Math.hypot(box.x+box.w/2-b.x,box.y+box.h/2-b.y)*0.4;
+      if(box.x<2||box.x+box.w>W-2||box.y<2||box.y+box.h>H-CAPTION_H) score+=4000;
+      for(const p of placed) if(circleRectHit(p,box)) score+=900;
+      for(const lb of labelBoxes) if(rectHit(lb,box)) score+=1600;
+      if(!best||score<best.score) best={box,score};
+    }
+    const {box}=best; labelBoxes.push(box);
+    const lx=box.x+box.w/2, ly=box.y+box.h/2+3.5;
+    // leader line from bubble edge to label box
+    const ang=Math.atan2(ly-b.y,lx-b.x);
+    ctx.strokeStyle=b.color;ctx.lineWidth=1;ctx.beginPath();
+    ctx.moveTo(b.x+Math.cos(ang)*b.r,b.y+Math.sin(ang)*b.r);
+    ctx.lineTo(Math.max(box.x,Math.min(lx,box.x+box.w)),Math.max(box.y,Math.min(ly,box.y+box.h)));
+    ctx.stroke();
+    ctx.fillStyle='rgba(10,10,18,.78)';
+    ctx.beginPath();ctx.roundRect(box.x,box.y,box.w,box.h,5);ctx.fill();
+    ctx.fillStyle='#e2e2f0';ctx.fillText(label,lx,ly);
   });
   const equalBags=known.filter(b=>b.share>=8).length>=3 &&
     known.some((a,i)=>known.some((b,j)=>j>i&&Math.abs(a.share-b.share)<=2&&a.share>=8));
   ctx.textAlign='left';ctx.font='12px system-ui';
-  ctx.fillStyle=equalBags?'#ff4d6d':'#9a9ab5';
-  ctx.fillStyle='rgba(10,10,18,.82)';ctx.fillRect(6,H-26,Math.min(W-12,ctx.measureText('Bubble size = supply share · dashed links = equal-sized bags').width+14),20);ctx.fillStyle=equalBags?'#ff4d6d':'#9a9ab5';ctx.fillText(equalBags?'⚠ Equal-sized bags linked — possible coordinated cluster':'Bubble size = supply share · dashed links = equal-sized bags',12,H-12);
+  const caption=equalBags?'⚠ Equal-sized bags linked — possible coordinated cluster':'Bubble size = supply share · dashed links = equal-sized bags';
+  ctx.fillStyle='rgba(10,10,18,.85)';
+  ctx.fillRect(6,H-CAPTION_H+6,Math.min(W-12,ctx.measureText(caption).width+14),20);
+  ctx.fillStyle=equalBags?'#ff4d6d':'#9a9ab5';ctx.fillText(caption,12,H-CAPTION_H+20);
 }
 
 /* ---------- cards / feed ---------- */
@@ -538,7 +585,7 @@ async function showDossier(mint){
   <div class="cols2">
     <div><h3>Risk radar — 6 axes</h3><canvas id="dRadar" width="320" height="320"></canvas>
     ${AXES.map(([k,l])=>`<div class="axisrow"><span>${l}</span><div class="riskbar" style="margin:0"><i style="width:${bd[k]}%;background:${riskColor(bd[k])}"></i></div><b>${bd[k]}</b></div>`).join('')}</div>
-    <div><h3>Holder bubble map</h3><canvas id="dBubbles" width="420" height="280"></canvas>
+    <div><h3>Holder bubble map</h3><canvas id="dBubbles" width="420" height="324"></canvas>
     <h3>Holder distribution</h3>${holderBar(d)}
     <p class="sub">Basis note: CoinGecko holder distribution can include pool/CEX wallets, so concentration may overstate insider share — Sentinel scores it as reported and labels LP status separately rather than silently excluding pools.</p>
     <p>${tapeBadge(d)}</p>
