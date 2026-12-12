@@ -37,8 +37,8 @@ function canon(v,symCount){
   if(asset&&!footprint)asset=null; // small pool wearing a big-asset symbol
   const brandHit=BRAND.has(v.symbol)||BRAND.has(String(v.symbol).toUpperCase())||/openai|chatgpt/i.test(v.symbol+' '+(v.name||''));
   if(brandHit&&!asset&&(!footprint||/openai|chatgpt/i.test(v.symbol+' '+(v.name||'')))){ // no legit OPENAI token exists on Solana pools
-    flags.unshift({code:'IMPERSONATION_RISK',detail:`Symbol "${v.symbol}" matches a well-known asset but reserve ${Math.round(reserve)} USD / mcap ${Math.round(mcap)} USD do not match its footprint — verify the mint from official channels before trusting this token`,weight:25});
-    risk=Math.min(100,Math.max(risk+25,45)); // famous-brand impostor is AVOID, never a mild WATCH
+    flags.unshift({code:'IMPERSONATION_RISK',detail:`Symbol "${v.symbol}" matches a well-known asset but reserve ${Math.round(reserve)} USD / mcap ${Math.round(mcap)} USD do not match its footprint — verify the mint from official channels before trusting this token`,weight:35});
+    risk=Math.min(100,Math.max(risk+35,58)); // famous-brand impostor is solidly AVOID with margin, never bare-threshold
   }
   if(asset&&USD_PEG.has(v.symbol)&&price>0){
     const dev=Math.abs(price-1)*100;
@@ -85,8 +85,9 @@ function canon(v,symCount){
   // Extreme 24h movers: parabolic in a thin pool is a risk signal, not proof.
   const ch24=e.priceChange24hPct;
   if(!asset&&ch24!=null&&ch24>=300&&!flags.some(f=>f.code==='EXTREME_MOVER')){
-    flags.unshift({code:'EXTREME_MOVER',detail:`Up ${Math.round(ch24).toLocaleString()}% in 24h — parabolic moves in thin long-tail pools usually retrace violently; treat momentum as exit liquidity for earlier wallets`,weight:4});
-    risk=Math.min(100,Math.max(risk+4,20));
+    const w=ch24>=1000?12:8, floor=ch24>=1000?35:28;
+    flags.unshift({code:'EXTREME_MOVER',detail:`Up ${Math.round(ch24).toLocaleString()}% in 24h — parabolic moves in thin long-tail pools usually retrace violently; treat momentum as exit liquidity for earlier wallets`,weight:w});
+    risk=Math.min(100,Math.max(risk+w,floor));
   }
   // Stable-like ticker far from $1 is depeg risk even without asset-class cap.
   if(!asset&&/usd$/i.test(v.symbol)&&price>0&&Math.abs(price-1)>0.05&&!flags.some(f=>f.code==='DEPEG_RISK')){
