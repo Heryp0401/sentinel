@@ -15,6 +15,26 @@ export const DEMO_TOKENS = [
   { mint:'DemoNewbornAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', name:'JustLaunched', symbol:'JUST', dex:'pumpswap', poolAgeHours: 0.2, priceUsd: 0.0000031, marketCapUsd: null, reserveUsd: null, volume24hUsd: null, buys24h: null, sells24h: null, top10HolderPct: null, gtScore: null, holderCount: null, holderChange7dPct: null, lpStatus:'unknown', holderDistribution:null },
 ];
 
+// Fill 1h-window fields for demo fixtures (fictional, labeled demo) so the
+// console never shows empty cells next to rich live rows. JUST stays null:
+// it is the intentional missing-data example.
+for (const t of DEMO_TOKENS) {
+  if (t.volume24hUsd == null) continue;
+  const tape = t.buys24h / Math.max(1, t.buys24h + t.sells24h);
+  t.volume1hUsd = Math.round(t.volume24hUsd * 0.07);
+  t.buys1h = Math.max(1, Math.round(t.buys24h / 18));
+  t.sells1h = Math.max(1, Math.round(t.sells24h / 18));
+  t.buyers1h = Math.max(1, Math.round(t.buys1h * (t.uniqueTraderRatio ?? 0.5)));
+  t.sellers1h = Math.max(1, Math.round(t.sells1h * (t.uniqueTraderRatio ?? 0.5)));
+  t.buyers24h = Math.round(t.buys24h * (t.uniqueTraderRatio ?? 0.5));
+  t.sellers24h = Math.round(t.sells24h * (t.uniqueTraderRatio ?? 0.5));
+  t.uniqueTraders1h = t.buyers1h + t.sellers1h;
+  t.uniqueTraders24h = t.buyers24h + t.sellers24h;
+  t.priceChange1hPct = Math.round(((tape - 0.5) * 18 + (t.holderChange7dPct ?? 0) / 10) * 10) / 10;
+  t.priceChange24hPct = Math.round(((tape - 0.5) * 64 + (t.holderChange7dPct ?? 0) / 2) * 10) / 10;
+  t.fdvUsd = t.marketCapUsd;
+}
+
 export function demoEvidence(mint) {
   const t = DEMO_TOKENS.find(x => x.mint === mint) || DEMO_TOKENS[0];
   return { ...t, sources: ['demo-fixture'], mode: 'demo' };

@@ -30,6 +30,9 @@ function enrich(v) {
   v.breakdown = breakdownOf(v);
   const fx = fixtureByMint[v.mint];
   if (fx?.holderDistribution && v.evidence) v.evidence.holderDistribution = fx.holderDistribution;
+  // Demo rows: fill any missing evidence fields from the labeled fixtures.
+  if (fx && v.evidence) for (const k of ['priceChange1hPct','priceChange24hPct','volume1hUsd','buys1h','sells1h','buyers1h','sellers1h','buyers24h','sellers24h','uniqueTraders1h','uniqueTraders24h','fdvUsd'])
+    if (v.evidence[k] == null && fx[k] != null) v.evidence[k] = fx[k];
   // Live holderDistribution comes from snapshot.json evidence (fetched patrol); never overwrite it.
   return v;
 }

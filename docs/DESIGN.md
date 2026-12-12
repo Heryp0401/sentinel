@@ -65,3 +65,25 @@ weight, decorative shadows, legend-hunting charts.
 Primary: CoinGecko/Superteam judges (30-second path: hero → search/table
 → dossier → ledger). Secondary: Solana traders and agents (MCP).
 Not simplified for non-crypto lay users; depth retained, glossary provided.
+
+## WOW upgrade — app shell, live feel, motion (2026-12-12)
+
+User feedback: comfortable but not wow; no visible animation or live feel;
+endless scroll fatigue. Response, keeping the calm-shell/dense-data system:
+
+- **App shell, not a long page**: fixed left rail (Patrol / Market / Trace /
+  Compare / Ledger), one active view at a time, keyboard 1–5, hash routing,
+  mobile bottom nav. The judge never scrolls through everything.
+- **Live feel**: pulsing LIVE/SNAPSHOT pill (honest label), ticking relative
+  freshness ("patrolled 12m 4s ago"), next-patrol countdown on the 15-minute
+  cadence, scrolling verdict ticker, row flash + stagger on patrol refresh,
+  count-up stats.
+- **Signature visual**: hero radar-sweep canvas — rotating sweep, verdict-
+  colored blips that flare with labels as the sweep passes. One disciplined
+  violet accent, ambient glow, glass depth layers.
+- **Motion**: hero entrance stagger, view transitions, chart draw-in
+  (donut/histogram/radar), dossier spring, hover micro-interactions.
+  `prefers-reduced-motion` disables all of it (static radar, instant numbers).
+- **Completeness**: demo fixtures now carry full 1h-window fields (labeled
+  demo) so no empty cells sit next to rich live rows; live/demo feed toggle
+  inside Patrol instead of a second long section.
