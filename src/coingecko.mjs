@@ -98,6 +98,8 @@ export class CoinGeckoClient {
       ev.freezeAuthority = info.freeze_authority === 'yes' ? 'live' : info.freeze_authority === 'no' ? null : (info.freeze_authority || null);
       ev.holderCount = info.holders?.count ?? null;
       ev.top10HolderPct = num(info.holders?.distribution_percentage?.top_10);
+      const dp = info.holders?.distribution_percentage;
+      ev.holderDistribution = dp ? { top10: num(dp.top_10), band11_20: num(dp['11_20']), band21_40: num(dp['21_40']), rest: num(dp.rest) } : null;
     }
     const tok = results[1].status === 'fulfilled' ? results[1].value : null;
     if (tok?.data?.attributes) {

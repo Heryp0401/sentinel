@@ -81,3 +81,13 @@ assert.ok(scoreToken({ ...base, sameSlotBuyCluster: 7 }).flags.some(f => f.code 
 assert.ok(exitSlippage(2_000_000, 1000) < 0.01);
 assert.ok(exitSlippage(8_000, 1000) > 0.15);
 console.log('score tests OK', { clean: clean.risk, mixed: mixed.risk, rug: rug.risk, newborn: newborn.verdict, confidence: newborn.confidence });
+
+// Breakdown axes: honeypot maxes authority, newborn has data gaps
+const honey = scoreToken({ mintAuthority: null, freezeAuthority: 'x', top10HolderPct: 10, reserveUsd: 1e6, gtScore: 80 });
+assert.equal(honey.breakdown.authority, 100);
+assert.ok(honey.breakdown.concentration < 30);
+const nb = scoreToken({ poolAgeHours: 0.2, lpStatus: 'unknown' });
+assert.ok(nb.breakdown.dataGaps >= 50, JSON.stringify(nb.breakdown));
+assert.ok(nb.breakdown.age >= 50);
+for (const v of Object.values(clean.breakdown)) assert.ok(v >= 0 && v <= 100);
+console.log('breakdown tests OK', honey.breakdown, nb.breakdown);

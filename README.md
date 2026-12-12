@@ -2,13 +2,13 @@
 
 **New Solana tokens rug every day. Humans can't patrol 24/7. Sentinel can.**
 
-Sentinel is an autonomous agent that patrols Solana's long tail — new and trending pools — runs due diligence on every token, and issues a grounded verdict: **CLEAR / WATCH / AVOID**. Then it does what no other scanner does: **it grades its own verdicts** against what actually happened +1h / +6h / +24h later, and publishes its accuracy.
+Sentinel is **security infrastructure for Solana agents** — the pre-trade safety layer other agents call via MCP before they swap. It patrols Solana's long tail — new and trending pools — runs due diligence on every token, and issues a grounded verdict: **CLEAR / WATCH / AVOID**. Then it does what no other scanner does: **it grades its own verdicts** against what actually happened +1h / +6h / +24h later, and publishes its accuracy.
 
 Built for the **Superteam × CoinGecko Long Tail hackathon (AI Agents track)**.
 
 **Live demo:** https://heryp0401.github.io/sentinel/ · **Repo:** https://github.com/Heryp0401/sentinel · **Demo video (72s):** https://heryp0401.github.io/sentinel/demo.mp4
 
-> **One-liner:** For Solana traders and trading agents who can't watch every launch, Sentinel is the autonomous agent that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
+> **One-liner:** For Solana trading agents that can't watch every launch, Sentinel is the autonomous security layer that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
 
 ## Live patrol results — 2026-12-12 (CoinGecko Analyst, trending Solana pools)
 
@@ -43,6 +43,21 @@ npm run patrol:watch   # autonomous scheduler: patrol every PATROL_MINUTES (defa
 npm run mcp            # MCP stdio server for other agents
 npm test               # scoring + patrol/ledger tests
 ```
+
+## Analytics console (depth upgrade)
+
+The console is an analytical instrument, not a card feed — all charts hand-rolled canvas, zero libraries:
+
+- **Market context** — verdict-distribution donut, risk-score histogram, patrol telemetry (mean risk/confidence, hard-reject count, median liquidity).
+- **Agent decision trace** — animated step-by-step replay per token: DISCOVER → SCREEN → EVIDENCE (endpoint by endpoint) → SCORE → VERDICT → LEDGER.
+- **6-axis risk radar** on every card and dossier: authority / concentration / liquidity / pool age / flow-wash / data-gaps, computed from the verdict engine's flag weights (`breakdown` in `src/score.mjs`).
+- **Holder bubble map** (Bubblemaps-style) — bubbles sized by supply share (whale, top 2–10, 11–20, 21–40, rest, pool), dashed links flag equal-sized bags as a possible coordinated cluster. Basis note in UI: CoinGecko distribution can include pool/CEX wallets, so concentration is scored as reported, never silently pool-excluded.
+- **Holder distribution bar** (top-10 / 11–20 / 21–40 / rest) and **exit-slippage curve** ($100/$1k/$10k, constant-product model) in every dossier.
+- **Tape badge** — Accumulating / Distributing / Balanced from buy/sell *counts* (tape counts beat dollar volume, which wash trading fakes).
+- **Token comparison** — two tokens side by side: radar overlay + per-metric winner table.
+- **Ledger analytics** — graded-outcome bars per verdict and accuracy-by-verdict-type chart; WATCH is intentionally ungraded.
+
+`public/index.html` and the GitHub Pages build stay in sync via `node scripts/build-pages.mjs` (injects `docs/snapshot.json`).
 
 ## Accuracy dashboard
 
@@ -87,7 +102,7 @@ Solana is the subject and the hunting ground: every pool, token, holder and trad
 
 ## Interfaces
 
-- **Web console** (`npm start`): live patrol feed, click-through token dossiers with evidence + sources, decision ledger with accuracy.
+- **Web console** (`npm start`): market-context analytics, decision trace replay, patrol feed with mini radars + tape badges, dossiers with bubble map/radar/slippage curve, token comparison, ledger analytics.
 - **CLI patrol** (`npm run patrol:watch`): the autonomous loop.
 - **MCP server** (`npm run mcp`): `sentinel_scan`, `sentinel_verdict`, `sentinel_ledger` — other agents call Sentinel before trading.
 
@@ -136,12 +151,12 @@ data/ledger.json   decision ledger (created at runtime, gitignored)
 
 **Demo video (72s):** [docs/demo.mp4](docs/demo.mp4)
 
-![Sentinel hero](docs/screenshots/01-hero.png)
-![Patrol feed — live Punch/PENGUIN verdicts plus labeled demo snapshot](docs/screenshots/02-patrol-feed.png)
-![Token dossier — hard-reject honeypot](docs/screenshots/03-dossier-hard-reject.png)
-![Decision ledger and MCP tools](docs/screenshots/04-ledger-mcp.png)
+![Market context — verdict donut and risk histogram](docs/screenshots/01-hero.png)
+![Patrol feed — mini risk radars and tape badges](docs/screenshots/02-patrol-feed.png)
+![Token dossier — holder bubble map and risk radar](docs/screenshots/03-dossier-hard-reject.png)
+![Ledger analytics, comparison overlay and decision trace](docs/screenshots/04-ledger-mcp.png)
 
-_Cards rendered from real patrol verdict data (Punch CLEAR risk 6, PENGUIN WATCH risk 21, live 2026-12-12) and the labeled demo snapshot._
+_Cards rendered from real patrol verdict data (Punch CLEAR risk 6, PENGUIN WATCH risk 21, live 2026-12-12) and the labeled demo snapshot. The live console itself renders the same analytics interactively._
 
 ## Demo script (≤3 min)
 

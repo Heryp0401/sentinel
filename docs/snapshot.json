@@ -1,0 +1,2082 @@
+{
+ "live": {
+  "patrol": {
+   "mode": "live",
+   "snapshotLabel": "LIVE snapshot 2026-12-12",
+   "at": "2026-12-12T00:57:00.000Z",
+   "verdicts": [
+    {
+     "id": "live-20261212-PUNCH-SOL",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-PUNCH-SOL",
+     "name": "Punch / SOL",
+     "symbol": "PUNCH",
+     "dex": "solana",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 0.55,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.0005630630630630631,
+      "usd1000": 0.0056022408963585435,
+      "usd10000": 0.05333333333333334
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": 355000,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 16,
+      "gtScore": 84.3,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-PENGUIN-SOL",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-PENGUIN-SOL",
+     "name": "PENGUIN / SOL",
+     "symbol": "PENGUIN",
+     "dex": "solana",
+     "verdict": "WATCH",
+     "risk": 21,
+     "confidence": 0.55,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_HIGH",
+       "detail": "Top-10 holder concentration in high band",
+       "weight": 15
+      },
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-MOONCAT-WBTC",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-MOONCAT-WBTC",
+     "name": "MOONCAT / WBTC",
+     "symbol": "MOONCAT",
+     "dex": "solana",
+     "verdict": "WATCH",
+     "risk": 16,
+     "confidence": 0.36,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_ELEVATED",
+       "detail": "Top-10 holder concentration elevated",
+       "weight": 6
+      },
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is young",
+       "weight": 4
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-QEPE-WBTC",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-QEPE-WBTC",
+     "name": "QEPE / WBTC",
+     "symbol": "QEPE",
+     "dex": "solana",
+     "verdict": "CLEAR",
+     "risk": 12,
+     "confidence": 0.55,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_ELEVATED",
+       "detail": "Top-10 holder concentration elevated",
+       "weight": 6
+      },
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-TWO-SOL",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-TWO-SOL",
+     "name": "TWO / SOL",
+     "symbol": "TWO",
+     "dex": "solana",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 0.55,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-CALYPSO-ANT",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-CALYPSO-ANT",
+     "name": "CALYPSO / ANT",
+     "symbol": "CALYPSO",
+     "dex": "solana",
+     "verdict": "CLEAR",
+     "risk": 10,
+     "confidence": 0.36,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is young",
+       "weight": 4
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-PUNCH-STONK",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-PUNCH-STONK",
+     "name": "PUNCH / STONK",
+     "symbol": "PUNCH",
+     "dex": "solana",
+     "verdict": "WATCH",
+     "risk": 25,
+     "confidence": 0.36,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_HIGH",
+       "detail": "Top-10 holder concentration in high band",
+       "weight": 15
+      },
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is young",
+       "weight": 4
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-LDR-SOL",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-LDR-SOL",
+     "name": "LDR / SOL",
+     "symbol": "LDR",
+     "dex": "solana",
+     "verdict": "CLEAR",
+     "risk": 12,
+     "confidence": 0.55,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_ELEVATED",
+       "detail": "Top-10 holder concentration elevated",
+       "weight": 6
+      },
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "live-20261212-SI-NVDAx",
+     "at": "2026-12-12T00:57:00.000Z",
+     "mode": "live",
+     "mint": "LIVE-SI-NVDAx",
+     "name": "SI / NVDAx",
+     "symbol": "SI",
+     "dex": "solana",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 0.36,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": null,
+      "usd1000": null,
+      "usd10000": null
+     },
+     "evidence": {
+      "priceUsd": null,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "lpStatus": "unknown",
+      "sources": [
+       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+      ]
+     },
+     "sources": [
+      "coingecko:onchain/networks/solana/trending_pools",
+      "coingecko:onchain/networks/solana/tokens/{mint}/info"
+     ],
+     "outcomes": {}
+    }
+   ]
+  },
+  "note": "Live patrol fetched 2026-12-12 via CoinGecko Analyst API (trending Solana pools + token info). Fields not fetched in that patrol are shown as —, never invented."
+ },
+ "snap": {
+  "patrol": {
+   "mode": "demo",
+   "at": "2026-12-12T00:56:54.428Z",
+   "verdicts": [
+    {
+     "id": "1797037014427-DemoAvoi",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoAvoid5555555555555555555555555555555555",
+     "name": "SafeMoonSol",
+     "symbol": "SAFESOL",
+     "dex": "pumpswap",
+     "verdict": "AVOID",
+     "risk": 100,
+     "confidence": 1,
+     "hardRejects": [
+      "FREEZE_AUTHORITY_LIVE"
+     ],
+     "flags": [
+      {
+       "code": "FREEZE_AUTHORITY_LIVE",
+       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "weight": 50
+      },
+      {
+       "code": "MINT_AUTHORITY_LIVE",
+       "detail": "Creator can still mint new supply and dilute holders",
+       "weight": 25
+      },
+      {
+       "code": "HOLDER_CONCENTRATION_EXTREME",
+       "detail": "Top 10 holders own 71.6%",
+       "weight": 20
+      },
+      {
+       "code": "TOP1_WHALE",
+       "detail": "Single wallet holds 31.2% of supply",
+       "weight": 15
+      },
+      {
+       "code": "HHI_VERY_HIGH",
+       "detail": "Holder HHI 0.284 — supply dominated by few wallets",
+       "weight": 12
+      },
+      {
+       "code": "NAKAMOTO_LOW",
+       "detail": "Only 2 wallet(s) needed to control >50% of supply",
+       "weight": 10
+      },
+      {
+       "code": "SHALLOW_LIQUIDITY",
+       "detail": "Selling $1k loses ~17% to slippage",
+       "weight": 8
+      },
+      {
+       "code": "LP_DEPLOYER_HELD",
+       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "weight": 20
+      },
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 6.8% of market cap",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is 3.0h old",
+       "weight": 4
+      },
+      {
+       "code": "WASH_VOLUME_SUSPECT",
+       "detail": "24h volume is 6.8x market cap",
+       "weight": 10
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 100.0x pool liquidity — manufactured flow",
+       "weight": 12
+      },
+      {
+       "code": "UNIQUE_TRADERS_VERY_LOW",
+       "detail": "Unique-trader ratio 0.12 — same wallets round-tripping",
+       "weight": 12
+      },
+      {
+       "code": "BUNDLE_CLUSTER",
+       "detail": "7 wallets bought in the same slot — coordinated bundle",
+       "weight": 20
+      },
+      {
+       "code": "LOW_GT_SCORE",
+       "detail": "GT Score 21",
+       "weight": 10
+      },
+      {
+       "code": "HOLDERS_LEAVING",
+       "detail": "Holders -28% in 7d",
+       "weight": 8
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.02,
+      "usd1000": 0.1694915254237288,
+      "usd10000": 0.6711409395973155
+     },
+     "evidence": {
+      "priceUsd": 0.000018,
+      "marketCapUsd": 145000,
+      "reserveUsd": 9800,
+      "volume24hUsd": 980000,
+      "buys24h": 410,
+      "sells24h": 760,
+      "mintAuthority": "DemoCreatorWallet55555555555555555555555",
+      "freezeAuthority": "DemoCreatorWallet55555555555555555555555",
+      "top10HolderPct": 71.6,
+      "gtScore": 21,
+      "holderCount": 388,
+      "holderChange7dPct": -28,
+      "poolAgeHours": 3,
+      "lpStatus": "deployer_held",
+      "top1HolderPct": 31.2,
+      "hhi": 0.284,
+      "nakamoto": 2,
+      "uniqueTraderRatio": 0.12,
+      "sameSlotBuyCluster": 7,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoAvoi",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoAvoid6666666666666666666666666666666666",
+     "name": "ElonCatAI",
+     "symbol": "ECAI",
+     "dex": "meteora",
+     "verdict": "AVOID",
+     "risk": 100,
+     "confidence": 1,
+     "hardRejects": [
+      "MINT_AUTHORITY_COMPOUND"
+     ],
+     "flags": [
+      {
+       "code": "MINT_AUTHORITY_LIVE",
+       "detail": "Creator can still mint new supply and dilute holders",
+       "weight": 25
+      },
+      {
+       "code": "HOLDER_CONCENTRATION_EXTREME",
+       "detail": "Top 10 holders own 63.2%",
+       "weight": 20
+      },
+      {
+       "code": "TOP1_WHALE",
+       "detail": "Single wallet holds 22.7% of supply",
+       "weight": 15
+      },
+      {
+       "code": "HHI_HIGH",
+       "detail": "Holder HHI 0.193",
+       "weight": 6
+      },
+      {
+       "code": "NAKAMOTO_LOW",
+       "detail": "Only 3 wallet(s) needed to control >50% of supply",
+       "weight": 10
+      },
+      {
+       "code": "LP_DEPLOYER_HELD",
+       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "weight": 20
+      },
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 4.2% of market cap",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is 6.0h old",
+       "weight": 4
+      },
+      {
+       "code": "WASH_VOLUME_SUSPECT",
+       "detail": "24h volume is 5.0x market cap",
+       "weight": 10
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 118.2x pool liquidity — manufactured flow",
+       "weight": 12
+      },
+      {
+       "code": "UNIQUE_TRADERS_LOW",
+       "detail": "Unique-trader ratio 0.18 — wash-trading signature",
+       "weight": 8
+      },
+      {
+       "code": "BUNDLE_CLUSTER",
+       "detail": "5 wallets bought in the same slot — coordinated bundle",
+       "weight": 20
+      },
+      {
+       "code": "LOW_GT_SCORE",
+       "detail": "GT Score 29",
+       "weight": 10
+      },
+      {
+       "code": "MINT_AUTHORITY_COMPOUND",
+       "detail": "Live mint authority combined with other major risk flags",
+       "weight": 0
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.009009009009009009,
+      "usd1000": 0.08333333333333333,
+      "usd10000": 0.47619047619047616
+     },
+     "evidence": {
+      "priceUsd": 0.00027,
+      "marketCapUsd": 520000,
+      "reserveUsd": 22000,
+      "volume24hUsd": 2600000,
+      "buys24h": 1300,
+      "sells24h": 2100,
+      "mintAuthority": "DemoCreatorWallet66666666666666666666666",
+      "freezeAuthority": null,
+      "top10HolderPct": 63.2,
+      "gtScore": 29,
+      "holderCount": 1210,
+      "holderChange7dPct": -12.5,
+      "poolAgeHours": 6,
+      "lpStatus": "deployer_held",
+      "top1HolderPct": 22.7,
+      "hhi": 0.193,
+      "nakamoto": 3,
+      "uniqueTraderRatio": 0.18,
+      "sameSlotBuyCluster": 5,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoHone",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoHoneypot999999999999999999999999999999",
+     "name": "YieldVault Pro",
+     "symbol": "YVAULT",
+     "dex": "raydium",
+     "verdict": "AVOID",
+     "risk": 100,
+     "confidence": 1,
+     "hardRejects": [
+      "PERMANENT_DELEGATE",
+      "TRANSFER_FEE_CONFISCATORY"
+     ],
+     "flags": [
+      {
+       "code": "PERMANENT_DELEGATE",
+       "detail": "Permanent delegate can move/burn tokens from any holder account",
+       "weight": 50
+      },
+      {
+       "code": "TRANSFER_FEE_CONFISCATORY",
+       "detail": "Transfer fee 12% on every move",
+       "weight": 50
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00027770063871146905,
+      "usd1000": 0.002770083102493075,
+      "usd10000": 0.02702702702702703
+     },
+     "evidence": {
+      "priceUsd": 0.88,
+      "marketCapUsd": 6400000,
+      "reserveUsd": 720000,
+      "volume24hUsd": 910000,
+      "buys24h": 820,
+      "sells24h": 140,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 16.9,
+      "gtScore": 74,
+      "holderCount": 9200,
+      "holderChange7dPct": 5.4,
+      "poolAgeHours": 336,
+      "lpStatus": "long_lock",
+      "top1HolderPct": 5,
+      "hhi": 0.017,
+      "nakamoto": 21,
+      "uniqueTraderRatio": 0.62,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": "DemoDelegateWallet99999999999999999999",
+      "transferFeePct": 12
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoWatc",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoWatch4444444444444444444444444444444444",
+     "name": "TurboShrimp",
+     "symbol": "SHRIMP",
+     "dex": "raydium",
+     "verdict": "AVOID",
+     "risk": 69,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_HIGH",
+       "detail": "Top 10 holders own 44.1%",
+       "weight": 15
+      },
+      {
+       "code": "TOP1_ELEVATED",
+       "detail": "Single wallet holds 14.6% of supply",
+       "weight": 8
+      },
+      {
+       "code": "LP_SHORT_LOCK",
+       "detail": "LP locked only short-term — protection expires soon",
+       "weight": 10
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is 9.0h old",
+       "weight": 4
+      },
+      {
+       "code": "VOLUME_ELEVATED",
+       "detail": "24h volume is 2.3x market cap",
+       "weight": 5
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 17.6x pool liquidity — manufactured flow",
+       "weight": 12
+      },
+      {
+       "code": "BUNDLE_SUSPECT",
+       "detail": "3 wallets bought in the same slot",
+       "weight": 15
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.0048543689320388345,
+      "usd1000": 0.046511627906976744,
+      "usd10000": 0.32786885245901637
+     },
+     "evidence": {
+      "priceUsd": 0.000091,
+      "marketCapUsd": 310000,
+      "reserveUsd": 41000,
+      "volume24hUsd": 720000,
+      "buys24h": 980,
+      "sells24h": 1010,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 44.1,
+      "gtScore": 47,
+      "holderCount": 940,
+      "holderChange7dPct": 42,
+      "poolAgeHours": 9,
+      "lpStatus": "short_lock",
+      "top1HolderPct": 14.6,
+      "hhi": 0.098,
+      "nakamoto": 6,
+      "uniqueTraderRatio": 0.31,
+      "sameSlotBuyCluster": 3,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoWatc",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoWatch7777777777777777777777777777777777",
+     "name": "Cactus Finance",
+     "symbol": "CACT",
+     "dex": "orca",
+     "verdict": "AVOID",
+     "risk": 56,
+     "confidence": 1,
+     "hardRejects": [
+      "FREEZE_AUTHORITY_LIVE"
+     ],
+     "flags": [
+      {
+       "code": "FREEZE_AUTHORITY_LIVE",
+       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "weight": 50
+      },
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 7.2% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.0009514747859181732,
+      "usd1000": 0.009433962264150943,
+      "usd10000": 0.08695652173913043
+     },
+     "evidence": {
+      "priceUsd": 0.067,
+      "marketCapUsd": 2900000,
+      "reserveUsd": 210000,
+      "volume24hUsd": 380000,
+      "buys24h": 210,
+      "sells24h": 260,
+      "mintAuthority": null,
+      "freezeAuthority": "DemoOpsWallet777777777777777777777777777",
+      "top10HolderPct": 24.9,
+      "gtScore": 61,
+      "holderCount": 5400,
+      "holderChange7dPct": -6.1,
+      "poolAgeHours": 528,
+      "lpStatus": "long_lock",
+      "top1HolderPct": 6.2,
+      "hhi": 0.021,
+      "nakamoto": 18,
+      "uniqueTraderRatio": 0.58,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014428-DemoNewb",
+     "at": "2026-12-12T00:56:54.428Z",
+     "mode": "demo",
+     "mint": "DemoNewbornAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "name": "JustLaunched",
+     "symbol": "JUST",
+     "dex": "pumpswap",
+     "verdict": "WATCH",
+     "risk": 29,
+     "confidence": 0.09,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      },
+      {
+       "code": "POOL_NEWBORN",
+       "detail": "Pool is 12 min old — fraud pools often die within the hour",
+       "weight": 8
+      },
+      {
+       "code": "INSUFFICIENT_DATA",
+       "detail": "Core inputs missing (reserveUsd, top10HolderPct, gtScore) — unknown is not safe",
+       "weight": 15
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 1,
+      "usd1000": 1,
+      "usd10000": 1
+     },
+     "evidence": {
+      "priceUsd": 0.0000031,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "holderChange7dPct": null,
+      "poolAgeHours": 0.2,
+      "lpStatus": "unknown",
+      "top1HolderPct": null,
+      "hhi": null,
+      "nakamoto": null,
+      "uniqueTraderRatio": null,
+      "sameSlotBuyCluster": null,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoWatc",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoWatch3333333333333333333333333333333333",
+     "name": "MoonFerret",
+     "symbol": "FERRET",
+     "dex": "pumpswap",
+     "verdict": "WATCH",
+     "risk": 23,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_ELEVATED",
+       "detail": "Top 10 holders own 38.5%",
+       "weight": 6
+      },
+      {
+       "code": "VOLUME_ELEVATED",
+       "detail": "24h volume is 2.3x market cap",
+       "weight": 5
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 19.8x pool liquidity — manufactured flow",
+       "weight": 12
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.002079002079002079,
+      "usd1000": 0.02040816326530612,
+      "usd10000": 0.1724137931034483
+     },
+     "evidence": {
+      "priceUsd": 0.00042,
+      "marketCapUsd": 840000,
+      "reserveUsd": 96000,
+      "volume24hUsd": 1900000,
+      "buys24h": 2400,
+      "sells24h": 2210,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 38.5,
+      "gtScore": 52,
+      "holderCount": 3100,
+      "holderChange7dPct": 18.2,
+      "poolAgeHours": 31,
+      "lpStatus": "burned",
+      "top1HolderPct": 9.8,
+      "hhi": 0.061,
+      "nakamoto": 9,
+      "uniqueTraderRatio": 0.44,
+      "sameSlotBuyCluster": 2,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoClea",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoClear1111111111111111111111111111111111",
+     "name": "Harbor Protocol",
+     "symbol": "HARBOR",
+     "dex": "raydium",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 5.0% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00008332638946754438,
+      "usd1000": 0.0008326394671107411,
+      "usd10000": 0.008264462809917356
+     },
+     "evidence": {
+      "priceUsd": 1.84,
+      "marketCapUsd": 48000000,
+      "reserveUsd": 2400000,
+      "volume24hUsd": 4900000,
+      "buys24h": 1820,
+      "sells24h": 1690,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 11.8,
+      "gtScore": 88,
+      "holderCount": 41200,
+      "holderChange7dPct": 3.9,
+      "poolAgeHours": 4320,
+      "lpStatus": "burned",
+      "top1HolderPct": 3.1,
+      "hhi": 0.008,
+      "nakamoto": 38,
+      "uniqueTraderRatio": 0.71,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoClea",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoClear2222222222222222222222222222222222",
+     "name": "Solstice Index",
+     "symbol": "SOLX",
+     "dex": "orca",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 7.1% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00022466861379465288,
+      "usd1000": 0.002242152466367713,
+      "usd10000": 0.02197802197802198
+     },
+     "evidence": {
+      "priceUsd": 0.412,
+      "marketCapUsd": 12600000,
+      "reserveUsd": 890000,
+      "volume24hUsd": 1150000,
+      "buys24h": 640,
+      "sells24h": 590,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 17.4,
+      "gtScore": 79,
+      "holderCount": 12800,
+      "holderChange7dPct": 1.6,
+      "poolAgeHours": 2280,
+      "lpStatus": "long_lock",
+      "top1HolderPct": 4.4,
+      "hhi": 0.014,
+      "nakamoto": 24,
+      "uniqueTraderRatio": 0.66,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoClea",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoClear8888888888888888888888888888888888",
+     "name": "Driftwood DAO",
+     "symbol": "DRIFTW",
+     "dex": "raydium",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 5.6% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00003921414846476609,
+      "usd1000": 0.0003920031360250882,
+      "usd10000": 0.00390625
+     },
+     "evidence": {
+      "priceUsd": 3.27,
+      "marketCapUsd": 91000000,
+      "reserveUsd": 5100000,
+      "volume24hUsd": 6800000,
+      "buys24h": 980,
+      "sells24h": 940,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 14.2,
+      "gtScore": 91,
+      "holderCount": 68900,
+      "holderChange7dPct": 2.2,
+      "poolAgeHours": 5760,
+      "lpStatus": "burned",
+      "top1HolderPct": 2.6,
+      "hhi": 0.006,
+      "nakamoto": 44,
+      "uniqueTraderRatio": 0.74,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    }
+   ]
+  },
+  "ledger": {
+   "entries": [
+    {
+     "id": "1797037014427-DemoClea",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoClear8888888888888888888888888888888888",
+     "name": "Driftwood DAO",
+     "symbol": "DRIFTW",
+     "dex": "raydium",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 5.6% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00003921414846476609,
+      "usd1000": 0.0003920031360250882,
+      "usd10000": 0.00390625
+     },
+     "evidence": {
+      "priceUsd": 3.27,
+      "marketCapUsd": 91000000,
+      "reserveUsd": 5100000,
+      "volume24hUsd": 6800000,
+      "buys24h": 980,
+      "sells24h": 940,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 14.2,
+      "gtScore": 91,
+      "holderCount": 68900,
+      "holderChange7dPct": 2.2,
+      "poolAgeHours": 5760,
+      "lpStatus": "burned",
+      "top1HolderPct": 2.6,
+      "hhi": 0.006,
+      "nakamoto": 44,
+      "uniqueTraderRatio": 0.74,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoClea",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoClear2222222222222222222222222222222222",
+     "name": "Solstice Index",
+     "symbol": "SOLX",
+     "dex": "orca",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 7.1% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00022466861379465288,
+      "usd1000": 0.002242152466367713,
+      "usd10000": 0.02197802197802198
+     },
+     "evidence": {
+      "priceUsd": 0.412,
+      "marketCapUsd": 12600000,
+      "reserveUsd": 890000,
+      "volume24hUsd": 1150000,
+      "buys24h": 640,
+      "sells24h": 590,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 17.4,
+      "gtScore": 79,
+      "holderCount": 12800,
+      "holderChange7dPct": 1.6,
+      "poolAgeHours": 2280,
+      "lpStatus": "long_lock",
+      "top1HolderPct": 4.4,
+      "hhi": 0.014,
+      "nakamoto": 24,
+      "uniqueTraderRatio": 0.66,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoClea",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoClear1111111111111111111111111111111111",
+     "name": "Harbor Protocol",
+     "symbol": "HARBOR",
+     "dex": "raydium",
+     "verdict": "CLEAR",
+     "risk": 6,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 5.0% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00008332638946754438,
+      "usd1000": 0.0008326394671107411,
+      "usd10000": 0.008264462809917356
+     },
+     "evidence": {
+      "priceUsd": 1.84,
+      "marketCapUsd": 48000000,
+      "reserveUsd": 2400000,
+      "volume24hUsd": 4900000,
+      "buys24h": 1820,
+      "sells24h": 1690,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 11.8,
+      "gtScore": 88,
+      "holderCount": 41200,
+      "holderChange7dPct": 3.9,
+      "poolAgeHours": 4320,
+      "lpStatus": "burned",
+      "top1HolderPct": 3.1,
+      "hhi": 0.008,
+      "nakamoto": 38,
+      "uniqueTraderRatio": 0.71,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoWatc",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoWatch3333333333333333333333333333333333",
+     "name": "MoonFerret",
+     "symbol": "FERRET",
+     "dex": "pumpswap",
+     "verdict": "WATCH",
+     "risk": 23,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_ELEVATED",
+       "detail": "Top 10 holders own 38.5%",
+       "weight": 6
+      },
+      {
+       "code": "VOLUME_ELEVATED",
+       "detail": "24h volume is 2.3x market cap",
+       "weight": 5
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 19.8x pool liquidity — manufactured flow",
+       "weight": 12
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.002079002079002079,
+      "usd1000": 0.02040816326530612,
+      "usd10000": 0.1724137931034483
+     },
+     "evidence": {
+      "priceUsd": 0.00042,
+      "marketCapUsd": 840000,
+      "reserveUsd": 96000,
+      "volume24hUsd": 1900000,
+      "buys24h": 2400,
+      "sells24h": 2210,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 38.5,
+      "gtScore": 52,
+      "holderCount": 3100,
+      "holderChange7dPct": 18.2,
+      "poolAgeHours": 31,
+      "lpStatus": "burned",
+      "top1HolderPct": 9.8,
+      "hhi": 0.061,
+      "nakamoto": 9,
+      "uniqueTraderRatio": 0.44,
+      "sameSlotBuyCluster": 2,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014428-DemoNewb",
+     "at": "2026-12-12T00:56:54.428Z",
+     "mode": "demo",
+     "mint": "DemoNewbornAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+     "name": "JustLaunched",
+     "symbol": "JUST",
+     "dex": "pumpswap",
+     "verdict": "WATCH",
+     "risk": 29,
+     "confidence": 0.09,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "LP_UNKNOWN",
+       "detail": "LP lock/burn status unverified",
+       "weight": 6
+      },
+      {
+       "code": "POOL_NEWBORN",
+       "detail": "Pool is 12 min old — fraud pools often die within the hour",
+       "weight": 8
+      },
+      {
+       "code": "INSUFFICIENT_DATA",
+       "detail": "Core inputs missing (reserveUsd, top10HolderPct, gtScore) — unknown is not safe",
+       "weight": 15
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 1,
+      "usd1000": 1,
+      "usd10000": 1
+     },
+     "evidence": {
+      "priceUsd": 0.0000031,
+      "marketCapUsd": null,
+      "reserveUsd": null,
+      "volume24hUsd": null,
+      "buys24h": null,
+      "sells24h": null,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": null,
+      "gtScore": null,
+      "holderCount": null,
+      "holderChange7dPct": null,
+      "poolAgeHours": 0.2,
+      "lpStatus": "unknown",
+      "top1HolderPct": null,
+      "hhi": null,
+      "nakamoto": null,
+      "uniqueTraderRatio": null,
+      "sameSlotBuyCluster": null,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoWatc",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoWatch7777777777777777777777777777777777",
+     "name": "Cactus Finance",
+     "symbol": "CACT",
+     "dex": "orca",
+     "verdict": "AVOID",
+     "risk": 56,
+     "confidence": 1,
+     "hardRejects": [
+      "FREEZE_AUTHORITY_LIVE"
+     ],
+     "flags": [
+      {
+       "code": "FREEZE_AUTHORITY_LIVE",
+       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "weight": 50
+      },
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 7.2% of market cap",
+       "weight": 6
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.0009514747859181732,
+      "usd1000": 0.009433962264150943,
+      "usd10000": 0.08695652173913043
+     },
+     "evidence": {
+      "priceUsd": 0.067,
+      "marketCapUsd": 2900000,
+      "reserveUsd": 210000,
+      "volume24hUsd": 380000,
+      "buys24h": 210,
+      "sells24h": 260,
+      "mintAuthority": null,
+      "freezeAuthority": "DemoOpsWallet777777777777777777777777777",
+      "top10HolderPct": 24.9,
+      "gtScore": 61,
+      "holderCount": 5400,
+      "holderChange7dPct": -6.1,
+      "poolAgeHours": 528,
+      "lpStatus": "long_lock",
+      "top1HolderPct": 6.2,
+      "hhi": 0.021,
+      "nakamoto": 18,
+      "uniqueTraderRatio": 0.58,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoWatc",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoWatch4444444444444444444444444444444444",
+     "name": "TurboShrimp",
+     "symbol": "SHRIMP",
+     "dex": "raydium",
+     "verdict": "AVOID",
+     "risk": 69,
+     "confidence": 1,
+     "hardRejects": [],
+     "flags": [
+      {
+       "code": "HOLDER_CONCENTRATION_HIGH",
+       "detail": "Top 10 holders own 44.1%",
+       "weight": 15
+      },
+      {
+       "code": "TOP1_ELEVATED",
+       "detail": "Single wallet holds 14.6% of supply",
+       "weight": 8
+      },
+      {
+       "code": "LP_SHORT_LOCK",
+       "detail": "LP locked only short-term — protection expires soon",
+       "weight": 10
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is 9.0h old",
+       "weight": 4
+      },
+      {
+       "code": "VOLUME_ELEVATED",
+       "detail": "24h volume is 2.3x market cap",
+       "weight": 5
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 17.6x pool liquidity — manufactured flow",
+       "weight": 12
+      },
+      {
+       "code": "BUNDLE_SUSPECT",
+       "detail": "3 wallets bought in the same slot",
+       "weight": 15
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.0048543689320388345,
+      "usd1000": 0.046511627906976744,
+      "usd10000": 0.32786885245901637
+     },
+     "evidence": {
+      "priceUsd": 0.000091,
+      "marketCapUsd": 310000,
+      "reserveUsd": 41000,
+      "volume24hUsd": 720000,
+      "buys24h": 980,
+      "sells24h": 1010,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 44.1,
+      "gtScore": 47,
+      "holderCount": 940,
+      "holderChange7dPct": 42,
+      "poolAgeHours": 9,
+      "lpStatus": "short_lock",
+      "top1HolderPct": 14.6,
+      "hhi": 0.098,
+      "nakamoto": 6,
+      "uniqueTraderRatio": 0.31,
+      "sameSlotBuyCluster": 3,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoHone",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoHoneypot999999999999999999999999999999",
+     "name": "YieldVault Pro",
+     "symbol": "YVAULT",
+     "dex": "raydium",
+     "verdict": "AVOID",
+     "risk": 100,
+     "confidence": 1,
+     "hardRejects": [
+      "PERMANENT_DELEGATE",
+      "TRANSFER_FEE_CONFISCATORY"
+     ],
+     "flags": [
+      {
+       "code": "PERMANENT_DELEGATE",
+       "detail": "Permanent delegate can move/burn tokens from any holder account",
+       "weight": 50
+      },
+      {
+       "code": "TRANSFER_FEE_CONFISCATORY",
+       "detail": "Transfer fee 12% on every move",
+       "weight": 50
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.00027770063871146905,
+      "usd1000": 0.002770083102493075,
+      "usd10000": 0.02702702702702703
+     },
+     "evidence": {
+      "priceUsd": 0.88,
+      "marketCapUsd": 6400000,
+      "reserveUsd": 720000,
+      "volume24hUsd": 910000,
+      "buys24h": 820,
+      "sells24h": 140,
+      "mintAuthority": null,
+      "freezeAuthority": null,
+      "top10HolderPct": 16.9,
+      "gtScore": 74,
+      "holderCount": 9200,
+      "holderChange7dPct": 5.4,
+      "poolAgeHours": 336,
+      "lpStatus": "long_lock",
+      "top1HolderPct": 5,
+      "hhi": 0.017,
+      "nakamoto": 21,
+      "uniqueTraderRatio": 0.62,
+      "sameSlotBuyCluster": 1,
+      "permanentDelegate": "DemoDelegateWallet99999999999999999999",
+      "transferFeePct": 12
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoAvoi",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoAvoid6666666666666666666666666666666666",
+     "name": "ElonCatAI",
+     "symbol": "ECAI",
+     "dex": "meteora",
+     "verdict": "AVOID",
+     "risk": 100,
+     "confidence": 1,
+     "hardRejects": [
+      "MINT_AUTHORITY_COMPOUND"
+     ],
+     "flags": [
+      {
+       "code": "MINT_AUTHORITY_LIVE",
+       "detail": "Creator can still mint new supply and dilute holders",
+       "weight": 25
+      },
+      {
+       "code": "HOLDER_CONCENTRATION_EXTREME",
+       "detail": "Top 10 holders own 63.2%",
+       "weight": 20
+      },
+      {
+       "code": "TOP1_WHALE",
+       "detail": "Single wallet holds 22.7% of supply",
+       "weight": 15
+      },
+      {
+       "code": "HHI_HIGH",
+       "detail": "Holder HHI 0.193",
+       "weight": 6
+      },
+      {
+       "code": "NAKAMOTO_LOW",
+       "detail": "Only 3 wallet(s) needed to control >50% of supply",
+       "weight": 10
+      },
+      {
+       "code": "LP_DEPLOYER_HELD",
+       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "weight": 20
+      },
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 4.2% of market cap",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is 6.0h old",
+       "weight": 4
+      },
+      {
+       "code": "WASH_VOLUME_SUSPECT",
+       "detail": "24h volume is 5.0x market cap",
+       "weight": 10
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 118.2x pool liquidity — manufactured flow",
+       "weight": 12
+      },
+      {
+       "code": "UNIQUE_TRADERS_LOW",
+       "detail": "Unique-trader ratio 0.18 — wash-trading signature",
+       "weight": 8
+      },
+      {
+       "code": "BUNDLE_CLUSTER",
+       "detail": "5 wallets bought in the same slot — coordinated bundle",
+       "weight": 20
+      },
+      {
+       "code": "LOW_GT_SCORE",
+       "detail": "GT Score 29",
+       "weight": 10
+      },
+      {
+       "code": "MINT_AUTHORITY_COMPOUND",
+       "detail": "Live mint authority combined with other major risk flags",
+       "weight": 0
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.009009009009009009,
+      "usd1000": 0.08333333333333333,
+      "usd10000": 0.47619047619047616
+     },
+     "evidence": {
+      "priceUsd": 0.00027,
+      "marketCapUsd": 520000,
+      "reserveUsd": 22000,
+      "volume24hUsd": 2600000,
+      "buys24h": 1300,
+      "sells24h": 2100,
+      "mintAuthority": "DemoCreatorWallet66666666666666666666666",
+      "freezeAuthority": null,
+      "top10HolderPct": 63.2,
+      "gtScore": 29,
+      "holderCount": 1210,
+      "holderChange7dPct": -12.5,
+      "poolAgeHours": 6,
+      "lpStatus": "deployer_held",
+      "top1HolderPct": 22.7,
+      "hhi": 0.193,
+      "nakamoto": 3,
+      "uniqueTraderRatio": 0.18,
+      "sameSlotBuyCluster": 5,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "1797037014427-DemoAvoi",
+     "at": "2026-12-12T00:56:54.427Z",
+     "mode": "demo",
+     "mint": "DemoAvoid5555555555555555555555555555555555",
+     "name": "SafeMoonSol",
+     "symbol": "SAFESOL",
+     "dex": "pumpswap",
+     "verdict": "AVOID",
+     "risk": 100,
+     "confidence": 1,
+     "hardRejects": [
+      "FREEZE_AUTHORITY_LIVE"
+     ],
+     "flags": [
+      {
+       "code": "FREEZE_AUTHORITY_LIVE",
+       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "weight": 50
+      },
+      {
+       "code": "MINT_AUTHORITY_LIVE",
+       "detail": "Creator can still mint new supply and dilute holders",
+       "weight": 25
+      },
+      {
+       "code": "HOLDER_CONCENTRATION_EXTREME",
+       "detail": "Top 10 holders own 71.6%",
+       "weight": 20
+      },
+      {
+       "code": "TOP1_WHALE",
+       "detail": "Single wallet holds 31.2% of supply",
+       "weight": 15
+      },
+      {
+       "code": "HHI_VERY_HIGH",
+       "detail": "Holder HHI 0.284 — supply dominated by few wallets",
+       "weight": 12
+      },
+      {
+       "code": "NAKAMOTO_LOW",
+       "detail": "Only 2 wallet(s) needed to control >50% of supply",
+       "weight": 10
+      },
+      {
+       "code": "SHALLOW_LIQUIDITY",
+       "detail": "Selling $1k loses ~17% to slippage",
+       "weight": 8
+      },
+      {
+       "code": "LP_DEPLOYER_HELD",
+       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "weight": 20
+      },
+      {
+       "code": "LIQ_MCAP_THIN",
+       "detail": "Liquidity is 6.8% of market cap",
+       "weight": 6
+      },
+      {
+       "code": "POOL_YOUNG",
+       "detail": "Pool is 3.0h old",
+       "weight": 4
+      },
+      {
+       "code": "WASH_VOLUME_SUSPECT",
+       "detail": "24h volume is 6.8x market cap",
+       "weight": 10
+      },
+      {
+       "code": "VOL_LIQ_MANUFACTURED",
+       "detail": "24h volume is 100.0x pool liquidity — manufactured flow",
+       "weight": 12
+      },
+      {
+       "code": "UNIQUE_TRADERS_VERY_LOW",
+       "detail": "Unique-trader ratio 0.12 — same wallets round-tripping",
+       "weight": 12
+      },
+      {
+       "code": "BUNDLE_CLUSTER",
+       "detail": "7 wallets bought in the same slot — coordinated bundle",
+       "weight": 20
+      },
+      {
+       "code": "LOW_GT_SCORE",
+       "detail": "GT Score 21",
+       "weight": 10
+      },
+      {
+       "code": "HOLDERS_LEAVING",
+       "detail": "Holders -28% in 7d",
+       "weight": 8
+      }
+     ],
+     "exitSlippage": {
+      "usd100": 0.02,
+      "usd1000": 0.1694915254237288,
+      "usd10000": 0.6711409395973155
+     },
+     "evidence": {
+      "priceUsd": 0.000018,
+      "marketCapUsd": 145000,
+      "reserveUsd": 9800,
+      "volume24hUsd": 980000,
+      "buys24h": 410,
+      "sells24h": 760,
+      "mintAuthority": "DemoCreatorWallet55555555555555555555555",
+      "freezeAuthority": "DemoCreatorWallet55555555555555555555555",
+      "top10HolderPct": 71.6,
+      "gtScore": 21,
+      "holderCount": 388,
+      "holderChange7dPct": -28,
+      "poolAgeHours": 3,
+      "lpStatus": "deployer_held",
+      "top1HolderPct": 31.2,
+      "hhi": 0.284,
+      "nakamoto": 2,
+      "uniqueTraderRatio": 0.12,
+      "sameSlotBuyCluster": 7,
+      "permanentDelegate": null,
+      "transferFeePct": null
+     },
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {}
+    },
+    {
+     "id": "demo-seed-4",
+     "at": "2026-12-11T02:56:54.423Z",
+     "mode": "demo",
+     "mint": "DemoWatch3333333333333333333333333333333333",
+     "name": "MoonFerret",
+     "symbol": "FERRET",
+     "verdict": "WATCH",
+     "risk": 21,
+     "flags": [],
+     "evidence": {},
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {
+      "h24": {
+       "at": "2026-12-12T02:56:54.423Z",
+       "priceChangePct": 18.9,
+       "liquidityChangePct": 9.4,
+       "correct": null,
+       "simulated": true
+      }
+     }
+    },
+    {
+     "id": "demo-seed-3",
+     "at": "2026-12-11T01:56:54.423Z",
+     "mode": "demo",
+     "mint": "DemoClear8888888888888888888888888888888888",
+     "name": "Driftwood DAO",
+     "symbol": "DRIFTW",
+     "verdict": "CLEAR",
+     "risk": 0,
+     "flags": [],
+     "evidence": {},
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {
+      "h24": {
+       "at": "2026-12-12T01:56:54.423Z",
+       "priceChangePct": -3.2,
+       "liquidityChangePct": 0.8,
+       "correct": true,
+       "simulated": true
+      }
+     }
+    },
+    {
+     "id": "demo-seed-2",
+     "at": "2026-12-11T00:56:54.423Z",
+     "mode": "demo",
+     "mint": "DemoClear1111111111111111111111111111111111",
+     "name": "Harbor Protocol",
+     "symbol": "HARBOR",
+     "verdict": "CLEAR",
+     "risk": 0,
+     "flags": [],
+     "evidence": {},
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {
+      "h24": {
+       "at": "2026-12-12T00:56:54.423Z",
+       "priceChangePct": 4.6,
+       "liquidityChangePct": 2.1,
+       "correct": true,
+       "simulated": true
+      }
+     }
+    },
+    {
+     "id": "demo-seed-1",
+     "at": "2026-12-10T23:56:54.423Z",
+     "mode": "demo",
+     "mint": "DemoAvoid6666666666666666666666666666666666",
+     "name": "ElonCatAI",
+     "symbol": "ECAI",
+     "verdict": "AVOID",
+     "risk": 78,
+     "flags": [],
+     "evidence": {},
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {
+      "h24": {
+       "at": "2026-12-11T23:56:54.423Z",
+       "priceChangePct": -44.8,
+       "liquidityChangePct": -52.1,
+       "correct": true,
+       "simulated": true
+      }
+     }
+    },
+    {
+     "id": "demo-seed-0",
+     "at": "2026-12-10T22:56:54.423Z",
+     "mode": "demo",
+     "mint": "DemoAvoid5555555555555555555555555555555555",
+     "name": "SafeMoonSol",
+     "symbol": "SAFESOL",
+     "verdict": "AVOID",
+     "risk": 100,
+     "flags": [],
+     "evidence": {},
+     "sources": [
+      "demo-fixture"
+     ],
+     "outcomes": {
+      "h24": {
+       "at": "2026-12-11T22:56:54.423Z",
+       "priceChangePct": -71.2,
+       "liquidityChangePct": -83.5,
+       "correct": true,
+       "simulated": true
+      }
+     }
+    }
+   ],
+   "accuracy": {
+    "graded": 4,
+    "correct": 4,
+    "pct": 100,
+    "byVerdict": {
+     "CLEAR": {
+      "graded": 2,
+      "correct": 2
+     },
+     "AVOID": {
+      "graded": 2,
+      "correct": 2
+     }
+    }
+   }
+  },
+  "generatedAt": "2026-12-12T00:56:54.429Z",
+  "note": "Embedded demo snapshot generated from src/fixtures.mjs; live mode via npm start with COINGECKO_API_KEY"
+ }
+}

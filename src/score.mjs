@@ -142,8 +142,24 @@ export function scoreToken(t) {
   if (hardRejects.length) verdict = 'AVOID';
   if (insufficient && verdict === 'CLEAR') verdict = 'WATCH';
 
+  // --- Risk breakdown: 6 radar axes, each normalized 0-100 ---
+  const AXES = {
+    authority:     { cap: 50, codes: ['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'] },
+    concentration: { cap: 50, codes: ['HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'] },
+    liquidity:     { cap: 40, codes: ['THIN_LIQUIDITY','SHALLOW_LIQUIDITY','LP_SHORT_LOCK','LP_DEPLOYER_HELD','LP_UNKNOWN','LIQ_MCAP_CRITICAL','LIQ_MCAP_THIN'] },
+    age:           { cap: 12, codes: ['POOL_NEWBORN','POOL_YOUNG'] },
+    flow:          { cap: 45, codes: ['WASH_VOLUME_SUSPECT','VOLUME_ELEVATED','VOL_LIQ_MANUFACTURED','VOL_LIQ_ELEVATED','UNIQUE_TRADERS_VERY_LOW','UNIQUE_TRADERS_LOW','BUNDLE_CLUSTER','BUNDLE_SUSPECT','SELL_PRESSURE','LOW_GT_SCORE','HOLDERS_LEAVING'] },
+    dataGaps:      { cap: 20, codes: ['INSUFFICIENT_DATA'] },
+  };
+  const breakdown = {};
+  for (const [axis, { cap, codes }] of Object.entries(AXES)) {
+    let sum = flags.filter(f => codes.includes(f.code)).reduce((a, f) => a + f.weight, 0);
+    if (axis === 'dataGaps') sum += Math.round((1 - confidence) * 10); // completeness gap
+    breakdown[axis] = Math.min(100, Math.round((sum / cap) * 100));
+  }
+
   return {
-    risk, verdict, flags, confidence, hardRejects,
+    risk, verdict, flags, confidence, hardRejects, breakdown,
     exitSlippage: {
       usd100: exitSlippage(t.reserveUsd, 100),
       usd1000: slip1k ?? 1,
