@@ -316,6 +316,30 @@ tbody tr:hover{transform:translateX(2px)}
  .bottomnav button.active{color:var(--txt);background:rgba(139,124,255,.18)}
  .bottomnav .ic{display:block;font-size:16px;margin-bottom:2px}
 }
+.starbtn{background:none;border:0;color:var(--faint);font-size:16px;line-height:1;cursor:pointer;padding:4px 2px;vertical-align:middle;transition:color 150ms,transform 150ms}
+.starbtn:hover{color:var(--amber);transform:scale(1.25)} .starbtn.on{color:var(--amber)}
+.src-tag{color:var(--accent);font-weight:600}
+.badge{display:inline-flex;min-width:20px;justify-content:center;background:rgba(229,83,107,.16);color:var(--red);border:1px solid rgba(229,83,107,.45);border-radius:999px;font-size:11px;font-weight:700;padding:1px 6px;margin-left:auto}
+.rail button .badge+kbd{margin-left:6px}
+.watchgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:900px){.watchgrid{grid-template-columns:1fr}}
+.alertlist,.lblist{list-style:none;margin:0;padding:0}
+.alertlist li,.lblist li{border-top:1px solid var(--line)}
+.alertlist li:first-child,.lblist li:first-child{border-top:0}
+.alertrow,.lbrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;color:var(--txt);font:inherit;padding:12px 4px;cursor:pointer;transition:background 120ms,transform 120ms}
+.alertrow:hover,.lbrow:hover{background:rgba(255,255,255,.035);transform:translateX(2px)}
+.alertrow .grow,.lbrow .grow{flex:1;min-width:0}
+.alertrow .why{color:var(--mut);font-size:12.5px;display:block;margin-top:2px}
+.lbrow .pos{color:var(--faint);font-family:var(--mono);font-size:12px;width:22px}
+.mode-tag{font-size:10px;font-weight:700;letter-spacing:.07em;border:1px solid var(--line2);border-radius:999px;padding:2px 7px;color:var(--mut);white-space:nowrap}
+.mode-tag.demo{color:var(--amber);border-color:rgba(217,164,65,.45)}
+.delta{font-weight:650;font-variant-numeric:tabular-nums}.delta.bad{color:var(--red)}.delta.good{color:var(--green)}.delta.flat{color:var(--mut)}
+.derived-note{font-size:12px;color:var(--amber);border:1px solid rgba(217,164,65,.35);background:rgba(217,164,65,.07);border-radius:10px;padding:9px 12px;margin-top:10px}
+#searchMsg .howto{display:block;margin-top:8px;color:var(--mut);font-size:12.5px;line-height:1.7}
+#searchMsg code{font-family:var(--mono);font-size:11.5px;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:6px;padding:2px 6px;color:var(--txt)}
+.ttable{width:100%;border-collapse:collapse;font-size:13px;min-width:0}
+.ttable th,.ttable td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;height:auto;cursor:default;position:static;background:none}
+.ttable th:first-child,.ttable td:first-child{text-align:left;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.ticker-track{animation:none}.pulse::after{animation:none}.rise{opacity:1}}
 
 </style></head><body>
@@ -330,6 +354,7 @@ Sentinel</a>
 <button data-view="trace" onclick="showView('trace')"><span class="ic">⌁</span>Trace<kbd>3</kbd></button>
 <button data-view="compare" onclick="showView('compare')"><span class="ic">⚖</span>Compare<kbd>4</kbd></button>
 <button data-view="ledger" onclick="showView('ledger')"><span class="ic">▤</span>Ledger<kbd>5</kbd></button>
+<button data-view="watch" onclick="showView('watch')"><span class="ic">★</span>Watch<span class="badge" id="alertBadge" hidden>0</span><kbd>6</kbd></button>
 </nav>
 <div class="rail-foot"><span class="dot" aria-hidden="true" style="display:inline-block;vertical-align:middle;margin-right:7px"></span><span id="railMode">Connecting…</span><br>
 <a href="https://github.com/Heryp0401/sentinel">GitHub repo</a> · <a href="https://heryp0401.github.io/sentinel/demo.mp4">Demo video</a><br>
@@ -377,11 +402,17 @@ Data by CoinGecko API</div>
 <section id="patrol">
 <div class="sec-head"><div><span class="micro">Live patrol</span>
 <h2 id="feedTitle" style="margin-top:8px">Trending Solana pools, judged</h2>
-<p class="sub" id="feedSub">Ranked by patrol order. Click any row for the full dossier — radar, bubble map, exit curve, decision trace. Scores and verdicts are Sentinel's own computation.</p></div>
+<p class="sub" id="feedSub">Trending + new pools in one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier — radar, bubble map, exit curve, decision trace. Scores and verdicts are Sentinel's own computation.</p></div>
 <div style="display:flex;flex-direction:column;gap:10px;align-items:flex-end">
 <div class="seg" role="group" aria-label="Feed source">
 <button id="feedLiveBtn" aria-pressed="true" onclick="setFeedMode('live')">Live patrol</button>
 <button id="feedDemoBtn" aria-pressed="false" onclick="setFeedMode('demo')">Demo hard-rejects</button></div>
+<div class="filters" id="sourceFilters" role="group" aria-label="Filter by source">
+<button class="chip" data-s="ALL" aria-pressed="true">All sources</button>
+<button class="chip" data-s="trending_pools" aria-pressed="false">Trending</button>
+<button class="chip" data-s="new_pools" aria-pressed="false">New pools</button>
+<button class="chip" data-s="watchlist" aria-pressed="false">★ Watchlist</button>
+</div>
 <div class="filters" id="filters" role="group" aria-label="Filter by verdict">
 <button class="chip" data-f="ALL" aria-pressed="true">All</button>
 <button class="chip" data-f="CLEAR" aria-pressed="false">✓ Clear</button>
@@ -433,6 +464,20 @@ Data by CoinGecko API</div>
 </div>
 </section>
 
+</div>
+<div class="view" data-view="watch">
+<section id="watch-sec">
+<div class="sec-head"><div><span class="micro">Watchlist · alerts · leaderboard</span>
+<h2 style="margin-top:8px">What needs your eyes</h2>
+<p class="sub">Alerts fire on hard-rejects and AVOID verdicts. Leaderboard ranks the live patrol universe only. Your watchlist is stored locally in this browser (localStorage) — nothing leaves the device.</p></div>
+<button class="btn" onclick="clearWatchlist()">Clear watchlist</button></div>
+<div class="panel"><h3>🚨 Alerts feed — hard-reject / AVOID</h3><ul class="alertlist" id="alertsFeed"><li class="sub" style="padding:12px 4px">Loading alerts…</li></ul></div>
+<div class="watchgrid">
+<div class="panel"><h3>🛡 Safest in patrol <span class="sub">(lowest risk, live)</span></h3><ul class="lblist" id="safestList"></ul></div>
+<div class="panel"><h3>☠ Riskiest in patrol <span class="sub">(highest risk, live)</span></h3><ul class="lblist" id="riskiestList"></ul></div>
+</div>
+<div class="panel" style="margin-top:12px"><h3>★ Your watchlist</h3><ul class="alertlist" id="watchList"></ul></div>
+</section>
 </div>
 <div class="view" data-view="trace">
 <section id="trace-sec">
@@ -489,11 +534,13 @@ Data by CoinGecko API</div>
 <button data-view="trace" onclick="showView('trace')"><span class="ic">⌁</span>Trace</button>
 <button data-view="compare" onclick="showView('compare')"><span class="ic">⚖</span>Compare</button>
 <button data-view="ledger" onclick="showView('ledger')"><span class="ic">▤</span>Ledger</button>
+<button data-view="watch" onclick="showView('watch')"><span class="ic">★</span>Watch</button>
 </nav>
 </div>
 
 <dialog id="dossier" aria-label="Token dossier"><div class="dossier-in" id="dossierBody"></div></dialog>
 <dialog id="cmdk" aria-label="Command palette"><input id="cmdkInput" type="text" placeholder="Search tokens or actions…" aria-label="Search tokens or actions" autocomplete="off"><ul id="cmdkList" role="listbox"></ul></dialog>
+<script src="gsap.min.js"></script>
 <script>
 /*__PAGES_SNAPSHOT__*/
 const PAGES = typeof LIVE_SNAPSHOT !== 'undefined' && LIVE_SNAPSHOT !== null;
@@ -520,7 +567,27 @@ function breakdownOf(v){
   }
   return out;
 }
-let ALL=[], FEED=[], DEMO=[], FILTER='ALL', SORT=null, LAST_PATROL_AT=null, FEED_MODE='live';
+let ALL=[], FEED=[], DEMO=[], FILTER='ALL', SOURCE_FILTER='ALL', SORT=null, LAST_PATROL_AT=null, FEED_MODE='live';
+const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WATCH_KEY='sentinel.watchlist.v1';
+let WATCHLIST=new Set(); try{WATCHLIST=new Set(JSON.parse(localStorage.getItem(WATCH_KEY)||'[]'));}catch(_){}
+function saveWatchlist(){try{localStorage.setItem(WATCH_KEY,JSON.stringify([...WATCHLIST]));}catch(_){}}
+function starBtn(v){const on=WATCHLIST.has(v.mint);
+  return `<button class="starbtn${on?' on':''}" aria-pressed="${on}" aria-label="${on?'Remove':'Add'} ${escHtml(v.symbol)} ${on?'from':'to'} watchlist" title="${on?'Watching — click to remove':'Star to watchlist'}" onclick="toggleWatch('${v.mint}',event)">${on?'★':'☆'}</button>`;}
+function toggleWatch(mint,ev){ev?.stopPropagation();ev?.preventDefault();
+  WATCHLIST.has(mint)?WATCHLIST.delete(mint):WATCHLIST.add(mint); saveWatchlist();
+  renderFeed(); if(DEMO.length)$('demoFeed').innerHTML=DEMO.map(rowHtml).join(''); renderWatch();
+  const b=ev?.currentTarget; if(b&&window.gsap&&!REDUCED)gsap.fromTo(b,{scale:1.7,rotate:-18},{scale:1,rotate:0,duration:.45,ease:'back.out(2.5)'});
+  const db=$('dossierStar'); if(db&&window._dossier?.mint===mint)db.outerHTML=starBtn(window._dossier).replace('class="starbtn','id="dossierStar" class="starbtn');}
+function clearWatchlist(){WATCHLIST.clear();saveWatchlist();renderFeed();if(DEMO.length)$('demoFeed').innerHTML=DEMO.map(rowHtml).join('');renderWatch();}
+const B58='123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function isValidMint(q){ // base58 charset + decodes to exactly 32 bytes
+  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q))return false;
+  const bytes=[0]; for(const c of q){let carry=B58.indexOf(c);
+    for(let i=0;i<bytes.length;i++){carry+=bytes[i]*58;bytes[i]=carry&255;carry>>=8;}
+    while(carry){bytes.push(carry&255);carry>>=8;}}
+  const lead=q.match(/^1*/)[0].length; return lead+bytes.length===32;}
+function animateIn(sel){if(window.gsap&&!REDUCED)gsap.fromTo(sel,{opacity:0,y:14},{opacity:1,y:0,duration:.5,stagger:.06,ease:'power3.out',clearProps:'transform'});}
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function countUp(el,target,suffix=''){
   if(!el||target==null||isNaN(target)){if(el)el.textContent=(target??'—')+suffix;return;}
@@ -548,7 +615,7 @@ function tickClock(){
 setInterval(tickClock,1000);
 
 /* ---------- app shell: view switching, no endless scroll ---------- */
-const VIEW_TITLES={patrol:'Patrol — verdicts',market:'Market context',trace:'Decision trace',compare:'Compare tokens',ledger:'Decision ledger'};
+const VIEW_TITLES={patrol:'Patrol — verdicts',market:'Market context',trace:'Decision trace',compare:'Compare tokens',ledger:'Decision ledger',watch:'Watch — alerts & watchlist'};
 let CURRENT_VIEW='patrol';
 function showView(name){
   if(!VIEW_TITLES[name])name='patrol';
@@ -561,19 +628,20 @@ function showView(name){
   if(name==='market'&&ALL.length)renderMarket();
   if(name==='compare'&&ALL.length)renderCompare();
   if(name==='trace'&&ALL.length)runTrace();
+  if(name==='watch'&&ALL.length){renderWatch();animateIn('#watch-sec .panel');}
 }
 document.addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
   const t=e.target; if(t.matches('input,select,textarea')||document.querySelector('dialog[open]'))return;
-  const views=['patrol','market','trace','compare','ledger'];
-  const i=parseInt(e.key,10)-1; if(i>=0&&i<5)showView(views[i]);
+  const views=['patrol','market','trace','compare','ledger','watch'];
+  const i=parseInt(e.key,10)-1; if(i>=0&&i<6)showView(views[i]);
 });
 function setFeedMode(mode){
   FEED_MODE=mode;
   $('feedLiveBtn').setAttribute('aria-pressed',mode==='live'?'true':'false');
   $('feedDemoBtn').setAttribute('aria-pressed',mode==='demo'?'true':'false');
   $('liveFeedWrap').style.display=mode==='live'?'':'none';
-  $('filters').style.display=mode==='live'?'':'none';
+  $('filters').style.display=mode==='live'?'':'none'; $('sourceFilters').style.display=mode==='live'?'':'none';
   const ds=$('demoSection'); if(ds)ds.style.display=mode==='demo'?'':'none';
   $('feedTitle').textContent=mode==='live'?'Trending Solana pools, judged':'Hard-rejects, on purpose (demo)';
 }
@@ -853,8 +921,8 @@ function rowHtml(v,i,flash=false){
   const icon=v.verdict==='CLEAR'?'✓':v.verdict==='WATCH'?'!':'✕';
   return `<tr class="row-in${flash?' flash':''}" style="animation-delay:${Math.min(i*38,420)}ms" tabindex="0" role="button" aria-label="Open dossier for ${v.name}, verdict ${v.verdict}, risk ${v.risk}"
     onclick="showDossier('${v.mint}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDossier('${v.mint}')}">
-  <td class="rank">${i+1}</td>
-  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol} · ${v.dex||'solana'}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
+  <td class="rank">${starBtn(v)} ${i+1}</td>
+  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol} · ${v.dex||'solana'}${v.source?` · <span class="src-tag">${v.source==='new_pools'?'new pool':'trending'}</span>`:''}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
   <td><span class="pill ${v.verdict}">${icon} ${v.verdict}</span></td>
   <td><span class="riskcell"><span class="riskbar"><i style="width:${v.risk}%;background:${riskColor(v.risk)}"></i></span><span class="risknum" style="color:${riskColor(v.risk)}">${v.risk}</span></span></td>
   <td>${fmt$(e.priceUsd)}</td><td>${chg(e.priceChange1hPct)}</td>
@@ -869,18 +937,24 @@ const SORTKEYS={rank:(v,i)=>i,name:v=>v.name,verdict:v=>v.verdict,risk:v=>v.risk
  top10:v=>v.evidence?.top10HolderPct??-1,tape:v=>tapeInfo(v)?.ratio??-1,
  gt:v=>v.evidence?.gtScore??-1,conf:v=>v.confidence??0};
 function renderFeed(flash=false){
-  let rows=FEED.map((v,i)=>({v,i})).filter(({v})=>FILTER==='ALL'||v.verdict===FILTER);
+  let rows=FEED.map((v,i)=>({v,i})).filter(({v})=>(FILTER==='ALL'||v.verdict===FILTER)
+    &&(SOURCE_FILTER==='ALL'||(SOURCE_FILTER==='watchlist'?WATCHLIST.has(v.mint):v.source===SOURCE_FILTER)));
   if(SORT) rows.sort((a,b)=>{
     const ka=SORTKEYS[SORT.key](a.v,a.i), kb=SORTKEYS[SORT.key](b.v,b.i);
     return (typeof ka==='string'?ka.localeCompare(kb):ka-kb)*SORT.dir;
   });
   $('feed').innerHTML=rows.length?rows.map(({v},i)=>rowHtml(v,i,flash)).join('')
-    :`<tr class="skelrow"><td colspan="13">No ${FILTER} verdicts in this patrol.</td></tr>`;
+    :`<tr class="skelrow"><td colspan="13">No tokens match — ${SOURCE_FILTER==='watchlist'?'star a token (☆) to build your watchlist':FILTER+' / '+SOURCE_FILTER+' is empty in this patrol'}.</td></tr>`;
 }
 document.querySelectorAll('#filters .chip').forEach(c=>c.onclick=()=>{
   FILTER=c.dataset.f;
   document.querySelectorAll('#filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));
   renderFeed();
+});
+document.querySelectorAll('#sourceFilters .chip').forEach(c=>c.onclick=()=>{
+  SOURCE_FILTER=c.dataset.s;
+  document.querySelectorAll('#sourceFilters .chip').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));
+  renderFeed(); animateIn('#feed tr');
 });
 document.querySelectorAll('thead th[data-sort]').forEach(th=>th.onclick=()=>{
   const key=th.dataset.sort;
@@ -919,7 +993,9 @@ async function patrol(fresh){
     $('demoFeed').innerHTML=DEMO.map(rowHtml).join('');
   }
   $('feed').removeAttribute('aria-busy');
-  renderFeed(!!fresh); renderMarket(); populateSelectors(); renderChips(); renderTicker(); startHeroRadar(); if(CURRENT_VIEW==='trace')runTrace();
+  renderFeed(!!fresh); renderMarket(); populateSelectors(); renderChips(); renderTicker(); startHeroRadar(); renderWatch();
+  const nT=FEED.filter(v=>v.source==='trending_pools').length, nN=FEED.filter(v=>v.source==='new_pools').length;
+  if(FEED.length)$('feedSub').textContent=`${FEED.length} live verdicts — ${nT} trending + ${nN} new pools, one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier. Scores and verdicts are Sentinel's own computation.`; if(CURRENT_VIEW==='trace')runTrace();
   btn.disabled=false; btn.textContent='Run patrol';
   loadLedger();
 }
@@ -938,9 +1014,49 @@ $('searchForm').addEventListener('submit',async ev=>{
   const hit=ALL.find(v=>v.symbol.toLowerCase()===q.toLowerCase()||v.mint===q)
     ||ALL.find(v=>v.name.toLowerCase().includes(q.toLowerCase())||v.symbol.toLowerCase().includes(q.toLowerCase()));
   if(hit){$('searchMsg').textContent=''; showDossier(hit.mint); return;}
-  if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(q)&&!PAGES){$('searchMsg').textContent=''; showDossier(q); return;}
-  $('searchMsg').textContent=`No patrol verdict for “${q}” yet — it is not in this patrol. Run locally with a CoinGecko key to scan any mint, or pick a trending token below.`;
+  if(isValidMint(q)){
+    if(!PAGES){$('searchMsg').textContent='Scanning mint live…'; showDossier(q); return;}
+    $('searchMsg').innerHTML=`Valid Solana mint, but not in this patrol universe (${ALL.length} tokens) — the static Pages build cannot scan arbitrary mints (no API key in the browser, by design).
+    <span class="howto">Scan it live locally: <code>git clone https://github.com/Heryp0401/sentinel</code> → <code>COINGECKO_API_KEY=… npm start</code> → paste <code>${escHtml(q)}</code> here, or query the MCP tool <code>sentinel_scan</code> from any agent. No verdict is invented for unscanned tokens.</span>`;
+    return;
+  }
+  if(/^[1-9A-HJ-NP-Za-km-z]{20,}$/.test(q)||q.length>=32){
+    $('searchMsg').textContent=`“${q}” is not a valid Solana mint (base58, decodes to 32 bytes) and matches no patrolled token. Check for typos — 0, O, I and l are not base58.`;
+    return;
+  }
+  $('searchMsg').textContent=`No patrol verdict for “${q}” yet — it is not in this patrol. Paste a full mint address to validate it, or pick a trending token below.`;
 });
+
+/* ---------- watch: alerts feed, leaderboard, watchlist ---------- */
+function alertReason(v){return v.hardRejects?.length?'⛔ Hard reject: '+v.hardRejects.join(' · ')
+  :([...(v.flags||[])].sort((a,b)=>b.weight-a.weight)[0]?.detail||'AVOID verdict');}
+function renderWatch(){
+  const alerts=ALL.filter(v=>v.verdict==='AVOID'||v.hardRejects?.length)
+    .sort((a,b)=>(b.hardRejects?.length||0)-(a.hardRejects?.length||0)||b.risk-a.risk);
+  const badge=$('alertBadge'); if(badge){badge.hidden=!alerts.length;badge.textContent=alerts.length;}
+  const af=$('alertsFeed'); if(!af)return;
+  af.innerHTML=alerts.length?alerts.map(v=>`<li style="display:flex;align-items:center"><button class="alertrow" style="flex:1" onclick="showDossier('${v.mint}')">
+    <span class="pill AVOID">✕ AVOID</span><span class="grow"><b>${escHtml(v.name)}</b> <span class="sub">$${escHtml(v.symbol)} · risk ${v.risk}</span>
+    <span class="why">${escHtml(alertReason(v))}</span></span>
+    <span class="mode-tag${v.mode==='demo'?' demo':''}">${v.mode==='demo'?'DEMO':(v.source==='new_pools'?'NEW POOL':'TRENDING')}</span></button>${starBtn(v)}</li>`).join('')
+    :'<li class="sub" style="padding:12px 4px">No hard-rejects or AVOID verdicts in this patrol. Quiet is good.</li>';
+  const base=FEED.length?FEED:ALL;
+  const lb=(rows,el)=>{$(el).innerHTML=rows.map((v,i)=>`<li style="display:flex;align-items:center"><button class="lbrow" style="flex:1" onclick="showDossier('${v.mint}')">
+    <span class="pos">${i+1}</span>${avatar(v)}<span class="grow"><b>${escHtml(v.name)}</b><br><span class="sub">$${escHtml(v.symbol)} · ${v.source==='new_pools'?'new pool':'trending'} · liq ${fmtBig(v.evidence?.reserveUsd)}</span></span>
+    <span class="pill ${v.verdict}">${v.verdict}</span><b style="color:${riskColor(v.risk)}">${v.risk}</b></button>${starBtn(v)}</li>`).join('')
+    ||'<li class="sub" style="padding:12px 4px">No live patrol yet.</li>';};
+  lb([...base].sort((a,b)=>a.risk-b.risk||(b.confidence??0)-(a.confidence??0)).slice(0,5),'safestList');
+  lb([...base].sort((a,b)=>b.risk-a.risk).slice(0,5),'riskiestList');
+  const watched=ALL.filter(v=>WATCHLIST.has(v.mint));
+  const orphan=[...WATCHLIST].filter(m=>!ALL.some(v=>v.mint===m));
+  $('watchList').innerHTML=(watched.length||orphan.length)
+    ? watched.map(v=>`<li style="display:flex;align-items:center"><button class="alertrow" style="flex:1" onclick="showDossier('${v.mint}')">${avatar(v)}
+      <span class="grow"><b>${escHtml(v.name)}</b> <span class="sub">$${escHtml(v.symbol)} · liq ${fmtBig(v.evidence?.reserveUsd)} · 1h ${v.evidence?.priceChange1hPct==null?'—':v.evidence.priceChange1hPct.toFixed(1)+'%'}</span></span>
+      <span class="pill ${v.verdict}">${v.verdict} ${v.risk}</span></button>${starBtn(v)}</li>`).join('')
+      + orphan.map(m=>`<li><span class="alertrow"><span class="grow"><span class="mono">${escHtml(m)}</span><span class="why">Starred mint not in current patrol universe — no verdict until scanned live.</span></span>
+      <button class="starbtn on" aria-label="Remove from watchlist" onclick="toggleWatch('${m}',event)">★</button></span></li>`).join('')
+    :'<li class="sub" style="padding:12px 4px">Nothing starred yet. Hit ☆ on any patrol row or dossier — it persists in this browser.</li>';
+}
 
 /* ---------- market context ---------- */
 function renderMarket(){
@@ -1125,12 +1241,125 @@ function verdictSummary(d){
   return `<b>No major rug mechanics detected</b> in the evidence fetched${top?' — the only flag: '+flagDef(top.code).toLowerCase():''} Still not financial advice.`;
 }
 
+/* ---------- dossier: derived price path, depth, insider, time-travel ---------- */
+function derivedPricePoints(d){
+  const e=d.evidence||{}, price=e.priceUsd; if(!price)return [];
+  const wins=[['h24','−24h'],['h6','−6h'],['h1','−1h'],['m30','−30m'],['m15','−15m'],['m5','−5m']];
+  const pts=[];
+  for(const [k,label] of wins){const pct=e.windows?.[k]?.priceChangePct
+      ??(k==='h1'?e.priceChange1hPct:k==='h24'?e.priceChange24hPct:null);
+    if(pct!=null&&pct>-100)pts.push({label,price:price/(1+pct/100),pct});}
+  pts.push({label:'now',price,pct:0}); return pts.length>1?pts:[];
+}
+function priceChart(cv,d){
+  if(!cv)return; const dpr=Math.min(2,window.devicePixelRatio||1),W=460,H=220;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width='100%';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pts=derivedPricePoints(d);
+  const draw=prog=>{
+    ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';
+    if(!pts.length){ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';
+      ctx.fillText('Price path unknown — no window % changes in this snapshot',W/2,H/2);return;}
+    const padL=58,padR=16,top=22,base=H-34;
+    const vals=pts.map(p=>Math.log10(p.price)),lo=Math.min(...vals),hi=Math.max(...vals),span=(hi-lo)||1;
+    const X=i=>padL+i/(pts.length-1)*(W-padL-padR), Y=v=>base-(v-lo)/span*(base-top);
+    ctx.textAlign='right';
+    [lo,(lo+hi)/2,hi].forEach(v=>{ctx.fillStyle='rgba(255,255,255,.45)';
+      ctx.fillText(fmt$(Math.pow(10,v)),padL-7,Y(v)+4);
+      ctx.strokeStyle='rgba(255,255,255,.07)';ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(W-padR,Y(v));ctx.stroke();});
+    const up=pts[pts.length-1].price>=pts[0].price, col=up?'#3fb97f':'#e5536b';
+    const n=Math.max(2,Math.ceil(pts.length*prog));
+    ctx.beginPath();pts.slice(0,n).forEach((p,i)=>i?ctx.lineTo(X(i),Y(vals[i])):ctx.moveTo(X(i),Y(vals[i])));
+    ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.stroke();
+    ctx.lineTo(X(n-1),base);ctx.lineTo(X(0),base);ctx.closePath();
+    ctx.fillStyle=up?'rgba(63,185,127,.12)':'rgba(229,83,107,.12)';ctx.fill();
+    pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(X(i),Y(vals[i]),3.5,0,7);ctx.fillStyle='#fff';ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.5)';ctx.textAlign='center';ctx.fillText(p.label,X(i),base+17);});
+    ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.45)';
+    ctx.fillText('DERIVED PRICE (LOG) · WINDOW-CHANGE RECONSTRUCTION',padL,13);
+    const last=pts[pts.length-1];
+    ctx.textAlign='right';ctx.fillStyle=col;ctx.font='650 12px system-ui';
+    ctx.fillText(fmt$(last.price),W-padR,Math.max(13,Y(vals[vals.length-1])-10));
+  };
+  if(window.gsap&&!REDUCED){const o={p:0};gsap.to(o,{p:1,duration:.9,ease:'power3.out',onUpdate:()=>draw(o.p)});}
+  else draw(1);
+}
+function depthChart(cv,d){
+  if(!cv)return; const dpr=Math.min(2,window.devicePixelRatio||1),W=460,H=210;
+  cv.width=W*dpr;cv.height=H*dpr;cv.style.width='100%';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const reserve=d.evidence?.reserveUsd, sizes=[100,500,1000,5000,10000,50000];
+  const draw=prog=>{
+    ctx.clearRect(0,0,W,H);ctx.font='11px system-ui';
+    if(!reserve){ctx.fillStyle='rgba(255,255,255,.45)';ctx.textAlign='center';
+      ctx.fillText('Depth unknown — reserve not in this patrol snapshot',W/2,H/2);return;}
+    const padL=64,padR=64,rowH=26,top=26;
+    ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.45)';
+    ctx.fillText('SELL SIZE → VALUE RETAINED AFTER PRICE IMPACT',padL,14);
+    sizes.forEach((x,i)=>{const slip=x/(reserve/2+x),keep=1-slip,y=top+i*rowH;
+      ctx.fillStyle='rgba(255,255,255,.6)';ctx.textAlign='right';ctx.fillText(fmtBig(x),padL-8,y+13);
+      const bw=(W-padL-padR)*keep*prog;
+      ctx.fillStyle=keep>=.95?'#3fb97f':keep>=.85?'#d9a441':'#e5536b';
+      ctx.beginPath();ctx.roundRect(padL,y,Math.max(3,bw),15,4);ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='left';
+      ctx.fillText((keep*100).toFixed(keep>.99?2:1)+'% kept',padL+bw+8,y+13);});
+  };
+  if(window.gsap&&!REDUCED){const o={p:0};gsap.to(o,{p:1,duration:.8,ease:'power3.out',onUpdate:()=>draw(o.p)});}
+  else draw(1);
+}
+function insiderHtml(d){
+  const e=d.evidence||{}, dist=e.holderDistribution;
+  const bundle=(d.flags||[]).filter(f=>['BUNDLE_CLUSTER','BUNDLE_SUSPECT'].includes(f.code));
+  const conc=(d.flags||[]).filter(f=>/CONCENTRATION|TOP1|HHI|NAKAMOTO/.test(f.code));
+  const poolShare=e.reserveUsd&&e.marketCapUsd?e.reserveUsd/e.marketCapUsd*100:null;
+  const read=e.top10HolderPct==null?'Holder concentration unknown in this patrol — unknown is not safe, and Sentinel does not infer insider share without holder data.'
+    :e.top10HolderPct>=50?`Top 10 control ${e.top10HolderPct.toFixed(1)}% — insider-grade concentration; one coordinated sell can zero the price.`
+    :e.top10HolderPct>=35?`Top 10 hold ${e.top10HolderPct.toFixed(1)}% — elevated; insiders can move this market.`
+    :`Top 10 hold ${e.top10HolderPct.toFixed(1)}% — no extreme concentration in reported bands (pool/CEX wallets may be included).`;
+  return `<p class="summary" style="margin-top:0">${read}</p>
+  <div class="kv" style="margin-top:14px">
+  <span>Top-10 holders</span><b>${e.top10HolderPct==null?'unknown':e.top10HolderPct.toFixed(1)+'%'}</b>
+  <span>Top-1 wallet</span><b>${e.top1HolderPct==null?'unknown':e.top1HolderPct.toFixed(1)+'%'}</b>
+  <span>Bands 11–20 / 21–40 / rest</span><b>${dist?`${dist.band11_20??'—'}% / ${dist.band21_40??'—'}% / ${dist.rest??'—'}%`:'split unknown'}</b>
+  <span>HHI · Nakamoto</span><b>${e.hhi??'—'} · ${e.nakamoto??'—'}</b>
+  <span>Holder count</span><b>${e.holderCount?.toLocaleString()??'unknown'}</b>
+  <span>Pool (known entity, not insider)</span><b>${poolShare==null?'—':poolShare.toFixed(1)+'% of mcap in reserve'}</b>
+  <span>Creator authorities</span><b>${(e.mintAuthority||e.freezeAuthority)?'⚠ LIVE — creator control':'revoked / checked'}</b>
+  <span>Same-slot / bundle cluster</span><b>${e.sameSlotBuyCluster?'⚠ detected':bundle.length?'⚠ '+bundle.map(f=>f.code).join(', '):'none flagged'}</b>
+  <span>Concentration flags</span><b>${conc.length?conc.map(f=>f.code).join(' · '):'none'}</b></div>
+  <p class="sub" style="margin-top:10px">Cluster read uses reported holder bands + bundle flags only; wallet-level linkage (funding graph) is not in CoinGecko data and is never fabricated here. Equal-sized bags are linked dashed in the bubble map above.</p>`;
+}
+function timeTravelHtml(d){
+  const h=d.history;
+  if(!h?.earlier||!h?.now)return `<p class="sub">No earlier snapshot for this token in the current patrol bundle — time-travel needs two patrols of the same mint. Tokens present in both the earlier and latest patrol show the full earlier-vs-now diff here; Sentinel never backfills history it did not observe.</p>`;
+  const fmtT=t=>t?new Date(t).toLocaleString():'—';
+  const row=(label,a,b,fmt,betterLow)=>{
+    const delta=(typeof a==='number'&&typeof b==='number')?b-a:null;
+    const cls=delta==null||delta===0?'flat':((delta<0)===!!betterLow?'good':'bad');
+    const dTxt=delta==null?'—':(delta>0?'+':'')+(Math.abs(delta)>=1000?Math.round(delta).toLocaleString():delta.toFixed(1));
+    return `<tr><td>${label}</td><td>${fmt(a)}</td><td>${fmt(b)}</td><td class="delta ${cls}">${dTxt}</td></tr>`;};
+  const e=h.earlier,n=h.now;
+  return `<p class="sub">Earlier patrol <b style="color:var(--txt)">${fmtT(h.earlierAt)}</b> → now <b style="color:var(--txt)">${fmtT(h.nowAt)}</b>.
+  Verdict moved <span class="pill ${e.verdict}">${e.verdict} ${e.risk}</span> → <span class="pill ${n.verdict}">${n.verdict} ${n.risk}</span></p>
+  <table class="ttable" aria-label="Earlier versus now comparison"><thead><tr><th>Metric</th><th>Earlier</th><th>Now</th><th>Δ</th></tr></thead><tbody>
+  ${row('Risk score',e.risk,n.risk,v=>v??'—',true)}
+  ${row('Price change 1h',e.priceChange1hPct,n.priceChange1hPct,v=>v==null?'—':v.toFixed(1)+'%',false)}
+  ${row('Volume 1h',e.volume1hUsd,n.volume1hUsd,v=>fmtBig(v),false)}
+  ${row('Buys 1h',e.buys1h,n.buys1h,v=>v?.toLocaleString()??'—',false)}
+  ${row('Sells 1h',e.sells1h,n.sells1h,v=>v?.toLocaleString()??'—',true)}
+  ${row('Unique traders 1h',e.uniqueTraders1h,n.uniqueTraders1h,v=>v?.toLocaleString()??'—',false)}
+  ${row('Liquidity reserve',e.reserveUsd,n.reserveUsd,v=>fmtBig(v),false)}
+  </tbody></table>
+  <p class="sub" style="margin-top:8px">Both columns are observed patrol snapshots of the same mint; unchanged fields mean the source reported the same value, shown as Δ 0 rather than hidden.</p>`;
+}
+
 /* ---------- dossier: verdict-first right-rail terminal panel ---------- */
 async function showDossier(mint){
   let d;
   try{const r=await fetch('/api/token/'+encodeURIComponent(mint)); if(!r.ok)throw 0;
     d=await r.json(); d={...d,mint,name:d.evidence.name,symbol:d.evidence.symbol};}
-  catch(err){const v=ALL.find(x=>x.mint===mint); if(!v)return;
+  catch(err){const v=ALL.find(x=>x.mint===mint);
+    if(!v){$('searchMsg').textContent='Live scan failed for '+mint+' — API unreachable or token not found. No verdict invented; check the mint / COINGECKO_API_KEY and retry.';return;}
     d={...v,evidence:{...v.evidence,name:v.name,symbol:v.symbol,mint:v.mint,sources:v.sources}};}
   const e=d.evidence,bd=breakdownOf(d);
   const icon=d.verdict==='CLEAR'?'✓':d.verdict==='WATCH'?'!':'✕';
@@ -1139,6 +1368,7 @@ async function showDossier(mint){
     <div class="grow"><h2 id="dossierTitle" tabindex="-1" style="outline:none">${e.name||d.name}</h2>
     <p class="sub" style="margin-top:4px">$${e.symbol||d.symbol} · ${d.dex||'solana'} · ${d.mode||''}</p>
     <p class="mono" style="margin-top:6px">${e.mint||mint}</p></div>
+    ${starBtn(d).replace('class="starbtn','id="dossierStar" class="starbtn')}
     <button class="iconbtn" onclick="document.getElementById('dossier').close()" aria-label="Close dossier">✕</button>
   </div>
   <div class="verdict-line"><span class="pill ${d.verdict}" style="font-size:13px;padding:6px 14px">${icon} ${d.verdict}</span>
@@ -1157,6 +1387,10 @@ async function showDossier(mint){
     <button class="tile" onclick="dScroll('dsec-radar')"><span class="tl">Pool age · GT</span><div class="tv" style="font-size:16px">${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'} · ${e.gtScore==null?'—':Math.round(e.gtScore)}</div><div class="td">age · GT Score</div></button>
   </div>
 
+  <div class="dsec" id="dsec-price"><span class="micro">Price path — derived from window changes</span>
+  <canvas id="dPrice" width="460" height="220" role="img" aria-label="Derived price path chart reconstructed from CoinGecko window percent changes"></canvas>
+  <p class="derived-note">Derived, not candles: each point is reconstructed as price ÷ (1 + window % change) from CoinGecko m5/m15/m30/h1/h6/h24 windows. Shape between points is interpolation — treat as direction, not tick history.</p></div>
+
   <div class="dsec" id="dsec-radar"><span class="micro">Risk radar — 6 axes</span>
   <canvas id="dRadar" width="320" height="320" role="img" aria-label="6-axis risk radar"></canvas>
   ${AXES.map(([k,l])=>`<div class="axisrow"><span>${l}</span><span class="riskbar"><i style="width:${bd[k]}%;background:${riskColor(bd[k])}"></i></span><b>${bd[k]}</b></div>`).join('')}</div>
@@ -1168,13 +1402,25 @@ async function showDossier(mint){
   <p class="sub" style="margin-top:12px">Basis note: CoinGecko holder distribution can include pool/CEX wallets, so concentration may overstate insider share — Sentinel scores it as reported and labels LP status separately rather than silently excluding pools.</p>
   <p class="sub" style="margin-top:8px">HHI ${e.hhi??'—'} · Nakamoto ${e.nakamoto??'—'} · top-1 ${e.top1HolderPct==null?'—':e.top1HolderPct.toFixed(1)+'%'} · holders ${e.holderCount?.toLocaleString()??'—'}</p></div>
 
-  <div class="dsec" id="dsec-exit"><span class="micro">Exit-slippage curve</span>
+  <div class="dsec" id="dsec-insider"><span class="micro">Insider / cluster read</span>${insiderHtml(d)}</div>
+
+  <div class="dsec" id="dsec-exit"><span class="micro">Liquidity depth — what an exit actually keeps</span>
+  <canvas id="dDepth" width="460" height="210" role="img" aria-label="Liquidity depth bars: value retained per exit size"></canvas>
+  <div class="kv" style="margin-top:10px">
+  <span>Pool reserve</span><b>${fmtBig(e.reserveUsd)}</b>
+  <span>Reserve / market cap</span><b>${e.reserveUsd&&e.marketCapUsd?(e.reserveUsd/e.marketCapUsd*100).toFixed(1)+'%':'—'}</b>
+  <span>LP status</span><b>${e.lpStatus??'unknown — assume pullable'}</b>
+  <span>Volume 24h / reserve</span><b>${e.volume24hUsd&&e.reserveUsd?(e.volume24hUsd/e.reserveUsd).toFixed(2)+'×':'—'}</b></div>
+  <p class="sub" style="margin-top:8px">Constant-product model on reported reserve; real depth varies by pool/route. Bars = share of sell value retained after price impact.</p>
+  <span class="micro" style="display:block;margin:22px 0 10px">Exit-slippage curve</span>
   <canvas id="dSlip" width="460" height="220" role="img" aria-label="Exit slippage curve"></canvas></div>
+
+  <div class="dsec" id="dsec-timetravel"><span class="micro">Time-travel — earlier snapshot vs now</span>${timeTravelHtml(d)}</div>
 
   <details class="acc" id="dsec-evidence"><summary>Evidence — show your work</summary><div class="acc-in">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
   <span class="sub">Window</span><span class="tf" role="group" aria-label="Stats timeframe">
-  <button data-tf="1h" aria-pressed="true" onclick="setTf(this)">1h</button><button data-tf="24h" aria-pressed="false" onclick="setTf(this)">24h</button></span></div>
+  <button data-tf="m5" aria-pressed="false" onclick="setTf(this)">5m</button><button data-tf="m15" aria-pressed="false" onclick="setTf(this)">15m</button><button data-tf="m30" aria-pressed="false" onclick="setTf(this)">30m</button><button data-tf="1h" aria-pressed="true" onclick="setTf(this)">1h</button><button data-tf="h6" aria-pressed="false" onclick="setTf(this)">6h</button><button data-tf="24h" aria-pressed="false" onclick="setTf(this)">24h</button></span></div>
   <div class="kv" id="tfStats"></div>
   <div class="kv" style="margin-top:10px">
   <span>Price</span><b>${fmt$(e.priceUsd)}</b>
@@ -1201,7 +1447,9 @@ async function showDossier(mint){
   dlg.scrollTop=0;
   requestAnimationFrame(()=>{dlg.scrollTop=0;$('dossierTitle')?.focus({preventScroll:true});});
   radar($('dRadar'),[{values:bd,color:riskColor(d.risk)}],320,true);
+  priceChart($('dPrice'),d); depthChart($('dDepth'),d);
   slippageChart($('dSlip'),d);
+  animateIn('#dossierBody .dsec, #dossierBody .tile');
   window._dossier=d; setTf(document.querySelector('.tf button[data-tf="1h"]'));
   bubbleMap($('dBubbles'),d); wireBubbleSync(d);
 }
@@ -1212,6 +1460,13 @@ function setTf(btn){
   if(!btn)return;
   document.querySelectorAll('.tf button').forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'));
   const e=window._dossier?.evidence||{}, w=btn.dataset.tf;
+  const win=e.windows?.[w==='1h'?'h1':w==='24h'?'h24':w];
+  if(win){$('tfStats').innerHTML=`
+  <span>Volume ${w}</span><b>${fmtBig(win.volumeUsd)}</b>
+  <span>Buys / sells ${w}</span><b>${win.buys??'—'} / ${win.sells??'—'}</b>
+  <span>Buyers / sellers ${w}</span><b>${win.buyers??'—'} / ${win.sellers??'—'}</b>
+  <span>Unique traders ${w}</span><b>${win.uniqueTraders?.toLocaleString()??'—'}</b>
+  <span>Price change ${w}</span><b>${chg(win.priceChangePct)}</b>`;return;}
   const g=k=>e[k+w]??e[k+(w==='1h'?'h1':'h24')];
   $('tfStats').innerHTML=`
   <span>Volume ${w}</span><b>${fmtBig(e['volume'+w+'Usd'])}</b>
@@ -1257,6 +1512,7 @@ function wireBubbleSync(d){
       {label:'Jump to market context',hint:'go · 2',run:()=>showView('market')},
       {label:'Jump to token comparison',hint:'go · 4',run:()=>showView('compare')},
       {label:'Jump to decision ledger',hint:'go · 5',run:()=>showView('ledger')},
+      {label:'Alerts, leaderboard & watchlist',hint:'go · 6',run:()=>showView('watch')},
     ];
     return [...acts,...(ALL||[]).map(v=>({label:`${v.name} ($${v.symbol})`,hint:`${v.verdict} · risk ${v.risk}`,run:()=>showDossier(v.mint)}))];
   }

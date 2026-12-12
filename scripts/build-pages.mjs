@@ -1,7 +1,7 @@
 // Builds docs/index.html (GitHub Pages) from public/index.html + docs/snapshot.json
 // so both consoles stay in sync. Also writes the public default (no snapshot).
 // Usage: node scripts/build-pages.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, copyFileSync } from 'node:fs';
 import { DEMO_TOKENS } from '../src/fixtures.mjs';
 
 const template = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
@@ -43,4 +43,5 @@ snap.ledger.entries.forEach(enrich);
 const injected = `const LIVE_SNAPSHOT=${JSON.stringify(live)};\nconst SNAPSHOT=${JSON.stringify(snap)};`;
 writeFileSync(new URL('../docs/index.html', import.meta.url),
   template.replace('/*__PAGES_SNAPSHOT__*/', injected));
+copyFileSync(new URL('../public/gsap.min.js', import.meta.url), new URL('../docs/gsap.min.js', import.meta.url));
 console.log('docs/index.html built from public/index.html + snapshot.json');

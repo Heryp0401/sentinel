@@ -6,32 +6,35 @@ Sentinel is **security infrastructure for Solana agents** — the pre-trade safe
 
 Built for the **Superteam × CoinGecko Long Tail hackathon (AI Agents track)**.
 
-![Zero dependencies](https://img.shields.io/badge/dependencies-0-14f195) ![Node](https://img.shields.io/badge/node-%E2%89%A520-9945ff) ![License](https://img.shields.io/badge/license-MIT-blue) ![Track](https://img.shields.io/badge/track-AI%20Agents-ffb020)
+![Zero npm dependencies](https://img.shields.io/badge/npm%20dependencies-0-14f195) ![Node](https://img.shields.io/badge/node-%E2%89%A520-9945ff) ![License](https://img.shields.io/badge/license-MIT-blue) ![Track](https://img.shields.io/badge/track-AI%20Agents-ffb020)
 
 ## Contents
 - [Live patrol results](#live-patrol-results--2026-12-12-coingecko-analyst-trending-solana-pools) · [Run it](#run-it-zero-dependencies-node--20) · [Analytics console](#analytics-console-depth-upgrade) · [Accuracy dashboard](#accuracy-dashboard) · [How it works](#how-it-works) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [Architecture](#architecture) · [Judging criteria](#how-sentinel-maps-to-the-judging-criteria) · [Screenshots & demo](#screenshots--demo) · [Safety & honesty](#safety--honesty)
 
-**Live demo:** https://heryp0401.github.io/sentinel/ · **Repo:** https://github.com/Heryp0401/sentinel · **Demo video (77s):** https://heryp0401.github.io/sentinel/demo.mp4
+**Live demo:** https://heryp0401.github.io/sentinel/ · **Repo:** https://github.com/Heryp0401/sentinel · **Demo video (66s):** https://heryp0401.github.io/sentinel/demo.mp4
 
 > **One-liner:** For Solana trading agents that can't watch every launch, Sentinel is the autonomous security layer that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
 
-## Live patrol results — 2026-12-12 (CoinGecko Analyst, trending Solana pools)
+## Live patrol results — 2026-12-12 (CoinGecko Analyst, 39-token universe)
 
-Real verdicts from Sentinel's first live patrol. The Pages demo embeds this as its primary feed, labeled **LIVE snapshot 2026-12-12**; fictional demo fixtures are shown separately below it.
+Real verdicts from Sentinel's expanded live patrol (snapshot `2026-12-12T02:21:28Z`): **39 unique Solana tokens — 19 trending pools + 20 new pools, deduped by mint — judged 0 CLEAR / 35 WATCH / 4 AVOID, with no live hard-rejects.** The Pages demo embeds this as its primary feed, labeled **LIVE snapshot 2026-12-12**; fictional demo fixtures are shown separately.
 
-| Token | Verdict | Risk | Evidence |
-|---|---|---|---|
-| Punch / SOL | CLEAR | 6 | GT Score 84.3 · top-10 holders 16.0% · reserve $355k |
-| PENGUIN / SOL | WATCH | 21 | GT 68.1 · top-10 43.7% · reserve $124k · concentration high |
-| MOONCAT / WBTC | WATCH | 16 | GT 61.6 · top-10 33.1% · reserve $42k · young pool |
-| QEPE / WBTC | CLEAR | 12 | GT 74.5 · top-10 30.5% · reserve $47k |
-| TWO / SOL | CLEAR | 6 | GT 81.8 · top-10 16.4% · reserve $94k |
-| CALYPSO / ANT | CLEAR | 10 | GT 69.9 · top-10 17.8% · reserve $104k · young pool |
-| PUNCH / STONK | WATCH | 25 | GT 49.7 · top-10 59.4% · reserve $20k · concentration high |
-| LDR / SOL | CLEAR | 12 | GT 65.8 · top-10 29.1% · reserve $24k |
-| SI / NVDAx | CLEAR | 6 | GT 78.7 · top-10 19.3% · reserve $468k |
+Why nothing cleared is the story, not a bug: LP lock/burn status was unverified on all 39 pools (+6 risk each), wash-volume / volume-vs-liquidity flags fired across the trending set, every new pool was newborn, and 30 of 39 tokens were scored from pool fields only (confidence 0.45–0.55) because holder/authority evidence was fetched for the original 9 (confidence 1.0). Unknown data floors verdicts at WATCH — Sentinel would rather clear nothing than clear on missing evidence. All 20 new pools landed WATCH (15 of them at risk 44, one point below AVOID); all 4 AVOID verdicts came from trending pools.
 
-6 CLEAR / 3 WATCH / 0 AVOID on the trending feed — Sentinel doesn't cry wolf; the AVOID and hard-reject behaviour is demonstrated on the labeled demo fixtures. Fields not fetched in that patrol are shown as — in the demo, never invented.
+| Token | Source | Verdict | Risk | Evidence |
+|---|---|---|---|---|
+| LDR / SOL | trending | WATCH | 18 | Safest in universe (tied) |
+| SI / NVDAx | trending | WATCH | 18 | GT 78.7 · top-10 19.3% · reserve $469k |
+| PENGUIN / SOL | trending | WATCH | 21 | GT 68.1 · top-10 43.7% · concentration high |
+| Punch / SOL | trending | WATCH | 28 | GT 84.3 · top-10 16.0% · reserve $355k · wash/volume flags — was CLEAR 6 in the earlier patrol (see time-travel) |
+| PUNCH / STONK | trending | AVOID | 47 | GT 49.7 · top-10 59.4% · reserve $20k — was WATCH 25 earlier |
+| bob / SOL | trending | AVOID | 51 | Shallow liquidity · wash flags · holder data unknown |
+| Koji / SOL | trending | AVOID | 55 | Shallow liquidity · wash flags · holder data unknown |
+| パンチ / SOL | trending | AVOID | 55 | Shallow liquidity · wash flags · holder data unknown |
+
+Fields not fetched for a token are shown as — / unknown in the demo, never invented. The AVOID and hard-reject behaviour beyond these four is demonstrated on the labeled demo fixtures (3 CLEAR / 2 WATCH / 5 AVOID, including 3 hard-reject honeypots).
+
+**30-second judge path:** Patrol table (39 ranked verdicts, filter Trending / New pools / ★ Watchlist) → click PUNCH/STONK for the dossier (derived price path, liquidity depth, insider/cluster, time-travel WATCH 25 → AVOID 47) → Watch view (alerts + leaderboard) → Trace (decision replay) → Ledger (self-grading). Keys `1`–`6` switch views; `⌘K` opens the command palette; paste any mint into search to validate it.
 
 ## Run it (zero dependencies, Node ≥ 20)
 
@@ -51,7 +54,7 @@ npm test               # scoring + patrol/ledger tests
 
 ## Analytics console (depth upgrade)
 
-The console is an analytical instrument, not a card feed — all charts hand-rolled canvas, zero libraries:
+The console is an app shell with six switchable views (Patrol / Market / Trace / Compare / Ledger / Watch, keys `1`–`6`) — an analytical instrument, not a card feed. All charts are hand-rolled canvas; ECharts was evaluated and skipped (~489 KB payload) in favour of purpose-built canvas renderers. Motion (view transitions, chart draw-in, star/dossier animation) uses GSAP **vendored locally** (`public/gsap.min.js`, 73 KB, no CDN, no npm install); `prefers-reduced-motion` disables it.
 
 - **Market context** — verdict-distribution donut, risk-score histogram, patrol telemetry (mean risk/confidence, hard-reject count, median liquidity).
 - **Agent decision trace** — animated step-by-step replay per token: DISCOVER → SCREEN → EVIDENCE (endpoint by endpoint) → SCORE → VERDICT → LEDGER.
@@ -61,6 +64,9 @@ The console is an analytical instrument, not a card feed — all charts hand-rol
 - **Tape badge** — Accumulating / Distributing / Balanced from buy/sell *counts* (tape counts beat dollar volume, which wash trading fakes).
 - **Token comparison** — two tokens side by side: radar overlay + per-metric winner table.
 - **Ledger analytics** — graded-outcome bars per verdict and accuracy-by-verdict-type chart; WATCH is intentionally ungraded.
+- **Watch view** — alerts feed (every AVOID + hard-reject, demo entries tagged DEMO), safest/riskiest-5 leaderboard over the live universe only, and a star-to-watchlist that persists in `localStorage` (nothing leaves the device; starred mints outside the current universe are shown as unscanned, never given an invented verdict).
+- **Dossier depth** — derived price path (log scale, reconstructed as price ÷ (1 + window % change) from CoinGecko m5/m15/m30/h1/h6/h24 windows, explicitly labeled **"Derived, not candles"** — shape between points is interpolation), liquidity-depth bars (value retained exiting $100–$50k, constant-product model on reported reserve), insider/cluster read (top-10/top-1, holder bands, HHI/Nakamoto where known, bundle-cluster flags, pool share called out as a known entity — wallet funding-graph linkage is not in CoinGecko data and is never fabricated), and time-travel (earlier-vs-now diff for the 9 tokens present in both patrols, e.g. Punch CLEAR 6 → WATCH 28; tokens without an earlier snapshot say so instead of backfilling history).
+- **Mint search** — symbol/name search plus strict base58 mint validation (charset + decodes to exactly 32 bytes, so `0 O I l` typos are caught). Locally, a valid mint scans live; on the static Pages build (no API key in the browser, by design) a valid-but-unpatrolled mint gets an honest explanation and the exact local/MCP commands — never an invented verdict.
 
 `public/index.html` and the GitHub Pages build stay in sync via `node scripts/build-pages.mjs` (injects `docs/snapshot.json`).
 
@@ -68,9 +74,9 @@ The console is an analytical instrument, not a card feed — all charts hand-rol
 
 The console's decision-ledger section is Sentinel's public scoreboard:
 
-- **Verdict breakdown (live patrol 2026-12-12):** 6 CLEAR · 3 WATCH · 0 AVOID across 9 trending Solana tokens. Demo fixtures (labeled): 3 CLEAR · 2 WATCH · 5 AVOID, including 3 hard-reject honeypots.
+- **Verdict breakdown (live patrol 2026-12-12):** 0 CLEAR · 35 WATCH · 4 AVOID across the 39-token universe (19 trending + 20 new pools). Demo fixtures (labeled): 3 CLEAR · 2 WATCH · 5 AVOID, including 3 hard-reject honeypots.
 - **Graded outcomes:** every verdict is re-checked at +1h/+6h/+24h. AVOID is correct only if price fell ≥30% or liquidity ≥40%; CLEAR only if it held; WATCH is ungraded. Demo ledger: 4/4 graded correct (simulated outcomes, marked `(demo)`).
-- **Confidence calibration:** confidence reflects data completeness, not certainty. Live verdicts scored 0.36–0.55 confidence because that patrol fetched trending pools + token info only; a full patrol (holders, trades, GoPlus) raises confidence toward 1.0. Low-confidence CLEARs are still floored by missing-data rules — unknown never reads as safe. As graded outcomes accumulate, verdict bands should be recalibrated against the ledger, not vibes.
+- **Confidence calibration:** confidence reflects data completeness, not certainty. In the 39-token snapshot, the 9 tokens with rich holder/authority evidence scored 1.0; the 30 scored from pool fields only scored 0.45 (4 tokens) to 0.55 (26 tokens) and carry an explicit INSUFFICIENT_DATA flag. A full patrol (holders, trades, GoPlus) raises confidence toward 1.0. Low-confidence CLEARs are still floored by missing-data rules — unknown never reads as safe. As graded outcomes accumulate, verdict bands should be recalibrated against the ledger, not vibes.
 
 Alerts: `src/alert.mjs` formats any verdict or patrol digest as Telegram (MarkdownV2) or Discord markdown — pipe it to your own bot/webhook.
 
@@ -107,7 +113,7 @@ Solana is the subject and the hunting ground: every pool, token, holder and trad
 
 ## Interfaces
 
-- **Web console** (`npm start`): market-context analytics, decision trace replay, patrol feed with mini radars + tape badges, dossiers with bubble map/radar/slippage curve, token comparison, ledger analytics.
+- **Web console** (`npm start`): six views — Patrol (39-token ranked table, source/verdict/watchlist filters, base58 mint search), Market (donut/histogram/telemetry), Trace (decision replay), Compare (radar overlay), Ledger (self-grading analytics), Watch (alerts, leaderboard, localStorage watchlist); dossiers add derived price path, liquidity depth, insider/cluster and time-travel to the bubble map/radar/exit curve.
 - **CLI patrol** (`npm run patrol:watch`): the autonomous loop.
 - **MCP server** (`npm run mcp`): `sentinel_scan`, `sentinel_verdict`, `sentinel_ledger` — other agents call Sentinel before trading.
 
@@ -134,7 +140,7 @@ src/patrol.mjs     patrol loop, decision ledger, outcome re-checks, accuracy
 src/server.mjs     zero-dependency HTTP console + /api/patrol /api/token/:mint /api/ledger
 src/mcp.mjs        MCP stdio server (JSON-RPC)
 src/alert.mjs      Telegram/Discord verdict alert formatter
-public/index.html  console UI
+public/index.html  console UI (+ vendored gsap.min.js, 73 KB, no CDN)
 tests/             scoring + patrol/ledger + GoPlus mapping tests
 data/ledger.json   decision ledger (created at runtime, gitignored)
 ```
@@ -145,30 +151,32 @@ data/ledger.json   decision ledger (created at runtime, gitignored)
 |---|---|
 | Usefulness | Rug avoidance is Solana's #1 retail pain; verdict + exit-slippage answers "can I sell?" before buying |
 | CoinGecko data at work | Discovery, evidence and outcome grading all run on CoinGecko endpoints (table above); every number tagged with its source endpoint in the dossier |
-| Execution | Zero dependencies, 2-command run, demo mode without a key, tests green, MCP + CLI + console all working |
+| Execution | Zero npm dependencies (GSAP vendored), 2-command run, demo mode without a key, tests green, MCP + CLI + console all working |
 | Solana integration | Solana onchain data end-to-end; risk model built on Solana mechanics (mint/freeze authority, Token-2022 extensions via GoPlus, SPL holder concentration, AMM exit liquidity) |
-| Design & demo | Console leads with self-graded accuracy; 3-min demo script below; hard-rejects and confidence visible on every card |
+| Design & demo | App-shell console (6 views, keys 1–6, Cmd-K), Watch alerts/leaderboard, dossier derived-chart/depth/insider/time-travel, GSAP motion with reduced-motion respect; 66s demo video; confidence and unknowns visible on every row |
 | Autonomous + grounded (track lens) | Patrol loop runs unattended (`patrol:watch`); deterministic scoring, every flag cites its evidence number, unknown data floors at WATCH instead of CLEAR |
 
 ## Screenshots & demo
 
-**Live demo:** https://heryp0401.github.io/sentinel/ — primary feed is the **LIVE snapshot 2026-12-12** above; demo fixtures/ledger are labeled as such below it. Run locally with `COINGECKO_API_KEY` for continuous live patrol.
+**Live demo:** https://heryp0401.github.io/sentinel/ — primary feed is the **LIVE snapshot 2026-12-12** 39-token universe above; demo fixtures/ledger are labeled as such. Run locally with `COINGECKO_API_KEY` for continuous live patrol.
 
-**Demo video (77s):** [docs/demo.mp4](docs/demo.mp4)
+**Demo video (66s):** [docs/demo.mp4](docs/demo.mp4) — rendered data cards with voiceover (not a screen recording), regenerated for the champion rebuild.
 
-![Market context — verdict donut and risk histogram](docs/screenshots/01-hero.png)
-![Patrol feed — mini risk radars and tape badges](docs/screenshots/02-patrol-feed.png)
-![Token dossier — holder bubble map and risk radar](docs/screenshots/03-dossier-hard-reject.png)
-![Ledger analytics, comparison overlay and decision trace](docs/screenshots/04-ledger-mcp.png)
+![Patrol universe — 39 live tokens, 0 CLEAR / 35 WATCH / 4 AVOID, safest and riskiest rows](docs/screenshots/01-hero.png)
+![Watch view — live AVOID alerts, safest-5 leaderboard, localStorage watchlist](docs/screenshots/02-watch-view.png)
+![Token dossier — PUNCH/STONK AVOID 47: derived price path (labeled, not candles), liquidity depth, insider/cluster, time-travel](docs/screenshots/03-dossier-avoid.png)
+![Ledger self-grading (demo outcomes labeled) and MCP tools for other agents](docs/screenshots/04-ledger-mcp.png)
 
-_Cards rendered from real patrol verdict data (Punch CLEAR risk 6, PENGUIN WATCH risk 21, live 2026-12-12) and the labeled demo snapshot. The live console itself renders the same analytics interactively._
+_Cards rendered with Pillow from the real snapshot data in `docs/snapshot.json` (`scripts/make-submission-assets.py`) and labeled as rendered cards, not screen captures. The live console renders the same data interactively. The katakana token name パンチ is transliterated "Punch (JP)" on cards for font coverage._
 
-## Demo script (≤3 min)
+## Demo script (66s video; ≤3 min live)
 
-1. **0:00–0:15** — Problem: Solana's long tail rugs daily; nobody can watch every launch.
-2. **0:15–1:45** — Live patrol: Sentinel scans new pools, flags a real AVOID token, dossier shows the evidence (live mint authority, 71% top-10, $1k exit loses 30%+).
-3. **1:45–2:30** — Ledger: past verdicts vs outcomes, accuracy on screen.
-4. **2:30–3:00** — Another agent calls `sentinel_verdict` via MCP before swapping. CoinGecko data in, grounded verdict out.
+1. **0:00–0:11** — Problem + title: Solana's long tail rugs daily; nobody can watch every launch.
+2. **0:11–0:22** — Patrol universe: 39 live tokens judged, 0 cleared — and why (LP unverified, wash flags, unknown ≠ safe).
+3. **0:22–0:33** — Watch view: 4 live AVOID alerts, safest-5 leaderboard, star-to-watchlist.
+4. **0:33–0:44** — Dossier: PUNCH/STONK AVOID 47 — derived price path (labeled), liquidity depth, insider concentration 59.4%, time-travel WATCH 25 → AVOID 47.
+5. **0:44–0:55** — Ledger + MCP: self-grading at +1h/+6h/+24h (demo outcomes labeled); other agents call `sentinel_verdict` before swapping.
+6. **0:55–1:06** — Close: unknown is never safe; run commands; CoinGecko attribution.
 
 ## MCP API — tool schemas & examples
 
@@ -192,7 +200,7 @@ Example response (abridged, demo mode):
 ## Security, performance & error handling
 
 - **Security:** API key server-side only (`.env`, gitignored); mint params validated against base58 before reaching any API path; `nosniff`/`no-referrer` headers; no key or secret in client, repo, or logs.
-- **Performance:** zero dependencies; 60s TTL response cache + stale-on-error; static Pages demo; hand-rolled canvas charts (no chart library payload).
+- **Performance:** zero npm dependencies; 60s TTL response cache + stale-on-error; static Pages demo; hand-rolled canvas charts (ECharts skipped at ~489 KB); GSAP vendored at 73 KB for motion, no CDN requests.
 - **Error handling:** 429/5xx retried with exponential backoff (0.5s, 1s); malformed API payloads fall back to labeled demo data; a failed patrol serves the last good patrol labeled **STALE**; missing fields render `—` and floor verdicts at WATCH — unknown is never safe.
 - **Testing:** `npm test` covers scoring, patrol/ledger grading, GoPlus mapping, alerts, and edge cases (malformed payloads, missing fields, mint validation, backoff/cache).
 

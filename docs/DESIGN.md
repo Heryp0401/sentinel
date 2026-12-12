@@ -87,3 +87,26 @@ endless scroll fatigue. Response, keeping the calm-shell/dense-data system:
 - **Completeness**: demo fixtures now carry full 1h-window fields (labeled
   demo) so no empty cells sit next to rich live rows; live/demo feed toggle
   inside Patrol instead of a second long section.
+
+## Champion rebuild — Watch view, dossier depth, payload discipline (2026-12-12)
+
+- **Sixth view: Watch** (key `6`, alert-count badge on the rail): alerts feed
+  (AVOID + hard-rejects, demo tagged), safest/riskiest-5 leaderboard over the
+  live universe only, star-to-watchlist persisted in localStorage. Patrol
+  table gains source filters (Trending / New pools / ★ Watchlist) over the
+  39-token universe (19 trending + 20 new pools, deduped by mint).
+- **Dossier depth, honesty-labeled**: derived price path (log, reconstructed
+  from m5–h24 window % changes, "Derived, not candles" note in amber),
+  liquidity-depth retained-value bars ($100–$50k), insider/cluster read
+  (bands + bundle flags, pool share as known entity, no fabricated funding
+  graph), time-travel earlier-vs-now for the 9 twice-observed mints with an
+  explicit no-history state for the rest.
+- **Mint search**: strict base58 validation (decodes to 32 bytes); static
+  Pages build explains unscanned mints instead of inventing verdicts.
+- **Payload discipline**: ECharts evaluated and skipped (~489 KB); all charts
+  hand-rolled canvas. GSAP vendored locally (73 KB, `gsap.min.js` in both
+  `public/` and `docs/`, no CDN) for view/chart/star motion;
+  `prefers-reduced-motion` disables it. Zero npm dependencies retained.
+- **Verdict distribution as design input**: the 39-token snapshot is
+  0 CLEAR / 35 WATCH / 4 AVOID, so amber/red carry the patrol view and the
+  "why nothing cleared" explanation is part of the interface, not hidden.

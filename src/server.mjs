@@ -23,6 +23,10 @@ export const server = createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
       return res.end(readFileSync(`${ROOT}/public/index.html`, 'utf8'));
     }
+    if (url.pathname === '/gsap.min.js') { // vendored GSAP 3.15.1 (standard license), no CDN dependency
+      res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400', 'x-content-type-options': 'nosniff' });
+      return res.end(readFileSync(`${ROOT}/public/gsap.min.js`, 'utf8'));
+    }
     if (url.pathname === '/api/health') return json(res, 200, { ok: true, mode: client.mode, agent: 'sentinel' });
     if (url.pathname === '/api/patrol') {
       if (!lastPatrol || req.method === 'POST' || url.searchParams.has('fresh')) {
