@@ -1,0 +1,15 @@
+{
+  "name": "sentinel-rug-radar",
+  "version": "1.0.0",
+  "description": "SENTINEL — autonomous rug-radar agent patrolling Solana's long tail with CoinGecko data. Verdicts graded against outcomes.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "patrol": "node src/patrol.mjs",
+    "patrol:watch": "node src/patrol.mjs --watch",
+    "mcp": "node src/mcp.mjs",
+    "test": "for f in tests/*.test.mjs; do node \"$f\" || exit 1; done"
+  },
+  "license": "MIT"
+}

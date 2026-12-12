@@ -1,0 +1,153 @@
+// Sentinel verdict engine — deterministic, grounded, explainable.
+// Every input number comes from a CoinGecko API call; the score is ours.
+// Verdicts: CLEAR (no major flags) / WATCH (mixed) / AVOID (rug-risk).
+// Hard-reject switches (honeypot mechanics) force AVOID regardless of score.
+// Unknown data is never assumed clean: missing core inputs floor at WATCH.
+
+export function exitSlippage(reserveUsd, sellUsd) {
+  // Constant-product approximation: fraction of value lost selling into pool.
+  if (!reserveUsd || reserveUsd <= 0) return 1;
+  const half = reserveUsd / 2; // one side of pool
+  return sellUsd / (half + sellUsd);
+}
+
+const present = v => v !== null && v !== undefined;
+
+export function scoreToken(t) {
+  const flags = [];
+  const hardRejects = [];
+  let risk = 0; // 0 safe .. 100 rug-risk
+  const add = (code, detail, weight) => { risk += weight; flags.push({ code, detail, weight }); };
+  const hard = (code, detail, weight) => { hardRejects.push(code); add(code, detail, weight); };
+
+  // --- 1. Hard-reject honeypot switches (Token-2022 extensions + freeze) ---
+  // These let a creator block or confiscate sells; no other signal can offset.
+  if (t.freezeAuthority) hard('FREEZE_AUTHORITY_LIVE', 'Creator can freeze holder wallets — classic Solana honeypot', 50);
+  if (t.permanentDelegate) hard('PERMANENT_DELEGATE', 'Permanent delegate can move/burn tokens from any holder account', 50);
+  if (t.nonTransferable) hard('NON_TRANSFERABLE', 'Token cannot be transferred — holders can never sell', 50);
+  if (t.defaultFrozen) hard('DEFAULT_FROZEN', 'New holder accounts start frozen', 50);
+  if (t.transferHook) hard('TRANSFER_HOOK', 'Creator program runs on every transfer and can reject sells', 50);
+  if (t.balanceMutableAuthority) hard('BALANCE_MUTABLE_AUTHORITY', 'Authority can rewrite holder balances directly', 50);
+  if (t.closable) add('CLOSABLE_MINT', 'Mint account can be closed by its authority', 10);
+  if (t.metadataMutable) add('METADATA_MUTABLE', 'Token name/logo can be swapped after launch (impersonation risk)', 5);
+  if (present(t.transferFeePct) && t.transferFeePct > 5) {
+    hard('TRANSFER_FEE_CONFISCATORY', `Transfer fee ${t.transferFeePct}% on every move`, 50);
+  } else if (present(t.transferFeePct) && t.transferFeePct > 1) {
+    add('TRANSFER_FEE_HIGH', `Transfer fee ${t.transferFeePct}% on every move`, 10);
+  }
+
+  // Mint authority: heavy weight, auto-reject only when combined with other risk.
+  if (t.mintAuthority) add('MINT_AUTHORITY_LIVE', 'Creator can still mint new supply and dilute holders', 25);
+
+  // --- Distribution depth ---
+  const top10 = t.top10HolderPct ?? null;
+  if (top10 !== null) {
+    if (top10 >= 60) add('HOLDER_CONCENTRATION_EXTREME', `Top 10 holders own ${top10.toFixed(1)}%`, 20);
+    else if (top10 >= 40) add('HOLDER_CONCENTRATION_HIGH', `Top 10 holders own ${top10.toFixed(1)}%`, 15);
+    else if (top10 >= 25) add('HOLDER_CONCENTRATION_ELEVATED', `Top 10 holders own ${top10.toFixed(1)}%`, 6);
+  }
+  if (present(t.top1HolderPct)) {
+    if (t.top1HolderPct > 20) add('TOP1_WHALE', `Single wallet holds ${t.top1HolderPct.toFixed(1)}% of supply`, 15);
+    else if (t.top1HolderPct >= 10) add('TOP1_ELEVATED', `Single wallet holds ${t.top1HolderPct.toFixed(1)}% of supply`, 8);
+  }
+  if (present(t.hhi)) {
+    const hhi = t.hhi > 1 ? t.hhi / 10000 : t.hhi; // accept 0-1 or 0-10000 scale
+    if (hhi > 0.25) add('HHI_VERY_HIGH', `Holder HHI ${hhi.toFixed(3)} — supply dominated by few wallets`, 12);
+    else if (hhi > 0.15) add('HHI_HIGH', `Holder HHI ${hhi.toFixed(3)}`, 6);
+  }
+  if (present(t.nakamoto)) {
+    if (t.nakamoto <= 3) add('NAKAMOTO_LOW', `Only ${t.nakamoto} wallet(s) needed to control >50% of supply`, 10);
+    else if (t.nakamoto <= 5) add('NAKAMOTO_MODERATE', `${t.nakamoto} wallets control >50% of supply`, 5);
+  }
+
+  // --- Liquidity quality ---
+  const slip1k = present(t.reserveUsd) ? exitSlippage(t.reserveUsd, 1000) : null;
+  if (slip1k !== null) {
+    if (slip1k >= 0.3) add('THIN_LIQUIDITY', `Selling $1k loses ~${(slip1k * 100).toFixed(0)}% to slippage (reserve $${Math.round(t.reserveUsd)})`, 15);
+    else if (slip1k >= 0.1) add('SHALLOW_LIQUIDITY', `Selling $1k loses ~${(slip1k * 100).toFixed(0)}% to slippage`, 8);
+  }
+  const LP_WEIGHTS = { burned: 0, long_lock: 0, short_lock: 10, deployer_held: 20, unknown: 6 };
+  if (present(t.lpStatus) && t.lpStatus in LP_WEIGHTS && LP_WEIGHTS[t.lpStatus] > 0) {
+    const detail = {
+      short_lock: 'LP locked only short-term — protection expires soon',
+      deployer_held: 'LP tokens held unlocked by deployer — pool can be pulled',
+      unknown: 'LP lock/burn status unverified',
+    }[t.lpStatus];
+    add(`LP_${t.lpStatus.toUpperCase()}`, detail, LP_WEIGHTS[t.lpStatus]);
+  }
+  if (present(t.reserveUsd) && t.marketCapUsd > 0) {
+    const liqMcap = t.reserveUsd / t.marketCapUsd;
+    if (liqMcap < 0.03) add('LIQ_MCAP_CRITICAL', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap — paper mcap, no real exit`, 12);
+    else if (liqMcap < 0.10) add('LIQ_MCAP_THIN', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap`, 6);
+  }
+  if (present(t.poolAgeHours)) {
+    if (t.poolAgeHours < 1) add('POOL_NEWBORN', `Pool is ${Math.round(t.poolAgeHours * 60)} min old — fraud pools often die within the hour`, 8);
+    else if (t.poolAgeHours < 24) add('POOL_YOUNG', `Pool is ${t.poolAgeHours.toFixed(1)}h old`, 4);
+  }
+
+  // --- Flow signals ---
+  const volMcap = t.marketCapUsd > 0 && present(t.volume24hUsd) ? t.volume24hUsd / t.marketCapUsd : null;
+  if (volMcap !== null) {
+    if (volMcap >= 5) add('WASH_VOLUME_SUSPECT', `24h volume is ${volMcap.toFixed(1)}x market cap`, 10);
+    else if (volMcap >= 2) add('VOLUME_ELEVATED', `24h volume is ${volMcap.toFixed(1)}x market cap`, 5);
+  }
+  if (present(t.volume24hUsd) && t.reserveUsd > 0) {
+    const volLiq = t.volume24hUsd / t.reserveUsd;
+    if (volLiq > 10) add('VOL_LIQ_MANUFACTURED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity — manufactured flow`, 12);
+    else if (volLiq > 5) add('VOL_LIQ_ELEVATED', `24h volume is ${volLiq.toFixed(1)}x pool liquidity`, 6);
+  }
+  if (present(t.uniqueTraderRatio)) {
+    if (t.uniqueTraderRatio < 0.15) add('UNIQUE_TRADERS_VERY_LOW', `Unique-trader ratio ${t.uniqueTraderRatio.toFixed(2)} — same wallets round-tripping`, 12);
+    else if (t.uniqueTraderRatio < 0.3) add('UNIQUE_TRADERS_LOW', `Unique-trader ratio ${t.uniqueTraderRatio.toFixed(2)} — wash-trading signature`, 8);
+  }
+  if (present(t.sameSlotBuyCluster)) {
+    if (t.sameSlotBuyCluster >= 5) add('BUNDLE_CLUSTER', `${t.sameSlotBuyCluster} wallets bought in the same slot — coordinated bundle`, 20);
+    else if (t.sameSlotBuyCluster >= 3) add('BUNDLE_SUSPECT', `${t.sameSlotBuyCluster} wallets bought in the same slot`, 15);
+  }
+
+  const buys = t.buys24h ?? null, sells = t.sells24h ?? null;
+  if (present(buys) && present(sells) && buys + sells >= 50 && sells / (buys + sells) >= 0.65) {
+    add('SELL_PRESSURE', `${sells} sells vs ${buys} buys in 24h`, 8);
+  }
+
+  if (present(t.gtScore) && t.gtScore < 40) add('LOW_GT_SCORE', `GT Score ${t.gtScore}`, 10);
+
+  if (present(t.holderChange7dPct) && t.holderChange7dPct <= -20) {
+    add('HOLDERS_LEAVING', `Holders ${t.holderChange7dPct.toFixed(0)}% in 7d`, 8);
+  }
+
+  // Mint authority combined with substantial other risk = hard reject.
+  if (t.mintAuthority && risk - 25 >= 20 && !hardRejects.length) {
+    hardRejects.push('MINT_AUTHORITY_COMPOUND');
+    flags.push({ code: 'MINT_AUTHORITY_COMPOUND', detail: 'Live mint authority combined with other major risk flags', weight: 0 });
+  }
+
+  // --- Unknown-data handling + confidence ---
+  const core = { reserveUsd: t.reserveUsd, top10HolderPct: t.top10HolderPct, gtScore: t.gtScore };
+  const missingCore = Object.entries(core).filter(([, v]) => !present(v)).map(([k]) => k);
+  const tracked = ['reserveUsd', 'top10HolderPct', 'gtScore', 'marketCapUsd', 'volume24hUsd',
+    'buys24h', 'sells24h', 'mintAuthority', 'freezeAuthority', 'poolAgeHours', 'holderCount'];
+  // Authority fields: null = verified revoked (known), undefined = unknown.
+  const known = tracked.filter(k => k in t && (k.endsWith('Authority') ? t[k] !== undefined : present(t[k]))).length;
+  const confidence = Math.round((known / tracked.length) * 100) / 100;
+
+  let insufficient = false;
+  if (missingCore.length >= 2) {
+    insufficient = true;
+    add('INSUFFICIENT_DATA', `Core inputs missing (${missingCore.join(', ')}) — unknown is not safe`, 15);
+  }
+
+  risk = Math.min(100, risk);
+  let verdict = risk >= 45 ? 'AVOID' : risk >= 15 ? 'WATCH' : 'CLEAR';
+  if (hardRejects.length) verdict = 'AVOID';
+  if (insufficient && verdict === 'CLEAR') verdict = 'WATCH';
+
+  return {
+    risk, verdict, flags, confidence, hardRejects,
+    exitSlippage: {
+      usd100: exitSlippage(t.reserveUsd, 100),
+      usd1000: slip1k ?? 1,
+      usd10000: exitSlippage(t.reserveUsd, 10000),
+    },
+  };
+}

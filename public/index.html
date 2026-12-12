@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SENTINEL — Autonomous Rug-Radar Agent for Solana</title>
+<style>
+:root{--bg:#0a0a12;--panel:#12121e;--panel2:#171728;--line:#262640;--txt:#e8e8f2;--mut:#9a9ab5;--vio:#9945ff;--teal:#14f195;--red:#ff4d6d;--amber:#ffb020;--green:#14f195}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#2a1450 0,transparent 60%),radial-gradient(800px 400px at 0 0,#06382a 0,transparent 55%),var(--bg);color:var(--txt);font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:34px;letter-spacing:3px}h1 .cat{filter:drop-shadow(0 0 12px var(--vio))}
+.tag{color:var(--mut);max-width:640px;margin:6px 0 0}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.6px}
+.CLEAR{background:#0b3527;color:var(--green);border:1px solid #145c42}.WATCH{background:#3a2a05;color:var(--amber);border:1px solid #6b4d08}.AVOID{background:#3d0f1c;color:var(--red);border:1px solid #701c31}
+.mode{background:#1c1c30;color:var(--mut);border:1px solid var(--line)}
+button{background:linear-gradient(90deg,var(--vio),#14c8f1);color:#fff;border:0;padding:11px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}
+button:hover{opacity:.9}button:disabled{opacity:.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:22px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.15s}
+.card:hover{border-color:var(--vio);transform:translateY(-2px)}
+.card h3{margin:0 0 2px;font-size:19px}.sym{color:var(--mut);font-size:13px}
+.riskbar{height:8px;background:#23233a;border-radius:99px;margin:12px 0;overflow:hidden}.riskbar i{display:block;height:100%;border-radius:99px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:13.5px;color:var(--mut)}.kv b{color:var(--txt);font-weight:600;text-align:right}
+.flags{margin:12px 0 0;padding:0;list-style:none;font-size:13px}.flags li{padding:5px 0;border-top:1px dashed var(--line);color:#ffc9d4}
+.flags li.ok{color:var(--teal)}
+section{margin-top:44px}h2{letter-spacing:1px;margin:0 0 6px}.sub{color:var(--mut);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mut);font-size:12px;letter-spacing:.8px;text-transform:uppercase}
+.acc{display:flex;gap:28px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.acc .big{font-size:42px;font-weight:800;color:var(--teal)}
+dialog{background:var(--panel2);color:var(--txt);border:1px solid var(--vio);border-radius:18px;max-width:640px;width:92vw;padding:26px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+.src{font-size:12px;color:var(--mut);word-break:break-all}
+footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+</style></head><body><div class="wrap">
+<header><div>
+<h1><span class="cat">🐈‍⬛</span> SENTINEL</h1>
+<p class="tag"><b>For Solana traders &amp; trading agents:</b> Sentinel patrols every new token launch 24/7 and tells you <b>CLEAR, WATCH, or AVOID</b> before you ape — with the evidence, and a public track record of its own calls.</p>
+<p><span class="badge mode" id="mode">connecting…</span> <span class="badge mode" id="clock"></span></p>
+</div><button id="patrolBtn" onclick="patrol(true)">▶ Run patrol now</button></header>
+
+<div class="acc" id="heroStats" style="margin-top:24px"><div><div class="big" id="hsAcc">—</div><div class="sub">self-graded verdict accuracy</div></div><div><div class="big" style="color:var(--red)" id="hsAvoid">—</div><div class="sub">AVOID calls that actually bled</div></div><div><div class="big" style="color:var(--vio)" id="hsMode">—</div><div class="sub">data mode</div></div></div>
+<section><h2>Live patrol feed</h2><p class="sub">New + trending Solana pools, due-diligenced automatically. Click a token for its full dossier. Risk scores &amp; verdicts are Sentinel's own computation.</p>
+<div class="grid" id="feed">Loading patrol…</div></section>
+
+<section><h2>Decision ledger — the agent grades itself</h2>
+<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR is correct only if it held up.</p>
+<div class="acc" id="acc">Loading…</div>
+<div style="overflow-x:auto;margin-top:16px"><table><thead><tr><th>When</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Outcome (+24h)</th><th>Grade</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
+
+<footer>
+<p><b>Data provided by CoinGecko</b> — market, pool, holder and trade data via the CoinGecko API, attributed per CoinGecko's attribution guide. Verdicts, risk scores and accuracy are Sentinel's own computation, not CoinGecko fields. Not financial advice.</p>
+<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_ledger &nbsp;|&nbsp; Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).</p>
+</footer></div>
+
+<dialog id="dossier"><div id="dossierBody"></div><p style="text-align:right"><button onclick="dossier.close()">Close</button></p></dialog>
+
+<script>
+const $=id=>document.getElementById(id), fmt$=v=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<1?6:0});
+const riskColor=r=>r>=45?'var(--red)':r>=15?'var(--amber)':'var(--green)';
+async function patrol(fresh){
+  $('patrolBtn').disabled=true; $('patrolBtn').textContent='Patrolling…';
+  let d; try{ const r=await fetch('/api/patrol'+(fresh?'?fresh=1':'')); if(!r.ok) throw new Error('HTTP '+r.status); d=await r.json(); }
+  catch(e){ $('feed').innerHTML=`<p class="sub">⚠ Patrol failed (${e.message}). <button onclick="patrol(true)">Retry</button></p>`; $('mode').textContent='● connection error'; $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now'; return; }
+  if(!d.verdicts?.length){ $('feed').innerHTML='<p class="sub">No pools returned this patrol. Try again in a minute.</p>'; }
+  $('mode').textContent=d.mode==='live'?'● LIVE CoinGecko data':'● DEMO data (set COINGECKO_API_KEY for live)'; $('hsMode').textContent=d.mode==='live'?'LIVE':'DEMO';
+  $('clock').textContent='last patrol '+new Date(d.at).toLocaleTimeString();
+  $('feed').innerHTML=d.verdicts.map(v=>`<article class="card" onclick="showDossier('${v.mint}')">
+    <div style="display:flex;justify-content:space-between;align-items:start"><div><h3>${v.name}</h3><div class="sym">$${v.symbol} · ${v.dex||'solana'} · <span class="mono">${v.mint.slice(0,10)}…</span></div></div>
+    <span class="badge ${v.verdict}">${v.verdict}</span></div>
+    <div class="riskbar"><i style="width:${v.risk}%;background:${riskColor(v.risk)}"></i></div>
+    <div class="kv"><span>Risk score</span><b>${v.risk}/100</b><span>Price</span><b>${fmt$(v.evidence.priceUsd)}</b>
+    <span>Liquidity</span><b>${fmt$(v.evidence.reserveUsd)}</b><span>Market cap</span><b>${fmt$(v.evidence.marketCapUsd)}</b>
+    <span>Top-10 holders</span><b>${v.evidence.top10HolderPct==null?'—':v.evidence.top10HolderPct.toFixed(1)+'%'}</b>
+    <span>Exit $1k slippage</span><b>${(v.exitSlippage.usd1000*100).toFixed(1)}%</b><span>Confidence</span><b>${Math.round((v.confidence??0)*100)}%</b></div>${v.hardRejects?.length?`<p class="badge AVOID" style="margin-top:10px">⛔ HARD REJECT: ${v.hardRejects.join(' · ')}</p>`:''}
+    <ul class="flags">${v.flags.length?v.flags.slice(0,4).map(f=>`<li>⚠ ${f.detail}</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul></article>`).join('');
+  $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now';
+  loadLedger();
+}
+async function loadLedger(){
+  const d=await (await fetch('/api/ledger')).json(), a=d.accuracy; $('hsAcc').textContent=(a.pct??'—')+'%'; $('hsAvoid').textContent=a.byVerdict.AVOID.correct+'/'+a.byVerdict.AVOID.graded;
+  $('acc').innerHTML=`<div><div class="big">${a.pct??'—'}%</div><div class="sub">verdict accuracy (${a.correct}/${a.graded} graded)</div></div>
+  <div><div class="big" style="color:var(--red)">${a.byVerdict.AVOID.correct}/${a.byVerdict.AVOID.graded}</div><div class="sub">AVOID calls that bled</div></div>
+  <div><div class="big">${a.byVerdict.CLEAR.correct}/${a.byVerdict.CLEAR.graded}</div><div class="sub">CLEAR calls that held</div></div>
+  <div><div class="big" style="color:var(--vio)">${d.entries.length}</div><div class="sub">ledger entries shown</div></div>`;
+  $('ledger').innerHTML=d.entries.length?d.entries.slice(0,25).map(e=>{const o=e.outcomes?.h24||e.outcomes?.h6||e.outcomes?.h1;
+    return `<tr><td>${new Date(e.at).toLocaleString()}</td><td><b>${e.symbol}</b> <span class="sym">${e.name}</span></td>
+    <td><span class="badge ${e.verdict}">${e.verdict}</span></td><td>${e.risk}</td>
+    <td>${o?`price ${o.priceChangePct>0?'+':''}${o.priceChangePct}% · liq ${o.liquidityChangePct>0?'+':''}${o.liquidityChangePct}%${o.simulated?' (demo)':''}`:'pending…'}</td>
+    <td>${o?(o.correct===null?'—':o.correct?'✅ correct':'❌ wrong'):'—'}</td></tr>`}).join(''):'<tr><td colspan="6">No verdicts yet — run a patrol.</td></tr>';
+}
+async function showDossier(mint){
+  const d=await (await fetch('/api/token/'+encodeURIComponent(mint))).json(), e=d.evidence;
+  $('dossierBody').innerHTML=`<h2>${e.name} <span class="sym">$${e.symbol}</span> <span class="badge ${d.verdict}">${d.verdict}</span></h2>
+  <p class="mono">${e.mint}</p>
+  <div class="riskbar"><i style="width:${d.risk}%;background:${riskColor(d.risk)}"></i></div>
+  <div class="kv"><span>Risk score (Sentinel)</span><b>${d.risk}/100</b><span>Price</span><b>${fmt$(e.priceUsd)}</b>
+  <span>Market cap</span><b>${fmt$(e.marketCapUsd)}</b><span>Liquidity reserve</span><b>${fmt$(e.reserveUsd)}</b>
+  <span>24h volume</span><b>${fmt$(e.volume24hUsd)}</b><span>Buys / sells 24h</span><b>${e.buys24h??'—'} / ${e.sells24h??'—'}</b>
+  <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':'revoked'}</b><span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':'revoked'}</b>
+  <span>Top-10 holders</span><b>${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</b><span>Holders</span><b>${e.holderCount?.toLocaleString()??'—'}</b>
+  <span>GT Score</span><b>${e.gtScore??'—'}</b><span>Confidence</span><b>${Math.round((d.confidence??0)*100)}%</b>${d.hardRejects?.length?`<span>Hard rejects</span><b style="color:var(--red)">⛔ ${d.hardRejects.join(', ')}</b>`:''}<span>Exit slippage $100/$1k/$10k</span><b>${(d.exitSlippage.usd100*100).toFixed(1)}% / ${(d.exitSlippage.usd1000*100).toFixed(1)}% / ${(d.exitSlippage.usd10000*100).toFixed(0)}%</b></div>
+  <ul class="flags">${d.flags.length?d.flags.map(f=>`<li>⚠ <b>${f.code}</b> — ${f.detail} (+${f.weight})</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul>
+  <p class="src">Evidence sources: ${(e.sources||[]).join(' · ')||'demo fixture'}<br>Data provided by CoinGecko. Score &amp; verdict are Sentinel's own computation.</p>`;
+  $('dossier').showModal();
+}
+patrol(false);
+</script></body></html>
