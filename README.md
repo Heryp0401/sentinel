@@ -6,7 +6,12 @@ Sentinel is **security infrastructure for Solana agents** — the pre-trade safe
 
 Built for the **Superteam × CoinGecko Long Tail hackathon (AI Agents track)**.
 
-**Live demo:** https://heryp0401.github.io/sentinel/ · **Repo:** https://github.com/Heryp0401/sentinel · **Demo video (72s):** https://heryp0401.github.io/sentinel/demo.mp4
+![Zero dependencies](https://img.shields.io/badge/dependencies-0-14f195) ![Node](https://img.shields.io/badge/node-%E2%89%A520-9945ff) ![License](https://img.shields.io/badge/license-MIT-blue) ![Track](https://img.shields.io/badge/track-AI%20Agents-ffb020)
+
+## Contents
+- [Live patrol results](#live-patrol-results--2026-12-12-coingecko-analyst-trending-solana-pools) · [Run it](#run-it-zero-dependencies-node--20) · [Analytics console](#analytics-console-depth-upgrade) · [Accuracy dashboard](#accuracy-dashboard) · [How it works](#how-it-works) · [CoinGecko API](#how-coingecko-api-is-used) · [Solana](#how-solana-is-used) · [Architecture](#architecture) · [Judging criteria](#how-sentinel-maps-to-the-judging-criteria) · [Screenshots & demo](#screenshots--demo) · [Safety & honesty](#safety--honesty)
+
+**Live demo:** https://heryp0401.github.io/sentinel/ · **Repo:** https://github.com/Heryp0401/sentinel · **Demo video (77s):** https://heryp0401.github.io/sentinel/demo.mp4
 
 > **One-liner:** For Solana trading agents that can't watch every launch, Sentinel is the autonomous security layer that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
 
@@ -149,7 +154,7 @@ data/ledger.json   decision ledger (created at runtime, gitignored)
 
 **Live demo:** https://heryp0401.github.io/sentinel/ — primary feed is the **LIVE snapshot 2026-12-12** above; demo fixtures/ledger are labeled as such below it. Run locally with `COINGECKO_API_KEY` for continuous live patrol.
 
-**Demo video (72s):** [docs/demo.mp4](docs/demo.mp4)
+**Demo video (77s):** [docs/demo.mp4](docs/demo.mp4)
 
 ![Market context — verdict donut and risk histogram](docs/screenshots/01-hero.png)
 ![Patrol feed — mini risk radars and tape badges](docs/screenshots/02-patrol-feed.png)

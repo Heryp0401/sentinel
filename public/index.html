@@ -53,32 +53,49 @@ footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(
 .outbar .track{height:16px;background:#23233a;border-radius:6px;position:relative}
 .outbar .fill{position:absolute;top:0;height:100%;border-radius:6px}
 .cmp td.win{color:var(--teal);font-weight:700}
+
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.card:focus-visible{outline:2px solid var(--blue)}
+.skel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel);color:var(--mut)}
+.skel .bar{height:14px;border-radius:6px;background:linear-gradient(90deg,#1c1c30,#2a2a48,#1c1c30);background-size:200% 100%;animation:sh 1.4s infinite;margin:10px 0}
+@keyframes sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+  .wrap{padding:20px 14px 44px}h1{font-size:27px;letter-spacing:2px}
+  .grid{grid-template-columns:1fr}.cols,.cols2{grid-template-columns:1fr}
+  .acc{gap:18px;padding:16px}.acc .big{font-size:32px}
+  .outbar{grid-template-columns:92px 1fr 104px;font-size:12px}
+  .axisrow{grid-template-columns:92px 1fr 38px}
+  dialog{padding:18px}button{width:100%}select{width:100%;margin-bottom:8px}
+  .cardtop{flex-direction:column}.miniRadar{align-self:center}
+  th,td{padding:8px;font-size:13px}
+}
 </style></head><body><div class="wrap">
 <header><div>
 <h1><span class="cat">🐈‍⬛</span> SENTINEL</h1>
 <p class="tag"><b>Security infrastructure for Solana agents:</b> Sentinel is the pre-trade safety layer other agents call before they swap — it patrols every new token launch 24/7, issues <b>CLEAR, WATCH, or AVOID</b> with grounded evidence, and publishes a graded track record of its own calls. Not a dashboard: an autonomous agent with an MCP interface.</p>
 <p><span class="badge mode" id="mode">connecting…</span> <span class="badge mode" id="clock"></span></p>
-</div><button id="patrolBtn" onclick="patrol(true)">▶ Run patrol now</button></header>
+</div><button id="patrolBtn" aria-label="Run a new Sentinel patrol" onclick="patrol(true)">▶ Run patrol now</button></header>
 
 <div class="acc" id="heroStats" style="margin-top:24px"><div><div class="big" id="hsAcc">—</div><div class="sub">self-graded verdict accuracy</div></div><div><div class="big" style="color:var(--red)" id="hsAvoid">—</div><div class="sub">AVOID calls that actually bled</div></div><div><div class="big" style="color:var(--vio)" id="hsMode">—</div><div class="sub">data mode</div></div><div><div class="big" id="hsScanned" style="color:var(--blue)">—</div><div class="sub">tokens due-diligenced</div></div></div>
 
 <section><h2>Market context — what the patrol sees</h2>
-<p class="sub">Verdict distribution and risk-score histogram across every token Sentinel has due-diligenced in this view (live snapshot + labeled demo fixtures on the static build). A healthy long tail is mostly CLEAR/WATCH; AVOID clustering means launch quality is deteriorating.</p>
+<p class="sub">Verdict distribution and risk-score histogram across every token Sentinel has due-diligenced in this view (live snapshot + labeled demo fixtures on the static build). When AVOID starts clustering, launch quality is deteriorating — that shift is the signal.</p>
 <div class="cols">
-<div class="panel"><h3 style="margin-top:0">Verdict distribution</h3><canvas id="donut" width="300" height="230"></canvas><div class="legend" id="donutLegend"></div></div>
-<div class="panel"><h3 style="margin-top:0">Risk-score histogram</h3><canvas id="hist" width="460" height="230"></canvas><div class="legend"><span><i style="background:var(--green)"></i>CLEAR &lt;15</span><span><i style="background:var(--amber)"></i>WATCH 15–44</span><span><i style="background:var(--red)"></i>AVOID ≥45</span></div></div>
+<div class="panel"><h3 style="margin-top:0">Verdict distribution</h3><canvas id="donut" role="img" aria-label="Donut chart of verdict distribution" width="300" height="230"></canvas><div class="legend" id="donutLegend"></div></div>
+<div class="panel"><h3 style="margin-top:0">Risk-score histogram</h3><canvas id="hist" role="img" aria-label="Histogram of risk scores" width="460" height="230"></canvas><div class="legend"><span><i style="background:var(--green)"></i>CLEAR &lt;15</span><span><i style="background:var(--amber)"></i>WATCH 15–44</span><span><i style="background:var(--red)"></i>AVOID ≥45</span></div></div>
 <div class="panel"><h3 style="margin-top:0">Patrol telemetry</h3><div class="kv" id="telemetry"></div></div>
 </div></section>
 
 <section><h2>Agent decision trace</h2>
-<p class="sub">Watch the agent think: discover → screen → gather evidence endpoint by endpoint → score → verdict → ledger entry. Pick a token and replay its patrol.</p>
+<p class="sub">Every verdict leaves a paper trail. Replay one: discover → screen → evidence, endpoint by endpoint → score → verdict → ledger.</p>
 <div class="panel">
-<p style="margin-top:0"><select id="traceSel" onchange="runTrace()"></select> <button class="ghost" onclick="runTrace()">↻ Replay trace</button></p>
+<p style="margin-top:0"><label class="sym" for="traceSel">Token</label> <select id="traceSel" aria-label="Token for decision trace" onchange="runTrace()"></select> <button class="ghost" onclick="runTrace()">↻ Replay trace</button></p>
 <ol class="trace" id="trace"></ol>
 </div></section>
 
 <section><h2 id="feedTitle">Live patrol feed</h2><p class="sub" id="feedSub">New + trending Solana pools, due-diligenced automatically. Mini radar = 6-axis risk breakdown. Click a token for its full dossier. Risk scores &amp; verdicts are Sentinel's own computation.</p>
-<div class="grid" id="feed">Loading patrol…</div></section>
+<div class="grid" id="feed" aria-busy="true"><div class="skel">Patrolling Solana pools…<div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div><div class="skel">Patrolling Solana pools…<div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div><div class="skel">Patrolling Solana pools…<div class="bar"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:85%"></div></div></div></section>
 
 <section id="demoSection" style="display:none"><h2>Demo fixtures — hard-reject &amp; ledger examples</h2><p class="sub">Clearly-labeled DEMO data (fictional tokens) showing AVOID / hard-reject behaviour the live trending feed didn't contain on 2026-12-12. The decision ledger below is this demo ledger.</p>
 <div class="grid" id="demoFeed"></div></section>
@@ -86,26 +103,26 @@ footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(
 <section><h2>Token comparison</h2>
 <p class="sub">Side-by-side due diligence. Radar overlay: bigger shape = more risk on that axis. Winner per metric highlighted.</p>
 <div class="panel">
-<p style="margin-top:0"><select id="cmpA" onchange="renderCompare()"></select> <b>vs</b> <select id="cmpB" onchange="renderCompare()"></select></p>
-<div class="cols2"><div><canvas id="cmpRadar" width="420" height="340"></canvas><div class="legend" id="cmpLegend"></div></div>
+<p style="margin-top:0"><label class="sym" for="cmpA">Token A</label> <select id="cmpA" aria-label="Comparison token A" onchange="renderCompare()"></select> <b>vs</b> <label class="sym" for="cmpB">Token B</label> <select id="cmpB" aria-label="Comparison token B" onchange="renderCompare()"></select></p>
+<div class="cols2"><div><canvas id="cmpRadar" role="img" aria-label="Radar overlay comparing two tokens across six risk axes" width="420" height="340"></canvas><div class="legend" id="cmpLegend"></div></div>
 <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Metric</th><th id="cmpNameA">A</th><th id="cmpNameB">B</th></tr></thead><tbody id="cmpTable"></tbody></table></div></div>
 </div></section>
 
 <section><h2>Decision ledger — the agent grades itself</h2>
 <p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR is correct only if it held up. <b>Confidence calibration:</b> confidence = data completeness, not certainty — live verdicts at 0.36–0.55 reflect a trending+info patrol; full patrols (holders, trades, GoPlus) raise it. Bands get recalibrated against graded outcomes.</p>
-<div class="acc" id="acc">Loading…</div>
+<div class="acc" id="acc" aria-busy="true"><div class="sub">Loading decision ledger…</div></div>
 <div class="cols" style="margin-top:16px">
 <div class="panel"><h3 style="margin-top:0">Backtest — graded outcomes (+24h price)</h3><div id="outcomeBars"></div><p class="sub" style="margin:8px 0 0">Demo ledger outcomes are simulated and labeled; live verdicts grade as their windows mature.</p></div>
-<div class="panel"><h3 style="margin-top:0">Accuracy by verdict type</h3><canvas id="accChart" width="440" height="220"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>correct</span><span><i style="background:#3a3a55"></i>graded total</span></div></div>
+<div class="panel"><h3 style="margin-top:0">Accuracy by verdict type</h3><canvas id="accChart" role="img" aria-label="Accuracy by verdict type chart" width="440" height="220"></canvas><div class="legend"><span><i style="background:var(--teal)"></i>correct</span><span><i style="background:#3a3a55"></i>graded total</span></div></div>
 </div>
 <div style="overflow-x:auto;margin-top:16px"><table><thead><tr><th>When</th><th>Token</th><th>Verdict</th><th>Risk</th><th>Outcome (+24h)</th><th>Grade</th></tr></thead><tbody id="ledger"></tbody></table></div></section>
 
 <footer>
 <p><b>Data provided by CoinGecko</b> — market, pool, holder and trade data via the CoinGecko API, attributed per CoinGecko's attribution guide. Verdicts, risk scores, breakdowns and accuracy are Sentinel's own computation, not CoinGecko fields. Not financial advice.</p>
-<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_ledger &nbsp;|&nbsp; Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).<span id="pagesNote"></span></p>
+<p class="mono">MCP tools for other agents: sentinel_scan · sentinel_verdict · sentinel_ledger &nbsp;|&nbsp; Built for the Superteam × CoinGecko Long Tail hackathon (AI Agents track).<span id="pagesNote"></span> · <a href="https://github.com/Heryp0401/sentinel" style="color:var(--blue)">GitHub repo</a> · <a href="https://heryp0401.github.io/sentinel/demo.mp4" style="color:var(--blue)">Demo video (77s)</a></p>
 </footer></div>
 
-<dialog id="dossier"><div id="dossierBody"></div><p style="text-align:right"><button onclick="dossier.close()">Close</button></p></dialog>
+<dialog id="dossier" aria-label="Token dossier"><div id="dossierBody"></div><p style="text-align:right"><button onclick="dossier.close()" aria-label="Close dossier">Close</button></p></dialog>
 
 <script>
 /*__PAGES_SNAPSHOT__*/
@@ -279,7 +296,7 @@ function bubbleMap(cv, v){
 /* ---------- cards / feed ---------- */
 function cardHtml(v,i){
   const e=v.evidence||{};
-  return `<article class="card" onclick="showDossier('${v.mint}')">
+  return `<article class="card" tabindex="0" role="button" aria-label="Open dossier for ${v.name}, verdict ${v.verdict}, risk ${v.risk}" onclick="showDossier('${v.mint}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDossier('${v.mint}')}">
   <div class="cardtop"><div class="grow">
     <div style="display:flex;justify-content:space-between;align-items:start"><div><h3>${v.name}</h3><div class="sym">$${v.symbol} · ${v.dex||'solana'} · ${v.mode||''}</div></div>
     <span class="badge ${v.verdict}">${v.verdict}</span></div>
@@ -287,7 +304,7 @@ function cardHtml(v,i){
     <div class="kv"><span>Risk score</span><b>${v.risk}/100</b><span>Confidence</span><b>${Math.round((v.confidence??0)*100)}%</b>
     <span>Liquidity</span><b>${fmt$(e.reserveUsd)}</b><span>Top-10 holders</span><b>${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</b>
     <span>Exit $1k slippage</span><b>${v.exitSlippage?.usd1000==null?'—':(v.exitSlippage.usd1000*100).toFixed(2)+'%'}</b><span>GT Score</span><b>${e.gtScore??'—'}</b></div>
-  </div><canvas class="miniRadar" data-mint="${v.mint}" width="118" height="118" title="6-axis risk radar"></canvas></div>
+  </div><canvas class="miniRadar" data-mint="${v.mint}" width="118" height="118" role="img" aria-label="6-axis risk radar for ${v.symbol}"></canvas></div>
   ${v.hardRejects?.length?`<p class="badge AVOID" style="margin-top:10px">⛔ HARD REJECT: ${v.hardRejects.join(' · ')}</p>`:''}
   <p style="margin:10px 0 0">${tapeBadge(v)}</p>
   <ul class="flags">${v.flags?.length?v.flags.slice(0,4).map(f=>`<li>⚠ ${f.detail}</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul></article>`;
@@ -316,7 +333,7 @@ async function patrol(fresh){
   if(PAGES){ $('feedTitle').textContent='Live patrol feed — LIVE snapshot 2026-12-12';
     $('pagesNote').textContent=' Static GitHub Pages build: LIVE snapshot 2026-12-12 (CoinGecko Analyst patrol) as primary feed, labeled demo fixtures below; run locally with COINGECKO_API_KEY for continuous live patrol.';
     $('demoSection').style.display=''; $('demoFeed').innerHTML=demo.map(cardHtml).join(''); }
-  $('feed').innerHTML=FEED.length?FEED.map(cardHtml).join(''):'<p class="sub">No pools returned this patrol. Try again in a minute.</p>';
+  $('feed').removeAttribute('aria-busy'); $('feed').innerHTML=FEED.length?FEED.map(cardHtml).join(''):'<p class="sub">No pools returned this patrol. Try again in a minute.</p>';
   drawMiniRadars(); renderMarket(); populateSelectors(); runTrace();
   $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now';
   loadLedger();

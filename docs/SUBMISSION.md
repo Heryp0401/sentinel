@@ -4,12 +4,12 @@
 SENTINEL — Autonomous Rug-Radar Agent for Solana
 
 ## One-liner
-For Solana traders and trading agents who can't watch every launch, Sentinel is the autonomous agent that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
+For Solana trading agents that can't watch every launch, Sentinel is the autonomous security layer that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
 
 ## Links
 - Live demo: https://heryp0401.github.io/sentinel/
 - GitHub repo: https://github.com/Heryp0401/sentinel
-- Demo video (72s): https://heryp0401.github.io/sentinel/demo.mp4
+- Demo video (77s): https://heryp0401.github.io/sentinel/demo.mp4
 
 ## Description
 New Solana tokens rug every day. Humans can't patrol 24/7. Sentinel can.
@@ -20,14 +20,14 @@ Every verdict is deterministic and explainable: mint/freeze authority, Token-202
 
 **Proof it works on live data:** Sentinel's first live patrol (2026-12-12, CoinGecko Analyst API, trending Solana pools) judged 9 tokens — 6 CLEAR, 3 WATCH, 0 AVOID. Punch/SOL came back CLEAR risk 6 (GT Score 84.3, top-10 holders 16.0%, $355k reserve); PENGUIN/SOL and PUNCH/STONK were flagged WATCH for holder concentration. The live demo embeds this snapshot as its primary feed. Fictional demo fixtures — clearly labeled — demonstrate the AVOID/hard-reject behaviour and the self-grading ledger.
 
-Three interfaces: a web console (patrol feed, click-through token dossiers, accuracy ledger), a CLI patrol loop that runs unattended, and an MCP server (`sentinel_scan`, `sentinel_verdict`, `sentinel_ledger`) so other trading agents can check a mint with Sentinel before they swap. Zero dependencies — fresh clone runs with two commands, and a clearly-labeled demo mode works without an API key.
+Three interfaces: an analytics console (market-context donut/histogram, animated decision trace, 6-axis risk radars, holder bubble maps, exit-slippage curves, tape badges, token comparison, ledger analytics), a CLI patrol loop, a CLI patrol loop that runs unattended, and an MCP server (`sentinel_scan`, `sentinel_verdict`, `sentinel_ledger`) so other trading agents can check a mint with Sentinel before they swap. Zero dependencies — fresh clone runs with two commands, and a clearly-labeled demo mode works without an API key.
 
 ## How it maps to the judging criteria
 - **Usefulness:** Rug avoidance is Solana's #1 retail pain. The verdict plus exit-slippage simulation answers "can I actually sell this?" before buying.
 - **CoinGecko data at work:** Discovery (new/trending pools, megafilter), evidence (token info, top pools, top holders, holders chart, trades), and outcome grading all run on CoinGecko endpoints. Every number in the dossier is tagged with its source endpoint. Data provided by CoinGecko, attributed in the UI; scores and verdicts are Sentinel's own computation.
 - **Execution:** Zero dependencies, 2-command run, tests green, fresh-clone verified, console + CLI + MCP all working, live patrol proven against the Analyst API.
 - **Solana integration:** Solana onchain data end-to-end (network `solana`); the risk model is built on Solana mechanics — mint/freeze authority revocation, SPL/Token-2022 extensions, holder concentration, AMM exit liquidity.
-- **Design & demo:** Console leads with the live patrol feed and self-graded accuracy; hard-rejects and confidence visible on every card; 72-second demo video.
+- **Design & demo:** Analytics console — market context, decision-trace replay, risk radars, bubble maps, comparison overlay, ledger analytics; hard-rejects and confidence on every card; 77-second demo video with voiceover.
 - **Autonomous + grounded (track lens):** The patrol loop runs unattended and grades itself; scoring is deterministic, every flag cites its evidence, and missing data reduces confidence instead of defaulting to safe.
 
 ## How CoinGecko API is used

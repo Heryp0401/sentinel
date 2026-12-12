@@ -9,7 +9,7 @@ One-shot submission: verify every line before spending the credit.
 - [x] Built during hackathon — all code written 2026-12-12, git history shows it
 - [x] Public GitHub repo — https://github.com/Heryp0401/sentinel
 - [x] Live demo link — https://heryp0401.github.io/sentinel/ (HTTP 200 verified)
-- [x] Demo video ≤3 min — docs/demo.mp4, 79s, 1280×720, also at https://heryp0401.github.io/sentinel/demo.mp4
+- [x] Demo video ≤3 min — docs/demo.mp4, 77s, 1280×720, also at https://heryp0401.github.io/sentinel/demo.mp4
 - [x] README: setup steps (<5 commands, zero dependencies)
 - [x] README: `.env.example` present, no real key
 - [x] README: "How CoinGecko API is used" section with endpoint table
