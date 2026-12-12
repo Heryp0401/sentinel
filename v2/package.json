@@ -1,0 +1,1 @@
+{"name":"sentinel-v2","private":true,"type":"module","scripts":{"data":"node scripts/build-data.mjs","dev":"vite","build":"vite build","test":"node tests/data.test.mjs"}}

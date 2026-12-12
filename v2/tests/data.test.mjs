@@ -1,0 +1,12 @@
+import assert from 'node:assert';import{readFileSync}from'node:fs';
+const D=JSON.parse(readFileSync('public/data.json','utf8'));const T=D.tokens;
+assert(T.length>300,'console scale');assert(D.denominators.universe.n>1000,'universe');
+assert.equal(new Set(T.map(t=>t.mint)).size,T.length,'unique mints');
+for(const t of T){assert(t.risk>=0&&t.risk<=100);assert(t.confidence<1,'confidence never 100%');
+ assert.equal(t.verdict,t.risk<15?'CLEAR':t.risk<45?'WATCH':'AVOID','one band rule');
+ if(t.assetClass)assert.equal(t.hardRejects.length,0,'asset-class no hard reject '+t.symbol)}
+const eurc=T.find(t=>t.symbol==='EURC');if(eurc)assert(eurc.verdict==='CLEAR','EURC not false positive');
+assert(!T.some(t=>t.dex==='pancakeswap-v3-bsc'),'solana only');
+assert.equal(D.denominators.console.n,T.length,'denominator matches');
+assert(D.accuracy.pct===null||D.accuracy.graded>=30,'no small-n accuracy claim');
+console.log('v2 data tests green:',T.length,'console /',D.denominators.universe.n,'universe');
