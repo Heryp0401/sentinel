@@ -60,6 +60,7 @@ DEPEG_RISK:'A dollar stablecoin trading away from $1. Small deviations can be po
 DUPLICATE_SYMBOL:'Several patrol tokens share this ticker. The mint address is the identity — the symbol is not.',
 ASSET_CLASS:'Established asset class: issuer authorities exist by design. Scored for counterparty/peg risk instead.',
 NEW_POOL_FLOOR:'A pool minutes old has no track record. Sentinel floors it at WATCH however clean the first snapshot looks — CLEAR must be earned over time.',
+EXTREME_MOVER:'Price moved hundreds of percent in 24h. Parabolic moves in thin pools usually retrace violently — size for a total loss, not for momentum.',
 HEADLINE_WASH:'A brand-new pool headlining huge reserve/market cap on negligible real volume — seeded or wash liquidity dressed as depth. Demoted in feed ranking.',
 MCAP_SANITY:'Headline market cap contradicts pool liquidity or FDV. At least one reported figure is wrong, so mcap-derived ratios are unreliable for this token.'};
 const AXES:[string,string][]=[['authority','Authority'],['concentration','Holder concentration'],['liquidity','Liquidity depth'],['age','Pool age'],['flow','Flow / wash'],['dataGaps','Data gaps']];
@@ -167,7 +168,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">
  <button class="btn" id="share">Share verdict</button>
  <button class="btn ghost" id="star2">${watch.has(t.mint)?'★ Watching':'☆ Watch'}</button></div>`;
- $('#drawer').classList.add('open');drawerOpen=true;syncMotion();$('#sheet').scrollTop=0;
+ $('#drawer').classList.add('open');drawerOpen=true;$('#sheet').scrollTop=0;
  staggerIn('#sheet .tile, #sheet .flag',document,26,.7);
  $('#close').onclick=closeDossier;
  $('#copymint').onclick=()=>{navigator.clipboard?.writeText(t.mint);toast('Mint copied')};
@@ -200,9 +201,9 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
   {name:'Rest',value:t.dist.rest||0,itemStyle:{color:'#34d399'}}]}]});
  if(t.dist)bubbles($('#dbubble') as HTMLCanvasElement,t);
 }
-function closeDossier(){const d=$('#drawer');drawerOpen=false;syncMotion();
+function closeDossier(){const d=$('#drawer');drawerOpen=false;
  if(reducedMotion()){d.classList.remove('open');return}
- gsap.to('#sheet',{x:160,opacity:0,duration:.4,ease:'power2.in',onComplete:()=>{d.classList.remove('open');gsap.set('#sheet',{clearProps:'all'})}})}
+ const done=()=>{d.classList.remove('open');gsap.set('#sheet',{clearProps:'all'})};gsap.to('#sheet',{x:160,opacity:0,duration:.4,ease:'power2.in',onComplete:done});setTimeout(done,550)}
 
 function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
  const bands=[['Top 10 holders',t.dist.top10,'#fb7185'],['Next band',t.dist.b11||0,'#fbbf24'],['Everyone else',t.dist.rest||0,'#34d399']];
@@ -384,7 +385,7 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
    if(b===hover){ctx.globalAlpha=1;ctx.fillStyle='#e8ecf1';ctx.font=`700 ${25*u}px monospace`;ctx.textAlign='center';
     ctx.fillText(`${b.s} ${b.v} ${b.risk}`,Math.min(Math.max(bx,90*u),w-90*u),Math.max(by-24*u,30*u))}});
   ctx.globalAlpha=1;ctx.fillStyle='#34d399';ctx.beginPath();ctx.arc(cx,cy,7*u,0,6.29);ctx.fill();
-  ang=reduced?ang:((performance.now()/10000)%1)*6.2832; // exactly 10s per revolution, frame-rate independent
+  ang=reduced?ang:((performance.now()/6000)%1)*6.2832; // exactly 6s per revolution — perceptible at a glance, frame-rate independent
   if(!reduced)requestAnimationFrame(draw);else running=false};
  radarKick=()=>{if(!running&&!reduced)draw()};
  draw();
@@ -407,7 +408,7 @@ function setView(v:string,animate=true){view=v;$$('.nav').forEach(n=>n.classList
  if(animate){staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,28,.85);if(v==='patrol')staggerIn('#tbody tr:nth-child(-n+12)',document,22,.75)}
  requestAnimationFrame(revealScan)}
 
-async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const c=D.denominators.console;
+async function boot(){D=await(await fetch(`data.json?v=${__BUILD_HASH__}`,{cache:'no-store'})).json();T=D.tokens;const c=D.denominators.console;
  const ago=Math.max(0,Math.round((Date.now()-Date.parse(D.patrolAt))/60000));
  $('#app').innerHTML=`<div class="shell"><aside class="rail"><div class="logo">SENTINEL<i>.</i></div>
  ${[['patrol','Patrol','1'],['market','Market','2'],['trace','Trace','3'],['compare','Compare','4'],['watch','Watch','5'],['ledger','Ledger','6'],['method','Method','7']]
@@ -515,8 +516,8 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
  ($('#cmdq') as HTMLInputElement).oninput=e=>cmdRender((e.target as HTMLInputElement).value.toLowerCase());
  addEventListener('keydown',e=>{const tag=(e.target as HTMLElement).tagName;
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openCmd();return}
+  if(e.key==='Escape'){closeDossier();return}
   if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
-  if(e.key==='Escape')closeDossier();
   if(e.key==='?')keys.showModal();
   const v=['patrol','market','trace','compare','watch','ledger','method'][+e.key-1];if(v)setView(v)});
  const byRisk=[...T].sort((a,b)=>(b.rankScore||0)-(a.rankScore||0));

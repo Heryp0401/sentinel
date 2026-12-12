@@ -82,6 +82,12 @@ function canon(v,symCount){
     flags.unshift({code:'HEADLINE_WASH',detail:`Pool is ${ageH<1?Math.max(1,Math.round(ageH*60))+' minutes':ageH.toFixed(1)+' hours'} old yet headlines $${Math.round(Math.max(reserve,mcap)).toLocaleString()} reserve/mcap on only $${Math.round(vol).toLocaleString()} 24h volume — seeded or wash liquidity, not earned depth. Demoted in feed ranking.`,weight:25});
     risk=Math.min(100,Math.max(risk+25,45));
   }
+  // Extreme 24h movers: parabolic in a thin pool is a risk signal, not proof.
+  const ch24=e.priceChange24hPct;
+  if(!asset&&ch24!=null&&ch24>=300&&!flags.some(f=>f.code==='EXTREME_MOVER')){
+    flags.unshift({code:'EXTREME_MOVER',detail:`Up ${Math.round(ch24).toLocaleString()}% in 24h — parabolic moves in thin long-tail pools usually retrace violently; treat momentum as exit liquidity for earlier wallets`,weight:4});
+    risk=Math.min(100,Math.max(risk+4,20));
+  }
   // Stable-like ticker far from $1 is depeg risk even without asset-class cap.
   if(!asset&&/usd$/i.test(v.symbol)&&price>0&&Math.abs(price-1)>0.05&&!flags.some(f=>f.code==='DEPEG_RISK')){
     const dev=Math.abs(price-1)*100;
