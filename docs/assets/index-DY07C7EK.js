@@ -101,7 +101,7 @@ var e=Object.defineProperty,t=(t,n)=>{let r=Object.setPrototypeOf({},null);for(v
  <section class="view" id="view-patrol">
   <div class="hero"><div><div class="eyebrow">Autonomous rug radar · Solana long tail</div>
   <h1>Know if it's a rug.<br><span class="g">Before</span> you <span class="r">swap</span>.</h1>
-  <p class="lede">Sentinel patrols CoinGecko's Solana pools, scores every token it finds, and grades its own verdicts in public. ${GA.denominators.universe.n.toLocaleString()} tokens scored in the full universe; ${e.n} enriched tokens browsable here. The universe count moves between patrols — pools launch, drain and dedupe by mint every hour; a changing count is the long tail breathing, not missing data.</p>
+  <p class="lede">Sentinel patrols CoinGecko's Solana pools, scores the tokens its patrol finds, and publishes every verdict for public grading. ${GA.denominators.universe.n.toLocaleString()} tokens scored in the full universe; ${e.n} enriched tokens browsable here. The universe count moves between patrols — pools launch, drain and dedupe by mint every hour; a changing count is the long tail breathing, not missing data.</p>
   <div class="search"><input id="heroq" placeholder="Search symbol, name or paste a mint…" aria-label="search">
   <button class="btn" id="herogo">Scan</button></div>
   <div class="stats">
