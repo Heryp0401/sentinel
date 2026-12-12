@@ -30,10 +30,7 @@ function enrich(v) {
   v.breakdown = breakdownOf(v);
   const fx = fixtureByMint[v.mint];
   if (fx?.holderDistribution && v.evidence) v.evidence.holderDistribution = fx.holderDistribution;
-  if (v.mint === 'LIVE-PUNCH-SOL' && v.evidence) {
-    // Only top-10 was fetched in the live patrol; rest split stays unknown.
-    v.evidence.holderDistribution = { top10: 16.0, band11_20: null, band21_40: null, rest: null };
-  }
+  // Live holderDistribution comes from snapshot.json evidence (fetched patrol); never overwrite it.
   return v;
 }
 live.patrol.verdicts.forEach(enrich);

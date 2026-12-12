@@ -25,26 +25,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.0005630630630630631,
-      "usd1000": 0.0056022408963585435,
-      "usd10000": 0.05333333333333334
+      "usd100": 0.0005626238382187666,
+      "usd1000": 0.005597892810735646,
+      "usd10000": 0.05329392499127555
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": 355000,
+      "reserveUsd": 355277,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": 16,
+      "top10HolderPct": 16.0,
       "gtScore": 84.3,
-      "holderCount": null,
+      "holderCount": 32603,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 16.0,
+       "band11_20": 6.9,
+       "band21_40": 10.0,
+       "rest": 67.1
+      },
+      "poolAgeHours": 7431.9
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -77,26 +84,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.0016103236716924338,
+      "usd1000": 0.015873187983725584,
+      "usd10000": 0.1388902066097241
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 123999,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 43.7,
+      "gtScore": 68.1,
+      "holderCount": 38303,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 43.7,
+       "band11_20": 8.2,
+       "band21_40": 7.9,
+       "rest": 40.1
+      },
+      "poolAgeHours": 7901.5
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -134,26 +148,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.004719944945806961,
+      "usd1000": 0.04527614140495978,
+      "usd10000": 0.32168110235275693
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 42173,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 33.1,
+      "gtScore": 61.6,
+      "holderCount": 3681,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 33.1,
+       "band11_20": 10.7,
+       "band21_40": 13.3,
+       "rest": 42.9
+      },
+      "poolAgeHours": 23.9
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -186,26 +207,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.004212395981094531,
+      "usd1000": 0.04058530734112802,
+      "usd10000": 0.2972699447665903
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 47279,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 30.5,
+      "gtScore": 74.5,
+      "holderCount": 3506,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 30.5,
+       "band11_20": 9.7,
+       "band21_40": 12.0,
+       "rest": 47.7
+      },
+      "poolAgeHours": 49.6
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -233,26 +261,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.0021142193851225698,
+      "usd1000": 0.020747412613773115,
+      "usd10000": 0.17482890017840877
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 94398,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 16.4,
+      "gtScore": 81.8,
+      "holderCount": 7181,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 16.4,
+       "band11_20": 8.3,
+       "band21_40": 11.3,
+       "rest": 64.0
+      },
+      "poolAgeHours": 60.8
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -285,26 +320,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.0019102957860446179,
+      "usd1000": 0.018780078320156924,
+      "usd10000": 0.16064795295530726
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 104496,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 17.8,
+      "gtScore": 69.9,
+      "holderCount": 4660,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 17.8,
+       "band11_20": 9.5,
+       "band21_40": 12.7,
+       "rest": 60.0
+      },
+      "poolAgeHours": 4.8
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -342,26 +384,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.010005982927401695,
+      "usd1000": 0.09179347388147277,
+      "usd10000": 0.5026635980696039
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 19788,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 59.4,
+      "gtScore": 49.7,
+      "holderCount": 873,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 59.4,
+       "band11_20": 7.2,
+       "band21_40": 8.8,
+       "rest": 24.5
+      },
+      "poolAgeHours": 15.8
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -394,26 +443,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.008141643659365467,
+      "usd1000": 0.07585796026296815,
+      "usd10000": 0.4508051620247511
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 24365,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 29.1,
+      "gtScore": 65.8,
+      "holderCount": 899,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 29.1,
+       "band11_20": 11.0,
+       "band21_40": 14.9,
+       "rest": 44.9
+      },
+      "poolAgeHours": 67.2
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -441,26 +497,33 @@
       }
      ],
      "exitSlippage": {
-      "usd100": null,
-      "usd1000": null,
-      "usd10000": null
+      "usd100": 0.00042747731211615925,
+      "usd1000": 0.004258389835793064,
+      "usd10000": 0.04101208918438387
      },
      "evidence": {
       "priceUsd": null,
       "marketCapUsd": null,
-      "reserveUsd": null,
+      "reserveUsd": 467661,
       "volume24hUsd": null,
       "buys24h": null,
       "sells24h": null,
       "mintAuthority": null,
       "freezeAuthority": null,
-      "top10HolderPct": null,
-      "gtScore": null,
-      "holderCount": null,
+      "top10HolderPct": 19.3,
+      "gtScore": 78.7,
+      "holderCount": 50525,
       "lpStatus": "unknown",
       "sources": [
        "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
-      ]
+      ],
+      "holderDistribution": {
+       "top10": 19.3,
+       "band11_20": 10.8,
+       "band21_40": 12.7,
+       "rest": 57.2
+      },
+      "poolAgeHours": 1953.2
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -579,7 +642,7 @@
       "usd10000": 0.6711409395973155
      },
      "evidence": {
-      "priceUsd": 0.000018,
+      "priceUsd": 1.8e-05,
       "marketCapUsd": 145000,
       "reserveUsd": 9800,
       "volume24hUsd": 980000,
@@ -840,7 +903,7 @@
       "usd10000": 0.32786885245901637
      },
      "evidence": {
-      "priceUsd": 0.000091,
+      "priceUsd": 9.1e-05,
       "marketCapUsd": 310000,
       "reserveUsd": 41000,
       "volume24hUsd": 720000,
@@ -961,7 +1024,7 @@
       "usd10000": 1
      },
      "evidence": {
-      "priceUsd": 0.0000031,
+      "priceUsd": 3.1e-06,
       "marketCapUsd": null,
       "reserveUsd": null,
       "volume24hUsd": null,
@@ -1070,7 +1133,7 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.00008332638946754438,
+      "usd100": 8.332638946754438e-05,
       "usd1000": 0.0008326394671107411,
       "usd10000": 0.008264462809917356
      },
@@ -1174,7 +1237,7 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.00003921414846476609,
+      "usd100": 3.921414846476609e-05,
       "usd1000": 0.0003920031360250882,
       "usd10000": 0.00390625
      },
@@ -1230,7 +1293,7 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.00003921414846476609,
+      "usd100": 3.921414846476609e-05,
       "usd1000": 0.0003920031360250882,
       "usd10000": 0.00390625
      },
@@ -1334,7 +1397,7 @@
       }
      ],
      "exitSlippage": {
-      "usd100": 0.00008332638946754438,
+      "usd100": 8.332638946754438e-05,
       "usd1000": 0.0008326394671107411,
       "usd10000": 0.008264462809917356
      },
@@ -1463,7 +1526,7 @@
       "usd10000": 1
      },
      "evidence": {
-      "priceUsd": 0.0000031,
+      "priceUsd": 3.1e-06,
       "marketCapUsd": null,
       "reserveUsd": null,
       "volume24hUsd": null,
@@ -1604,7 +1667,7 @@
       "usd10000": 0.32786885245901637
      },
      "evidence": {
-      "priceUsd": 0.000091,
+      "priceUsd": 9.1e-05,
       "marketCapUsd": 310000,
       "reserveUsd": 41000,
       "volume24hUsd": 720000,
@@ -1912,7 +1975,7 @@
       "usd10000": 0.6711409395973155
      },
      "evidence": {
-      "priceUsd": 0.000018,
+      "priceUsd": 1.8e-05,
       "marketCapUsd": 145000,
       "reserveUsd": 9800,
       "volume24hUsd": 980000,

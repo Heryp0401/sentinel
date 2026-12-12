@@ -22,14 +22,14 @@ Real verdicts from Sentinel's first live patrol. The Pages demo embeds this as i
 | Token | Verdict | Risk | Evidence |
 |---|---|---|---|
 | Punch / SOL | CLEAR | 6 | GT Score 84.3 · top-10 holders 16.0% · reserve $355k |
-| PENGUIN / SOL | WATCH | 21 | Holder concentration high |
-| MOONCAT / WBTC | WATCH | 16 | Concentration elevated · young pool |
-| QEPE / WBTC | CLEAR | 12 | Concentration elevated |
-| TWO / SOL | CLEAR | 6 | No major flags |
-| CALYPSO / ANT | CLEAR | 10 | Young pool |
-| PUNCH / STONK | WATCH | 25 | Holder concentration high · young pool |
-| LDR / SOL | CLEAR | 12 | Concentration elevated |
-| SI / NVDAx | CLEAR | 6 | No major flags |
+| PENGUIN / SOL | WATCH | 21 | GT 68.1 · top-10 43.7% · reserve $124k · concentration high |
+| MOONCAT / WBTC | WATCH | 16 | GT 61.6 · top-10 33.1% · reserve $42k · young pool |
+| QEPE / WBTC | CLEAR | 12 | GT 74.5 · top-10 30.5% · reserve $47k |
+| TWO / SOL | CLEAR | 6 | GT 81.8 · top-10 16.4% · reserve $94k |
+| CALYPSO / ANT | CLEAR | 10 | GT 69.9 · top-10 17.8% · reserve $104k · young pool |
+| PUNCH / STONK | WATCH | 25 | GT 49.7 · top-10 59.4% · reserve $20k · concentration high |
+| LDR / SOL | CLEAR | 12 | GT 65.8 · top-10 29.1% · reserve $24k |
+| SI / NVDAx | CLEAR | 6 | GT 78.7 · top-10 19.3% · reserve $468k |
 
 6 CLEAR / 3 WATCH / 0 AVOID on the trending feed — Sentinel doesn't cry wolf; the AVOID and hard-reject behaviour is demonstrated on the labeled demo fixtures. Fields not fetched in that patrol are shown as — in the demo, never invented.
 
