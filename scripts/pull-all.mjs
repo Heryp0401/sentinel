@@ -57,7 +57,7 @@ mkdirSync('/tmp/cg-pull', { recursive: true });
 const mints = new Set();
 for (const [label, items] of Object.entries(sources)) {
   writeFileSync(`/tmp/cg-pull/${label}.json`, JSON.stringify({ data: items }));
-  for (const it of items) mints.add(it.relationships.base_token.data.id.replace(/^solana_/, ''));
+  for (const it of items) { const id = it.relationships.base_token.data.id; if (id.startsWith('solana_')) mints.add(id.replace(/^solana_/, '')); } // megafilter leaks other chains
 }
 console.log(`API calls: ${calls}, failures: ${failures}, unique mints: ${mints.size}`);
 writeFileSync('/tmp/cg-pull/stats.json', JSON.stringify({ calls, failures, uniqueMints: mints.size,

@@ -122,6 +122,10 @@ export class CoinGeckoClient {
       ev.mintAuthority = info.mint_authority === 'yes' ? 'live' : info.mint_authority === 'no' ? null : (info.mint_authority || null); // live API: 'yes'/'no'
       ev.freezeAuthority = info.freeze_authority === 'yes' ? 'live' : info.freeze_authority === 'no' ? null : (info.freeze_authority || null);
       ev.holderCount = info.holders?.count ?? null;
+      // Asset-class evidence (stablecoin/LST/tokenized branch in score.mjs)
+      ev.description = info.description ? String(info.description).slice(0, 400) : null;
+      ev.categories = info.categories || null;
+      ev.websites = info.websites || [];
       ev.top10HolderPct = num(info.holders?.distribution_percentage?.top_10);
       const dp = info.holders?.distribution_percentage;
       ev.holderDistribution = dp ? { top10: num(dp.top_10), band11_20: num(dp['11_20']), band21_40: num(dp['21_40']), rest: num(dp.rest) } : null;

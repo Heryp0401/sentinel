@@ -1,7 +1,7 @@
 import assert from 'node:assert';
 import { scoreToken, exitSlippage } from '../src/score.mjs';
 
-const base = { mintAuthority: null, freezeAuthority: null, top10HolderPct: 12, reserveUsd: 2_000_000, marketCapUsd: 50_000_000, volume24hUsd: 5_000_000, buys24h: 500, sells24h: 480, gtScore: 85, holderChange7dPct: 4, poolAgeHours: 24 * 180, holderCount: 40000, lpStatus: 'burned' };
+const base = { mintAuthority: null, freezeAuthority: null, top10HolderPct: 12, reserveUsd: 2_000_000, marketCapUsd: 50_000_000, volume24hUsd: 5_000_000, buys24h: 500, sells24h: 480, gtScore: 85, holderChange7dPct: 4, poolAgeHours: 24 * 180, holderCount: 20000, lpStatus: 'burned' };
 
 // Clean established token
 const clean = scoreToken(base);
@@ -29,7 +29,8 @@ for (const [patch, code] of [
   [{ transferHook: 'HookProgram' }, 'TRANSFER_HOOK'],
   [{ transferFeePct: 12 }, 'TRANSFER_FEE_CONFISCATORY'],
 ]) {
-  const r = scoreToken({ ...base, ...patch });
+  // young/small token: established-asset branch must not rescue a honeypot
+  const r = scoreToken({ ...base, holderCount: 5000, poolAgeHours: 24 * 30, ...patch });
   assert.equal(r.verdict, 'AVOID', `${code}: ${JSON.stringify(r)}`);
   assert.ok(r.hardRejects.includes(code), code);
 }
@@ -38,10 +39,10 @@ assert.equal(scoreToken({ ...base, transferFeePct: 5 }).hardRejects.length, 0);
 assert.ok(scoreToken({ ...base, transferFeePct: 3 }).flags.some(f => f.code === 'TRANSFER_FEE_HIGH'));
 
 // Mint authority alone: heavy but not auto-reject; combined with other risk: hard reject
-const mintOnly = scoreToken({ ...base, mintAuthority: 'CreatorWallet' });
+const mintOnly = scoreToken({ ...base, holderCount: 5000, poolAgeHours: 24 * 30, mintAuthority: 'CreatorWallet' });
 assert.equal(mintOnly.hardRejects.length, 0);
 assert.equal(mintOnly.verdict, 'WATCH');
-const mintCompound = scoreToken({ ...base, mintAuthority: 'CreatorWallet', top10HolderPct: 65 });
+const mintCompound = scoreToken({ ...base, holderCount: 5000, poolAgeHours: 24 * 30, mintAuthority: 'CreatorWallet', top10HolderPct: 65 });
 assert.equal(mintCompound.verdict, 'AVOID');
 assert.ok(mintCompound.hardRejects.includes('MINT_AUTHORITY_COMPOUND'));
 
@@ -91,3 +92,32 @@ assert.ok(nb.breakdown.dataGaps >= 50, JSON.stringify(nb.breakdown));
 assert.ok(nb.breakdown.age >= 50);
 for (const v of Object.values(clean.breakdown)) assert.ok(v >= 0 && v <= 100);
 console.log('breakdown tests OK', honey.breakdown, nb.breakdown);
+
+// Asset-class branch: issuer-controlled established assets are not honeypots
+const eurc = scoreToken({ ...base, symbol:'EURC', description:'Euro Coin is a stablecoin issued by Circle, 100% backed by euros.',
+  priceUsd:1.08, marketCapUsd:521e6, holderCount:64971, freezeAuthority:'Circle', mintAuthority:'Circle', top10HolderPct:72 });
+assert.equal(eurc.assetClass.kind, 'stablecoin');
+assert.deepEqual(eurc.hardRejects, [], 'EURC freeze authority must not hard-reject');
+assert.ok(eurc.flags.some(f => f.code === 'ISSUER_FREEZE_AUTHORITY'));
+assert.notEqual(eurc.verdict, 'AVOID', JSON.stringify(eurc));
+const msol = scoreToken({ ...base, symbol:'mSOL', description:'Marinade is a Liquid staking protocol built on Solana.',
+  priceUsd:82, marketCapUsd:126e6, holderCount:132595, mintAuthority:'Marinade', top10HolderPct:31 });
+assert.equal(msol.assetClass.kind, 'lst');
+assert.deepEqual(msol.hardRejects, []);
+const xstock = scoreToken({ ...base, symbol:'SPCXx', description:'xStocks - Tokenized Equities backed by real-world equities.',
+  holderCount:71467, freezeAuthority:'Issuer', mintAuthority:'Issuer', top10HolderPct:65 });
+assert.equal(xstock.assetClass.kind, 'tokenized');
+assert.deepEqual(xstock.hardRejects, []);
+const blue = scoreToken({ ...base, symbol:'ORCA', description:'Orca is a DEX on Solana.',
+  marketCapUsd:63e6, holderCount:82945, poolAgeHours:24*400, mintAuthority:'Orca', top10HolderPct:68 });
+assert.equal(blue.assetClass.kind, 'bluechip');
+assert.deepEqual(blue.hardRejects, []);
+// Impersonator: same words, no scale -> still a honeypot hard-reject
+const fake = scoreToken({ ...base, symbol:'EURC', description:'Euro Coin is a stablecoin issued by Circle.',
+  priceUsd:1.0, marketCapUsd:40000, holderCount:120, freezeAuthority:'Scammer', mintAuthority:'Scammer' });
+assert.equal(fake.assetClass, null);
+assert.ok(fake.hardRejects.includes('FREEZE_AUTHORITY_LIVE'));
+// GT flag detail is rounded, never a raw float
+const lowGt = scoreToken({ ...base, gtScore: 19.74025974025974 });
+assert.ok(lowGt.flags.some(f => f.code === 'LOW_GT_SCORE' && f.detail === 'GT Score 20'), JSON.stringify(lowGt.flags));
+console.log('asset-class tests OK', { eurc: eurc.risk, msol: msol.risk, xstock: xstock.risk, blue: blue.risk });

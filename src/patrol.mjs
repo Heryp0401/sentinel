@@ -30,7 +30,7 @@ export async function runPatrol(client = new CoinGeckoClient(), { limit = 12, le
       id: `${Date.now()}-${ev.mint.slice(0, 8)}`,
       at: new Date().toISOString(), mode: client.mode,
       mint: ev.mint, name: ev.name, symbol: ev.symbol, dex: ev.dex || null,
-      verdict: s.verdict, risk: s.risk, confidence: s.confidence, hardRejects: s.hardRejects, flags: s.flags, exitSlippage: s.exitSlippage, breakdown: s.breakdown,
+      verdict: s.verdict, risk: s.risk, confidence: s.confidence, hardRejects: s.hardRejects, flags: s.flags, exitSlippage: s.exitSlippage, breakdown: s.breakdown, assetClass: s.assetClass,
       evidence: {
         priceUsd: ev.priceUsd ?? null, marketCapUsd: ev.marketCapUsd ?? null,
         reserveUsd: ev.reserveUsd ?? null, volume24hUsd: ev.volume24hUsd ?? null,

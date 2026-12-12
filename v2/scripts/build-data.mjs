@@ -17,6 +17,11 @@ for (const s of ['mSOL','hSOL','xSOL','jitoSOL','bSOL','JitoSOL','INF','LST']) A
 for (const s of ['WETH','ZEC','ORCA','JLP','MPLX','RAY','JUP','BONK','WIF','PYTH','JTO','DRIFT','KMNO']) ASSET.set(s,['established',24]);
 for (const s of ['SPCX','SPCXx','AMC','MU','TTWO','AAPLx','TSLAx','NVDAx','GOOGLx','METAx','HOODx','CRCLx']) ASSET.set(s,['tokenized-equity',30]);
 const r=(n,d=4)=>n==null||!isFinite(n)?null:+n.toFixed(d);
+// Display hygiene: mask profanity/slurs in token names so screenshots and
+// the console stay presentable. Mint identity is untouched; only the
+// human-readable label is masked, first letter kept for recognizability.
+const OFFENSIVE=/\b(fuck\w*|shit\w*|bitch\w*|cunt\w*|nigg\w+|faggot\w*|retard\w*|whore\w*|porn\w*|dick\w*|pussy\w*|cock\w*|bastard\w*|motherfucker\w*)\b/gi;
+const clean=s=>typeof s==='string'?s.replace(OFFENSIVE,w=>w[0]+'•'.repeat(Math.max(2,w.length-1))):s;
 const band=risk=>risk<15?'CLEAR':risk<45?'WATCH':'AVOID';
 
 // Brand symbols that impostors copy. A token wearing one without the
@@ -43,6 +48,26 @@ function canon(v,symCount){
   if(symCount>1&&!flags.some(f=>f.code==='IMPERSONATION_RISK')){
     flags.push({code:'DUPLICATE_SYMBOL',detail:`${symCount} tokens in this patrol share the symbol "${v.symbol}" — always check the mint, not the ticker`,weight:0});
   }
+  // Market-cap sanity: mcap below pool reserve, or astronomically above it,
+  // means reported supply/price data is inconsistent — flag, never trust.
+  const fdv=e.fdvUsd||0;
+  if(mcap>0&&reserve>0&&mcap<reserve){
+    flags.push({code:'MCAP_SANITY',detail:`Reported market cap ($${Math.round(mcap).toLocaleString()}) is below pool liquidity ($${Math.round(reserve).toLocaleString()}) — supply or price data is inconsistent; treat mcap-derived ratios as unreliable`,weight:5});
+    risk=Math.min(100,risk+5);
+  }else if(mcap>0&&reserve>0&&mcap>reserve*2000){
+    flags.push({code:'MCAP_SANITY',detail:`Reported market cap is ${Math.round(mcap/reserve).toLocaleString()}× pool liquidity — exit depth is a rounding error against headline mcap`,weight:5});
+    risk=Math.min(100,risk+5);
+  }
+  if(fdv>0&&mcap>0&&fdv<mcap){
+    flags.push({code:'MCAP_SANITY',detail:'Fully-diluted value is reported below market cap, which is impossible — at least one figure is wrong',weight:0});
+  }
+  // Minutes-old pools can never CLEAR: no track record exists yet, however
+  // clean the first snapshot looks. Floor at WATCH until the pool ages.
+  const ageH=e.poolAgeHours;
+  if(!asset&&ageH!=null&&ageH<1&&risk<15){
+    flags.unshift({code:'NEW_POOL_FLOOR',detail:`Pool is only ${Math.max(1,Math.round(ageH*60))} minutes old — too young to CLEAR on any snapshot. Floored at WATCH until it builds a track record`,weight:15-risk});
+    risk=15;
+  }
   if(asset){
     // Issuer mint/freeze on stables/LSTs/equities is by design, not a rug
     // signal. Downgrade to a labeled counterparty note, cap risk at class.
@@ -51,7 +76,7 @@ function canon(v,symCount){
     flags=flags.filter(f=>!['FREEZE_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND'].includes(f.code));
     flags.unshift({code:'ASSET_CLASS',detail:`${asset[0]} — issuer authorities are by design; residual risk is counterparty/peg, scored in the ${asset[0]} branch`,weight:0});
   }
-  return {mint:v.mint,symbol:v.symbol,name:(v.name||'').replace(/\s*\/.*$/,''),pair:v.name,dex:v.dex,source:v.source,
+  return {mint:v.mint,symbol:clean(v.symbol),name:clean((v.name||'').replace(/\s*\/.*$/,'')),pair:clean(v.name),dex:v.dex,source:v.source,
     verdict:band(risk),risk,confidence:r(Math.min(v.confidence??0.55,0.95),2),hardRejects:hard,assetClass:asset?asset[0]:null,
     flags,breakdown:v.breakdown,exitSlippage:{k100:r(v.exitSlippage?.usd100,6),k1k:r(v.exitSlippage?.usd1000,6),k10k:r(v.exitSlippage?.usd10000,6)},
     price:r(e.priceUsd,10),mcap:r(e.marketCapUsd,0),fdv:r(e.fdvUsd,0),reserve:r(e.reserveUsd,0),vol24:r(e.volume24hUsd,0),vol1:r(e.volume1hUsd,0),
@@ -61,7 +86,7 @@ function canon(v,symCount){
     ageH:r(e.poolAgeHours,2),pool:e.poolAddress||null,img:e.imageUrl||null,dev:e.developerAddress||null,devPct:r(e.developerHoldingPct,2),
     dist:e.holderDistribution?{top10:r(e.holderDistribution.top10,2),b11:r(e.holderDistribution.band11_20??e.holderDistribution.band11_25,2),rest:r(e.holderDistribution.rest,2)}:null,
     ohlcv:(e.ohlcv1h||[]).map(c=>Array.isArray(c)?c.map(x=>r(x,10)):[c.t||c[0],r(c.o,10),r(c.h,10),r(c.l,10),r(c.c,10),r(c.v,0)]),
-    tw:e.twitterHandle||null,tg:e.telegramHandle||null,web:(e.websites||[])[0]||null,desc:(e.description||'').slice(0,280)||null,
+    tw:e.twitterHandle||null,tg:e.telegramHandle||null,web:(e.websites||[])[0]||null,desc:clean((e.description||'').slice(0,280))||null,
     trades:e.recentTrades?{n:e.recentTrades.count??e.recentTrades.n??null}:null,at:v.at};
 }
 const rawLive=snap.live.patrol.verdicts.filter(v=>v.dex!=='pancakeswap-v3-bsc');
@@ -74,7 +99,7 @@ const data={schema:'sentinel-v2/1',generatedAt:new Date().toISOString(),patrolAt
   denominators:{console:counts(live),universe:{n:universe.count,note:'full scored universe in verdicts.json; the enriched tier below is browsable here'},
     ledger:{real:ledger.entries.filter(e=>e.real).length,demo:ledger.entries.filter(e=>!e.real).length}},
   coverage:snap.live.coverage,tokens:live,
-  ledger:ledger.entries.map(e=>{const t=byMint.get(e.mint);return{mint:e.mint,symbol:e.symbol,real:!!e.real,
+  ledger:ledger.entries.map(e=>{const t=byMint.get(e.mint);return{mint:e.mint,symbol:clean(e.symbol),real:!!e.real,
     // Ledger keeps its original call; current risk shown separately (drift labeled, never silent)
     verdictAtSeed:e.verdict,riskAtSeed:e.risk,currentVerdict:t?.verdict??null,currentRisk:t?.risk??null,
     at:e.at,price:r(e.baselinePriceUsd,10),reserve:r(e.baselineReserveUsd,0),outcomes:e.outcomes||{}}}),

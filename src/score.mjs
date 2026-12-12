@@ -13,16 +13,54 @@ export function exitSlippage(reserveUsd, sellUsd) {
 
 const present = v => v !== null && v !== undefined;
 
+// --- Asset-class branch -----------------------------------------------------
+// Issuer-controlled established assets (regulated stablecoins, LSTs,
+// tokenized equities, blue-chip protocol tokens) legitimately carry live
+// mint/freeze authorities for compliance/issuance. Treating Circle's EURC
+// freeze authority as a memecoin honeypot is a false positive. Classification
+// requires BOTH textual evidence (CoinGecko description/categories) AND scale
+// (holders/market cap/age), so a fresh impersonator named "EURC" cannot qualify.
+export function classifyAsset(t) {
+  const text = [t.description || '', ...(t.categories || []), ...(t.websites || [])].join(' ').toLowerCase();
+  const holders = t.holderCount ?? 0, mcap = t.marketCapUsd ?? 0, reserve = t.reserveUsd ?? 0;
+  const ageDays = (t.poolAgeHours ?? 0) / 24, price = t.priceUsd ?? null;
+  const ev = [];
+  if (/stablecoin/.test(text) && price !== null && price >= 0.8 && price <= 1.3 && mcap >= 5e6 && holders >= 5000) {
+    ev.push('description: stablecoin', `price $${price.toFixed(3)} at peg`, `${holders.toLocaleString()} holders`, `mcap $${Math.round(mcap/1e6)}M`);
+    return { kind: 'stablecoin', label: 'Stablecoin (issuer-controlled)', evidence: ev };
+  }
+  if (/liquid staking/.test(text) && holders >= 5000 && (mcap >= 5e6 || reserve >= 1e5)) {
+    ev.push('description: liquid staking', `${holders.toLocaleString()} holders`, `mcap $${Math.round(mcap/1e6)}M`);
+    return { kind: 'lst', label: 'Liquid staking token', evidence: ev };
+  }
+  if (/tokenized (equit|securit|stock|leveraged)|xstocks|backpack securities/.test(text) && holders >= 5000) {
+    ev.push('description: tokenized equity/security', `${holders.toLocaleString()} holders`);
+    return { kind: 'tokenized', label: 'Tokenized equity/security (issuer-controlled)', evidence: ev };
+  }
+  if (holders >= 25000 && ageDays >= 180 && (mcap >= 2e7 || reserve >= 1e6)) {
+    ev.push(`${holders.toLocaleString()} holders`, `pool age ${Math.round(ageDays)}d`, mcap >= 2e7 ? `mcap $${Math.round(mcap/1e6)}M` : `reserve $${(reserve/1e6).toFixed(1)}M`);
+    return { kind: 'bluechip', label: 'Established blue-chip', evidence: ev };
+  }
+  return null;
+}
+
+
 export function scoreToken(t) {
   const flags = [];
   const hardRejects = [];
   let risk = 0; // 0 safe .. 100 rug-risk
+  const assetClass = classifyAsset(t);
+  const established = !!assetClass;
+  // Concentration/GT/liq-mcap signals are structurally distorted for issuer
+  // assets (treasury/pool/CEX wallets dominate top-10; one pool vs total mcap).
+  const damp = w => established ? Math.ceil(w / 2) : w;
   const add = (code, detail, weight) => { risk += weight; flags.push({ code, detail, weight }); };
   const hard = (code, detail, weight) => { hardRejects.push(code); add(code, detail, weight); };
 
   // --- 1. Hard-reject honeypot switches (Token-2022 extensions + freeze) ---
   // These let a creator block or confiscate sells; no other signal can offset.
-  if (t.freezeAuthority) hard('FREEZE_AUTHORITY_LIVE', 'Creator can freeze holder wallets — classic Solana honeypot', 50);
+  if (t.freezeAuthority && established) add('ISSUER_FREEZE_AUTHORITY', `Issuer freeze authority live — expected compliance control for ${assetClass.label.toLowerCase()} (${assetClass.evidence.join('; ')}); counterparty risk, not a honeypot`, 8);
+  else if (t.freezeAuthority) hard('FREEZE_AUTHORITY_LIVE', 'Creator can freeze holder wallets — classic Solana honeypot', 50);
   if (t.permanentDelegate) hard('PERMANENT_DELEGATE', 'Permanent delegate can move/burn tokens from any holder account', 50);
   if (t.nonTransferable) hard('NON_TRANSFERABLE', 'Token cannot be transferred — holders can never sell', 50);
   if (t.defaultFrozen) hard('DEFAULT_FROZEN', 'New holder accounts start frozen', 50);
@@ -37,18 +75,19 @@ export function scoreToken(t) {
   }
 
   // Mint authority: heavy weight, auto-reject only when combined with other risk.
-  if (t.mintAuthority) add('MINT_AUTHORITY_LIVE', 'Creator can still mint new supply and dilute holders', 25);
+  if (t.mintAuthority && established) add('ISSUER_MINT_AUTHORITY', `Issuer mint authority live — issuance/redemption control for ${assetClass.label.toLowerCase()} (${assetClass.evidence.join('; ')})`, 6);
+  else if (t.mintAuthority) add('MINT_AUTHORITY_LIVE', 'Creator can still mint new supply and dilute holders', 25);
 
   // --- Distribution depth ---
   const top10 = t.top10HolderPct ?? null;
   if (top10 !== null) {
-    if (top10 >= 60) add('HOLDER_CONCENTRATION_EXTREME', `Top 10 holders own ${top10.toFixed(1)}%`, 20);
-    else if (top10 >= 40) add('HOLDER_CONCENTRATION_HIGH', `Top 10 holders own ${top10.toFixed(1)}%`, 15);
-    else if (top10 >= 25) add('HOLDER_CONCENTRATION_ELEVATED', `Top 10 holders own ${top10.toFixed(1)}%`, 6);
+    if (top10 >= 60) add('HOLDER_CONCENTRATION_EXTREME', `Top 10 holders own ${top10.toFixed(1)}%${established?' (includes issuer/pool/CEX wallets)':''}`, damp(20));
+    else if (top10 >= 40) add('HOLDER_CONCENTRATION_HIGH', `Top 10 holders own ${top10.toFixed(1)}%${established?' (includes issuer/pool/CEX wallets)':''}`, damp(15));
+    else if (top10 >= 25) add('HOLDER_CONCENTRATION_ELEVATED', `Top 10 holders own ${top10.toFixed(1)}%`, damp(6));
   }
   if (present(t.top1HolderPct)) {
-    if (t.top1HolderPct > 20) add('TOP1_WHALE', `Single wallet holds ${t.top1HolderPct.toFixed(1)}% of supply`, 15);
-    else if (t.top1HolderPct >= 10) add('TOP1_ELEVATED', `Single wallet holds ${t.top1HolderPct.toFixed(1)}% of supply`, 8);
+    if (t.top1HolderPct > 20) add('TOP1_WHALE', `Single wallet holds ${t.top1HolderPct.toFixed(1)}% of supply`, damp(15));
+    else if (t.top1HolderPct >= 10) add('TOP1_ELEVATED', `Single wallet holds ${t.top1HolderPct.toFixed(1)}% of supply`, damp(8));
   }
   if (present(t.hhi)) {
     const hhi = t.hhi > 1 ? t.hhi / 10000 : t.hhi; // accept 0-1 or 0-10000 scale
@@ -78,8 +117,8 @@ export function scoreToken(t) {
   if (present(t.reserveUsd) && t.marketCapUsd > 0) {
     const liqMcap = t.reserveUsd / t.marketCapUsd;
     const deepPool = t.reserveUsd >= 250000; // absolute depth is a real exit even at thin ratio
-    if (liqMcap < 0.03) add('LIQ_MCAP_CRITICAL', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap — paper mcap, no real exit`, deepPool ? 6 : 12);
-    else if (liqMcap < 0.10) add('LIQ_MCAP_THIN', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap`, deepPool ? 3 : 6);
+    if (liqMcap < 0.03) add('LIQ_MCAP_CRITICAL', `Liquidity in this pool is ${(liqMcap * 100).toFixed(1)}% of market cap${established?' (single pool vs total mcap)':' — paper mcap, no real exit'}`, established ? 3 : deepPool ? 6 : 12);
+    else if (liqMcap < 0.10) add('LIQ_MCAP_THIN', `Liquidity is ${(liqMcap * 100).toFixed(1)}% of market cap`, established ? 2 : deepPool ? 3 : 6);
   }
   if (present(t.poolAgeHours)) {
     if (t.poolAgeHours < 1) add('POOL_NEWBORN', `Pool is ${Math.round(t.poolAgeHours * 60)} min old — fraud pools often die within the hour`, Math.round(9 - t.poolAgeHours * 5)); // 9 at birth -> 4 at 1h
@@ -121,14 +160,14 @@ export function scoreToken(t) {
     add('FLOW_THIN', `Only ${buys + sells} trades in 24h — no real market yet`, 4);
   if (present(t.holderCount) && t.holderCount < 100)
     add('HOLDER_COUNT_LOW', `Only ${t.holderCount} holders`, 5);
-  if (present(t.gtScore) && t.gtScore < 40) add('LOW_GT_SCORE', `GT Score ${t.gtScore}`, 10);
+  if (present(t.gtScore) && t.gtScore < 40) add('LOW_GT_SCORE', `GT Score ${Math.round(t.gtScore)}`, damp(10));
 
   if (present(t.holderChange7dPct) && t.holderChange7dPct <= -20) {
     add('HOLDERS_LEAVING', `Holders ${t.holderChange7dPct.toFixed(0)}% in 7d`, 8);
   }
 
   // Mint authority combined with substantial other risk = hard reject.
-  if (t.mintAuthority && risk - 25 >= 20 && !hardRejects.length) {
+  if (!established && t.mintAuthority && risk - 25 >= 20 && !hardRejects.length) {
     hardRejects.push('MINT_AUTHORITY_COMPOUND');
     flags.push({ code: 'MINT_AUTHORITY_COMPOUND', detail: 'Live mint authority combined with other major risk flags', weight: 0 });
   }
@@ -159,7 +198,7 @@ export function scoreToken(t) {
 
   // --- Risk breakdown: 6 radar axes, each normalized 0-100 ---
   const AXES = {
-    authority:     { cap: 50, codes: ['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'] },
+    authority:     { cap: 50, codes: ['ISSUER_FREEZE_AUTHORITY','ISSUER_MINT_AUTHORITY','FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'] },
     concentration: { cap: 50, codes: ['HOLDER_COUNT_LOW','HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'] },
     liquidity:     { cap: 40, codes: ['THIN_LIQUIDITY','SHALLOW_LIQUIDITY','LP_SHORT_LOCK','LP_DEPLOYER_HELD','LP_UNKNOWN','LIQ_MCAP_CRITICAL','LIQ_MCAP_THIN'] },
     age:           { cap: 12, codes: ['POOL_NEWBORN','POOL_YOUNG'] },
@@ -174,7 +213,7 @@ export function scoreToken(t) {
   }
 
   return {
-    risk, verdict, flags, confidence, hardRejects, breakdown,
+    risk, verdict, flags, confidence, hardRejects, breakdown, assetClass,
     exitSlippage: {
       usd100: exitSlippage(t.reserveUsd, 100),
       usd1000: slip1k ?? 1,

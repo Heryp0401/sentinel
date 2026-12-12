@@ -72,7 +72,7 @@ function verdictFromPool(item, kind, at) {
   evidence.poolAgeHours = ageH;
   const tape = evidence.windows.h24;
   const scored = scoreToken({
-    ...evidence,
+    ...evidence, symbol, name,
     uniqueTraderRatio: tape.uniqueTraders != null && (tape.buyers + tape.sellers) > 0
       ? Math.min(1, tape.uniqueTraders / (tape.buyers + tape.sellers)) : undefined,
   });
@@ -80,7 +80,7 @@ function verdictFromPool(item, kind, at) {
     id: `live-20261212-${mint.slice(0, 8)}`, at, mode: 'live', source: kind,
     mint, name, symbol, dex,
     verdict: scored.verdict, risk: scored.risk, confidence: scored.confidence,
-    hardRejects: scored.hardRejects, flags: scored.flags, breakdown: scored.breakdown,
+    hardRejects: scored.hardRejects, flags: scored.flags, breakdown: scored.breakdown, assetClass: scored.assetClass,
     exitSlippage: scored.exitSlippage, evidence,
     history: prev ? {
       earlierAt: prev.at, nowAt: at,
@@ -101,7 +101,11 @@ const seen = new Set(); const verdicts = [];
 for (const [kind, path] of lists) {
   const items = JSON.parse(readFileSync(path, 'utf8')).data;
   for (const item of items) {
-    const mint = item.relationships.base_token.data.id.replace(/^solana_/, '');
+    const rawId = item.relationships.base_token.data.id;
+    // Megafilter/search ignore the network filter and leak ETH/BSC/Base pools
+    // (ids prefixed eth_/bsc_/base_). Solana-only universe: require solana_ prefix.
+    if (!rawId.startsWith('solana_')) continue;
+    const mint = rawId.replace(/^solana_/, '');
     if (seen.has(mint) || EXCLUDE_MINTS.has(mint)) continue; // dedupe by mint; skip wrapped SOL
     seen.add(mint);
     verdicts.push(verdictFromPool(item, kind, at));

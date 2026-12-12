@@ -88,7 +88,9 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-
 /* ---- dense ranked patrol table (DexScreener grammar) ---- */
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .filters .chip[aria-pressed="true"]{color:#08090a;background:#fff;border-color:#fff}
-.tablewrap{border:1px solid var(--line);border-radius:var(--r);overflow:auto;background:var(--panel)}
+.tablewrap{border:1px solid var(--line);border-radius:var(--r);overflow:auto;background:var(--panel);max-height:72vh;scrollbar-gutter:stable}
+.pager{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--mut)}
+.pager .btn{padding:6px 12px}.pager b{color:var(--txt)}
 table{width:100%;border-collapse:collapse;font-size:13px;min-width:940px}
 thead th{position:sticky;top:0;background:var(--bg2);color:var(--faint);font-size:11px;font-weight:600;
  letter-spacing:.07em;text-transform:uppercase;text-align:right;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}
@@ -347,7 +349,9 @@ tbody tr:hover{transform:translateX(2px)}
 .setrow{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.setrow label{font-size:12px;color:var(--mut);display:grid;gap:6px}
 .setrow input{width:90px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:9px 11px}
 .audit{font-size:13px;color:var(--mut);display:grid;gap:8px}.audit b{color:var(--txt)}
-#helpDlg{max-width:520px;width:calc(100% - 32px);border-radius:18px;background:#101014;border:1px solid var(--line)}
+#helpDlg{width:min(520px,calc(100vw - 32px));max-width:520px;border-radius:18px;background:#101014;border:1px solid var(--line);overflow:hidden}
+#helpDlg::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(4px)}
+.help-in table{min-width:0;width:100%}.help-in td:last-child{white-space:normal}
 .help-in{padding:24px;background:var(--bg2);color:var(--txt)}.help-in table{width:100%;border-collapse:collapse}.help-in td{padding:8px 4px;border-bottom:1px solid var(--line);color:rgba(255,255,255,.82)}.help-in td:first-child{color:var(--txt);white-space:nowrap}
 .derived-note{font-size:12px;color:var(--amber);border:1px solid rgba(217,164,65,.35);background:rgba(217,164,65,.07);border-radius:10px;padding:9px 12px;margin-top:10px}
 #searchMsg .howto{display:block;margin-top:8px;color:var(--mut);font-size:12.5px;line-height:1.7}
@@ -412,9 +416,9 @@ Data by CoinGecko API</div>
 </header>
 
 <div class="stats rise" id="heroStats" style="animation-delay:420ms">
-<div class="stat"><div class="v" id="hsAcc">—</div><div class="l">Self-graded verdict accuracy</div></div>
-<div class="stat"><div class="v" id="hsAvoid">—</div><div class="l">AVOID calls that actually bled</div></div>
-<div class="stat"><div class="v" id="hsScanned">—</div><div class="l">Tokens due-diligenced</div></div>
+<div class="stat"><div class="v" id="hsAcc">—</div><div class="l" id="hsAccL">Real verdicts graded so far</div></div>
+<div class="stat"><div class="v" id="hsAvoid">—</div><div class="l" id="hsAvoidL">Real AVOID calls pending recheck</div></div>
+<div class="stat"><div class="v" id="hsScanned">—</div><div class="l" id="hsScannedL">Tokens in console (live + demo)</div></div>
 <div class="stat"><div class="v" id="hsMode">—</div><div class="l">Data mode</div></div>
 </div>
 
@@ -446,7 +450,8 @@ Data by CoinGecko API</div>
 <th data-sort="top10">Top-10</th><th data-sort="tape">Tape 1h</th><th data-sort="gt">GT</th><th data-sort="conf">Conf.</th><th></th>
 </tr></thead>
 <tbody id="feed" aria-busy="true"><tr class="skelrow"><td colspan="13">Patrolling Solana pools…</td></tr></tbody>
-</table></div></div>
+</table></div>
+<div class="pager" id="feedPager" aria-label="Patrol table pagination"></div></div>
 <div class="gloss" aria-label="Verdict glossary">
 <span tabindex="0" aria-describedby="tip-clear"><b style="color:var(--green)">CLEAR</b> no major rug mechanics<span class="tip" role="tooltip" id="tip-clear">No major rug mechanics detected in the evidence. Still not financial advice.</span></span>
 <span tabindex="0" aria-describedby="tip-watch"><b style="color:var(--amber)">WATCH</b> mixed evidence — wait<span class="tip" role="tooltip" id="tip-watch">Mixed or incomplete evidence. Wait, or size tiny. WATCH is a wait signal, not a bet, so it is not graded.</span></span>
@@ -539,7 +544,7 @@ Data by CoinGecko API</div>
 <section id="ledger-sec">
 <div class="sec-head"><div><span class="micro">Decision ledger</span>
 <h2 style="margin-top:8px">The agent grades itself</h2>
-<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR only if it held. Confidence = data completeness, not certainty — live verdicts at 0.36–0.55 reflect a trending+info patrol; full patrols raise it.</p></div></div>
+<p class="sub">Past verdicts re-checked at +1h / +6h / +24h. AVOID is correct only if the token actually bled (price −30% or liquidity −40%). CLEAR only if it held. Confidence = data completeness (share of evidence fields fetched), not safety or certainty — a low-confidence CLEAR means thin evidence, not a safe token.</p></div></div>
 <p role="note" style="border:1px solid rgba(63,185,127,.55);background:rgba(63,185,127,.08);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:14px"><b>● REAL LEDGER SEEDED — pending, not graded.</b> Current live verdicts are recorded below with timestamp, baseline price and reserve as <b>real pending entries</b>. No real outcome is claimed until +1h/+6h/+24h rechecks mature. Graded accuracy shown is demo-only (simulated, labeled) — Sentinel never presents demo accuracy as live performance.</p>
 <div class="panel" style="margin-bottom:12px"><h3>Grading rules — fixed before outcomes are known</h3><div class="kv">
 <span>Rechecks</span><b>+1h · +6h · +24h from seed timestamp</b>
@@ -595,12 +600,25 @@ Data by CoinGecko API</div>
 /*__PAGES_SNAPSHOT__*/
 const PAGES = typeof LIVE_SNAPSHOT !== 'undefined' && LIVE_SNAPSHOT !== null;
 const $=id=>document.getElementById(id);
-const fmt$=v=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<1?6:0});
-const fmtBig=v=>v==null?'—':v>=1e6?'$'+(v/1e6).toFixed(2)+'M':v>=1e3?'$'+(v/1e3).toFixed(1)+'K':fmt$(v);
+const fmt$=v=>{if(v==null||!isFinite(v))return '—';const a=Math.abs(v);
+  if(a>=1000)return '$'+v.toLocaleString(undefined,{maximumFractionDigits:0});
+  if(a>=1)return '$'+v.toFixed(2);
+  if(a>=0.01)return '$'+v.toFixed(4);
+  if(a>0)return '$'+Number(v.toPrecision(3)).toString(); // tiny prices: 3 sig figs, never $0.000000
+  return '$0';};
+const fmtBig=v=>{if(v==null||!isFinite(v))return '—';const a=Math.abs(v);
+  if(a>=1e12)return '$'+(v/1e12).toFixed(2)+'T';
+  if(a>=1e9)return '$'+(v/1e9).toFixed(2)+'B';
+  if(a>=1e6)return '$'+(v/1e6).toFixed(2)+'M';
+  if(a>=1e3)return '$'+(v/1e3).toFixed(1)+'K';
+  return fmt$(v);};
+const fmtPct=(v,d=1)=>v==null||!isFinite(v)?'—':Number(v).toFixed(d)+'%';
+const SRC_LABEL={trending_pools:'trending',new_pools:'new pool',top_pools:'top volume',megafilter:'megafilter',search_pools:'search',dex_pools:'dex pools'};
+const srcLabel=v=>SRC_LABEL[v.source]||v.source||'patrol';
 const riskColor=r=>r>=45?'#e5536b':r>=15?'#d9a441':'#3fb97f';
 const chg=v=>v==null?'—':`<span class="${v>=0?'chg-up':'chg-dn'}">${v>0?'+':''}${v.toFixed(1)}%</span>`;
 const AXES=[['authority','Authority'],['concentration','Concentration'],['liquidity','Liquidity'],['age','Pool age'],['flow','Flow / wash'],['dataGaps','Data gaps']];
-const AXIS_CODES={authority:['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'],
+const AXIS_CODES={authority:['ISSUER_FREEZE_AUTHORITY','ISSUER_MINT_AUTHORITY','FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'],
 concentration:['HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'],
 liquidity:['THIN_LIQUIDITY','SHALLOW_LIQUIDITY','LP_SHORT_LOCK','LP_DEPLOYER_HELD','LP_UNKNOWN','LIQ_MCAP_CRITICAL','LIQ_MCAP_THIN'],
 age:['POOL_NEWBORN','POOL_YOUNG'],
@@ -618,6 +636,8 @@ function breakdownOf(v){
   return out;
 }
 let ALL=[], FEED=[], DEMO=[], FILTER='ALL', SOURCE_FILTER='ALL', SORT=null, LAST_PATROL_AT=null, FEED_MODE='live';
+let PAGE=0; const PAGE_SIZE=50; let UNIVERSE_TOTAL=null, SNAPSHOT_STALE=false;
+const byMint=m=>ALL.find(v=>v.mint===m); // one canonical verdict object per mint: table/ticker/dossier/compare/Cmd-K all read the same risk
 const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const WATCH_KEY='sentinel.watchlist.v1';
 let WATCHLIST=new Set(); try{WATCHLIST=new Set(JSON.parse(localStorage.getItem(WATCH_KEY)||'[]'));}catch(_){}
@@ -657,9 +677,10 @@ function tickClock(){
   if(!LAST_PATROL_AT)return;
   const next=LAST_PATROL_AT+15*60000, remain=next-Date.now();
   const cd=$('countdown');
+  SNAPSHOT_STALE=Date.now()-LAST_PATROL_AT>30*60000;
   if(remain>0){const m=Math.floor(remain/60000),sec=Math.floor(remain%60000/1000);
     cd.innerHTML='next patrol <b>'+m+':'+String(sec).padStart(2,'0')+'</b> · last '+relTime(LAST_PATROL_AT);}
-  else cd.innerHTML='last patrol <b>'+relTime(LAST_PATROL_AT)+'</b> · cadence 15m';
+  else cd.innerHTML=(SNAPSHOT_STALE?'⚠ <b>stale snapshot</b> · ':'')+'last patrol <b>'+relTime(LAST_PATROL_AT)+'</b> · cadence 15m in watch mode';
   const clock=$('clock'); if(clock)clock.textContent='· patrolled '+relTime(LAST_PATROL_AT)+' ('+new Date(LAST_PATROL_AT).toLocaleTimeString()+')';
 }
 setInterval(tickClock,1000);
@@ -973,12 +994,12 @@ function rowHtml(v,i,flash=false){
   return `<tr class="row-in${flash?' flash':''}" style="animation-delay:${Math.min(i*38,420)}ms" tabindex="0" role="button" aria-label="Open dossier for ${v.name}, verdict ${v.verdict}, risk ${v.risk}"
     onclick="showDossier('${v.mint}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showDossier('${v.mint}')}">
   <td class="rank">${starBtn(v)} ${i+1}</td>
-  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol}${DUP_SYMBOLS.has(v.symbol)?` <span class="mono" title="Duplicate symbol — mint ${v.mint}">${mintShort(v.mint)}</span>`:''} · ${v.dex||'solana'}${v.source?` · <span class="src-tag">${v.source==='new_pools'?'new pool':v.source==='top_pools'?'top volume':'trending'}</span>`:''}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
+  <td class="tok"><span class="tok-in">${avatar(v)}<span><span class="nm">${v.name}</span><br><span class="meta">$${v.symbol}${DUP_SYMBOLS.has(v.symbol)?` <span class="mono" title="Duplicate symbol — mint ${v.mint}">${mintShort(v.mint)}</span>`:''} · ${v.dex||'solana'}${v.source?` · <span class="src-tag">${srcLabel(v)}</span>`:''}${v.assetClass?` · <span class="src-tag" title="${escHtml(v.assetClass.evidence.join('; '))}">${escHtml(v.assetClass.label)}</span>`:''}${v.hardRejects?.length?' · ⛔ hard reject':''}</span></span></span></td>
   <td><span class="pill ${v.verdict}">${icon} ${v.verdict}</span></td>
   <td><span class="riskcell"><span class="riskbar"><i style="width:${v.risk}%;background:${riskColor(v.risk)}"></i></span><span class="risknum" style="color:${riskColor(v.risk)}">${v.risk}</span></span></td>
   <td>${fmt$(e.priceUsd)}</td><td>${chg(e.priceChange1hPct)}</td>
   <td>${fmtBig(e.reserveUsd)}</td><td>${fmtBig(e.marketCapUsd)}</td>
-  <td>${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</td>
+  <td>${fmtPct(e.top10HolderPct)}</td>
   <td>${tapeCell(v)}</td><td>${e.gtScore==null?'—':Math.round(e.gtScore)}</td>
   <td>${Math.round((v.confidence??0)*100)}%</td><td class="chev">›</td></tr>`;
 }
@@ -998,22 +1019,33 @@ function renderFeed(flash=false){
     const ka=SORTKEYS[SORT.key](a.v,a.i), kb=SORTKEYS[SORT.key](b.v,b.i);
     return (typeof ka==='string'?ka.localeCompare(kb):ka-kb)*SORT.dir;
   });
-  $('feed').innerHTML=rows.length?rows.map(({v},i)=>rowHtml(v,i,flash)).join('')
+  const pages=Math.max(1,Math.ceil(rows.length/PAGE_SIZE));
+  PAGE=Math.min(PAGE,pages-1);
+  const pageRows=rows.slice(PAGE*PAGE_SIZE,(PAGE+1)*PAGE_SIZE);
+  $('feed').innerHTML=rows.length?pageRows.map(({v},i)=>rowHtml(v,PAGE*PAGE_SIZE+i,flash)).join('')
     :`<tr class="skelrow"><td colspan="13">No tokens match — ${SOURCE_FILTER==='watchlist'?'star a token (☆) to build your watchlist':FILTER+' / '+SOURCE_FILTER+' is empty in this patrol'}.</td></tr>`;
+  const pager=$('feedPager');
+  if(pager)pager.innerHTML=rows.length?`<span>Showing <b>${PAGE*PAGE_SIZE+1}–${PAGE*PAGE_SIZE+pageRows.length}</b> of <b>${rows.length}</b> matching tokens (${FEED.length} live in console${UNIVERSE_TOTAL?` · ${UNIVERSE_TOTAL.toLocaleString()} scored universe`:''})</span>
+    <button class="btn" ${PAGE===0?'disabled':''} onclick="PAGE--;renderFeed()">← Prev</button>
+    <span>Page <b>${PAGE+1}</b> / ${pages}</span>
+    <button class="btn" ${PAGE>=pages-1?'disabled':''} onclick="PAGE++;renderFeed()">Next →</button>
+    <button class="btn" onclick="PAGE=0;renderFeed()">First</button>
+    <button class="btn" onclick="PAGE=${pages-1};renderFeed()">Last</button>`:'';
+  const wrap=document.querySelector('#liveFeedWrap .tablewrap'); if(wrap&&!flash)wrap.scrollTop=0;
 }
 document.querySelectorAll('#filters .chip').forEach(c=>c.onclick=()=>{
-  FILTER=c.dataset.f;
+  FILTER=c.dataset.f; PAGE=0;
   document.querySelectorAll('#filters .chip').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));
   renderFeed();
 });
 document.querySelectorAll('#sourceFilters .chip').forEach(c=>c.onclick=()=>{
-  SOURCE_FILTER=c.dataset.s;
+  SOURCE_FILTER=c.dataset.s; PAGE=0;
   document.querySelectorAll('#sourceFilters .chip').forEach(x=>x.setAttribute('aria-pressed',x===c?'true':'false'));
   renderFeed(); animateIn('#feed tr');
 });
 document.querySelectorAll('thead th[data-sort]').forEach(th=>th.onclick=()=>{
   const key=th.dataset.sort;
-  SORT=SORT&&SORT.key===key?{key,dir:-SORT.dir}:{key,dir:key==='risk'||key==='top10'?1:-1};
+  SORT=SORT&&SORT.key===key?{key,dir:-SORT.dir}:{key,dir:key==='risk'||key==='top10'?1:-1}; PAGE=0;
   renderFeed();
 });
 async function patrol(fresh){
@@ -1034,13 +1066,17 @@ async function patrol(fresh){
   LAST_PATROL_AT=new Date(d.at).getTime()||Date.now(); tickClock();
   const pill=$('livePill');
   pill.classList.toggle('snap',!!(d.liveSnapshot||d.stale));
-  $('liveLabel').textContent=d.stale?'STALE':d.liveSnapshot?'LIVE SNAPSHOT':d.mode==='live'?'LIVE':'DEMO';
-  $('mode').textContent=d.stale?'STALE patrol — API unreachable, last good data (labeled)'
-    :d.liveSnapshot?'Live snapshot 2026-12-12 — CoinGecko Analyst patrol, trending Solana pools'
+  UNIVERSE_TOTAL=(typeof LIVE_SNAPSHOT!=='undefined'&&LIVE_SNAPSHOT.coverage?.scoredUniverse)||d.universe?.scoredTotal||null;
+  const ageMin=Math.round((Date.now()-LAST_PATROL_AT)/60000), isStale=d.stale||(d.liveSnapshot&&ageMin>30);
+  pill.classList.toggle('snap',!!(d.liveSnapshot||isStale));
+  $('liveLabel').textContent=isStale?'STALE SNAPSHOT':d.liveSnapshot?'LIVE SNAPSHOT':d.mode==='live'?'LIVE':'DEMO';
+  $('mode').textContent=isStale?`⚠ Stale snapshot — patrolled ${relTime(LAST_PATROL_AT)} (${new Date(LAST_PATROL_AT).toLocaleString()}); verdicts are as of then, not now. Refresh pipeline: scripts/refresh-live.mjs`
+    :d.liveSnapshot?'Live snapshot '+new Date(LAST_PATROL_AT).toLocaleString()+' — CoinGecko Analyst patrol, Solana pools'
     :d.mode==='live'?'Live CoinGecko data':'Demo data — set COINGECKO_API_KEY for live';
   $('hsMode').textContent=(d.liveSnapshot||d.mode==='live')?'LIVE':'DEMO';
   countUp($('hsScanned'),ALL.length);
-  $('railMode').textContent=(d.liveSnapshot?'Live snapshot':d.mode==='live'?'Live patrol':'Demo mode')+' · '+ALL.length+' tokens';
+  $('hsScannedL').textContent=`Tokens in console (${FEED.length} live + ${DEMO.length} demo${UNIVERSE_TOTAL?` of ${UNIVERSE_TOTAL.toLocaleString()} scored`:''})`;
+  $('railMode').textContent=(isStale?'Stale snapshot':d.liveSnapshot?'Live snapshot':d.mode==='live'?'Live patrol':'Demo mode')+` · ${FEED.length} live + ${DEMO.length} demo tokens`;
   if(PAGES){
     $('feedTitle').textContent='Trending Solana pools, judged';
     $('pagesNote').textContent=' Static GitHub Pages build: live snapshot 2026-12-12 as primary feed, labeled demo fixtures below; run locally with COINGECKO_API_KEY for continuous live patrol.';
@@ -1050,7 +1086,7 @@ async function patrol(fresh){
   $('feed').removeAttribute('aria-busy');
   renderFeed(!!fresh); renderMarket(); populateSelectors(); renderChips(); renderTicker(); startHeroRadar(); renderWatch();
   const nT=FEED.filter(v=>v.source==='trending_pools').length, nN=FEED.filter(v=>v.source==='new_pools').length, nTop=FEED.filter(v=>v.source==='top_pools').length;
-  if(FEED.length)$('feedSub').textContent=`${FEED.length} live verdicts in console (1,124 scored universe in verdicts.json) — ${nT} trending + ${nN} new + ${nTop} top-volume + megafilter/search/dex pools, one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier. Scores and verdicts are Sentinel's own computation.`; if(CURRENT_VIEW==='trace')runTrace();
+  if(FEED.length)$('feedSub').textContent=`${FEED.length} live verdicts in console${UNIVERSE_TOTAL?` of ${UNIVERSE_TOTAL.toLocaleString()} scored Solana tokens in verdicts.json`:''} — ${nT} trending + ${nN} new + ${nTop} top-volume + ${FEED.length-nT-nN-nTop} megafilter/search/dex, one ranked universe (Solana only; other chains filtered out). Filter by source, star tokens to your watchlist, click any row for the full dossier. Scores and verdicts are Sentinel's own computation.`; if(CURRENT_VIEW==='trace')runTrace();
   btn.disabled=false; btn.textContent='Run patrol';
   loadLedger();
 }
@@ -1071,7 +1107,7 @@ $('searchForm').addEventListener('submit',async ev=>{
   if(hit){$('searchMsg').textContent=''; showDossier(hit.mint); return;}
   if(isValidMint(q)){
     if(!PAGES){$('searchMsg').textContent='Scanning mint live…'; showDossier(q); return;}
-    $('searchMsg').innerHTML=`Valid Solana mint, but not in this patrol universe (${ALL.length} tokens) — the static Pages build cannot scan arbitrary mints (no API key in the browser, by design).
+    $('searchMsg').innerHTML=`Valid Solana mint, but not in this patrol universe (${FEED.length} live + ${DEMO.length} demo tokens in console${UNIVERSE_TOTAL?`, ${UNIVERSE_TOTAL.toLocaleString()} scored`:''}) — the static Pages build cannot scan arbitrary mints (no API key in the browser, by design).
     <span class="howto">Scan it live locally: <code>git clone https://github.com/Heryp0401/sentinel</code> → <code>COINGECKO_API_KEY=… npm start</code> → paste <code>${escHtml(q)}</code> here, or query the MCP tool <code>sentinel_scan</code> from any agent. No verdict is invented for unscanned tokens.</span>`;
     return;
   }

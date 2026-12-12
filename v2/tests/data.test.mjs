@@ -24,3 +24,14 @@ const solFakes=T.filter(t=>t.symbol==='SOL');
 for(const t of solFakes)assert(t.flags.some(f=>f.code==='IMPERSONATION_RISK'),'fake SOL flagged');
 console.log('calibration tests green: impostors',T.filter(t=>t.flags.some(f=>f.code==='IMPERSONATION_RISK')).length,
  'depeg',T.filter(t=>t.flags.some(f=>f.code==='DEPEG_RISK')).length);
+// minutes-old floor, mcap sanity, offensive-name masking
+for(const t of T){
+  if(!t.assetClass&&t.ageH!=null&&t.ageH<1)assert(t.verdict!=='CLEAR','minutes-old never CLEAR '+t.symbol);
+  if(t.mcap>0&&t.reserve>0&&t.mcap<t.reserve)
+    assert(t.flags.some(f=>f.code==='MCAP_SANITY'),'mcap<reserve flagged '+t.symbol);
+  assert(!/\b(fuck|shit|bitch|cunt|nigg|faggot|retard|whore|porn|pussy|motherfucker)/i.test(t.symbol+' '+t.name),
+    'offensive name masked '+t.symbol);
+}
+console.log('floor/sanity/masking tests green: new-pool floors',
+ T.filter(t=>t.flags.some(f=>f.code==='NEW_POOL_FLOOR')).length,
+ 'mcap-sanity',T.filter(t=>t.flags.some(f=>f.code==='MCAP_SANITY')).length);

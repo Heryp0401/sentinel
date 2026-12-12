@@ -126,7 +126,7 @@ for (const v of verdicts) {
   }
   const tape = e.windows?.h24 || {};
   const scored = scoreToken({
-    ...e,
+    ...e, symbol: v.symbol, name: v.name,
     // API null authority = unknown (undefined for scorer), not revoked.
     mintAuthority: e.authoritiesKnown ? e.mintAuthority : undefined,
     freezeAuthority: e.authoritiesKnown ? e.freezeAuthority : undefined,
@@ -137,6 +137,7 @@ for (const v of verdicts) {
     verdict: scored.verdict, risk: scored.risk, confidence: scored.confidence,
     hardRejects: scored.hardRejects, flags: scored.flags,
     breakdown: scored.breakdown, exitSlippage: scored.exitSlippage,
+    assetClass: scored.assetClass,
   });
 }
 const counts = {};
@@ -172,7 +173,7 @@ const realEntries = verdicts.map(v => ({
   at: seedAt, mode: 'live', real: true, status: 'pending',
   mint: v.mint, name: v.name, symbol: v.symbol, dex: v.dex,
   verdict: v.verdict, risk: v.risk, confidence: v.confidence,
-  hardRejects: v.hardRejects, flags: v.flags, exitSlippage: v.exitSlippage,
+  hardRejects: v.hardRejects, flags: v.flags, exitSlippage: v.exitSlippage, assetClass: v.assetClass ?? null,
   evidence: {
     priceUsd: v.evidence.priceUsd, reserveUsd: v.evidence.reserveUsd,
     marketCapUsd: v.evidence.marketCapUsd, top10HolderPct: v.evidence.top10HolderPct ?? null,
