@@ -122,7 +122,8 @@ h1{font-size:32px;font-weight:650;letter-spacing:-.03em;text-transform:none}
 h1 .cat{filter:none}
 h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
 h3{font-size:14px;font-weight:600;letter-spacing:-.01em}
-.tag{font-size:15px;color:var(--mut);letter-spacing:-.01em}
+.tag{font-size:16px;line-height:1.7;color:var(--mut);letter-spacing:-.01em;max-width:580px;margin-top:14px}
+.tag b{color:var(--txt);font-weight:600}
 .sub{font-size:13px;color:var(--mut)}
 .sym,.src{font-size:12px;color:var(--faint)}
 .kv,.flags,table,.axisrow,.outbar{font-size:13px} /* dense data rows */
@@ -193,7 +194,7 @@ kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line-strong);b
 </style></head><body><div class="wrap">
 <header><div>
 <h1><span class="cat">🐈‍⬛</span> SENTINEL</h1>
-<p class="tag"><b>Security infrastructure for Solana agents:</b> Sentinel is the pre-trade safety layer other agents call before they swap — it patrols every new token launch 24/7, issues <b>CLEAR, WATCH, or AVOID</b> with grounded evidence, and publishes a graded track record of its own calls. Not a dashboard: an autonomous agent with an MCP interface.</p>
+<p class="tag">The pre-trade safety layer for Solana agents.<br>Sentinel patrols new launches 24/7 and returns <b>CLEAR, WATCH, or AVOID</b> — with evidence.<br>Then it grades its own calls, in public.</p>
 <p><span class="badge mode" id="mode">connecting…</span> <span class="badge mode" id="clock"></span></p>
 </div><button id="patrolBtn" aria-label="Run a new Sentinel patrol" onclick="patrol(true)">▶ Run patrol now</button></header>
 
@@ -392,7 +393,7 @@ function tapeBadge(v){
 }
 /* ---------- holder bubble map (Bubblemaps-style, canvas) ---------- */
 function bubbleMap(cv, v){
-  const dpr=Math.min(2,window.devicePixelRatio||1), W=420, H=324, CAPTION_H=34;
+  const dpr=Math.min(2,window.devicePixelRatio||1), W=420, H=388, CAPTION_H=42;
   cv.width=W*dpr; cv.height=H*dpr; const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.clearRect(0,0,W,H);
   const e=v.evidence||{}, d=e.holderDistribution;
@@ -461,14 +462,15 @@ function bubbleMap(cv, v){
     ctx.font='10.5px system-ui';
     const tw=ctx.measureText(label).width, lh=13, pad=5;
     const dirs=[[0,-1],[0,1],[-1,0],[1,0],[-1,-1],[1,-1],[-1,1],[1,1]];
+    const SEP=9; // minimum clear space between any two label boxes
     let best=null;
-    for(const [dx,dy] of dirs){
-      const cx=b.x+dx*(b.r+tw/2+8)*(dx?1:0), cy=b.y+dy*(b.r+lh/2+7);
+    for(const ring of [1,1.7,2.5,3.4]) for(const [dx,dy] of dirs){
+      const cx=b.x+dx*(b.r+tw/2+10)*ring*(dx?1:0), cy=b.y+dy*(b.r+lh/2+9)*ring;
       const box={x:(dx?cx-tw/2:b.x-tw/2)-pad,y:cy-lh/2-2,w:tw+pad*2,h:lh+4};
       let score=Math.hypot(box.x+box.w/2-b.x,box.y+box.h/2-b.y)*0.4;
-      if(box.x<2||box.x+box.w>W-2||box.y<2||box.y+box.h>H-CAPTION_H) score+=4000;
-      for(const p of placed) if(circleRectHit(p,box)) score+=900;
-      for(const lb of labelBoxes) if(rectHit(lb,box)) score+=1600;
+      if(box.x<2||box.x+box.w>W-2||box.y<2||box.y+box.h>H-CAPTION_H) score+=20000;
+      for(const p of placed) if(circleRectHit(p,box)) score+=4000;
+      for(const lb of labelBoxes) if(rectHit({x:lb.x-SEP,y:lb.y-SEP,w:lb.w+SEP*2,h:lb.h+SEP*2},box)) score+=9000;
       if(!best||score<best.score) best={box,score};
     }
     const {box}=best; labelBoxes.push(box);
@@ -676,7 +678,7 @@ async function showDossier(mint){
   <div class="cols2">
     <div><h3>Risk radar — 6 axes</h3><canvas id="dRadar" width="320" height="320"></canvas>
     ${AXES.map(([k,l])=>`<div class="axisrow"><span>${l}</span><div class="riskbar" style="margin:0"><i style="width:${bd[k]}%;background:${riskColor(bd[k])}"></i></div><b>${bd[k]}</b></div>`).join('')}</div>
-    <div><h3>Holder bubble map</h3><canvas id="dBubbles" width="420" height="324"></canvas>
+    <div><h3>Holder bubble map</h3><canvas id="dBubbles" width="420" height="388"></canvas>
     <h3>Holder distribution</h3>${holderBar(d)}
     <p class="sub">Basis note: CoinGecko holder distribution can include pool/CEX wallets, so concentration may overstate insider share — Sentinel scores it as reported and labels LP status separately rather than silently excluding pools.</p>
     <p>${tapeBadge(d)}</p>
