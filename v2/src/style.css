@@ -267,3 +267,26 @@ body.paused .nav.on::before,body.paused .hero h1 .g,body.paused .hero h1 .r{anim
  .tiles{grid-template-columns:1fr 1fr}
  .sheet{padding:16px 12px 86px}
 }
+
+/* ===== ROOT FIX: ambient motion never pauses (device-browser freeze) ===== */
+body.paused .ticker .track,body.paused .dot,body.paused .logo i,
+body.paused .nav.on::before,body.paused .hero h1 .g,body.paused .hero h1 .r{animation-play-state:running!important}
+.ticker .track{animation:tick 42s linear infinite!important;animation-play-state:running!important;will-change:transform}
+.ticker:hover .track{animation-play-state:running!important}
+.radarwrap{position:relative}
+.radarwrap .sweep{position:absolute;inset:0;border-radius:18px;pointer-events:none;
+ background:conic-gradient(from 0deg at 50% 50%,rgba(52,211,153,.34) 0deg,rgba(52,211,153,.10) 42deg,transparent 78deg,transparent 360deg);
+ -webkit-mask:radial-gradient(circle at 50% 50%,#000 0 46%,transparent 47.5%);
+ mask:radial-gradient(circle at 50% 50%,#000 0 46%,transparent 47.5%);
+ animation:sweep10 10s linear infinite;will-change:transform}
+@keyframes sweep10{to{transform:rotate(360deg)}}
+.radarwrap .pulse-ring{position:absolute;left:50%;top:50%;width:12%;aspect-ratio:1;border-radius:50%;
+ border:2px solid rgba(52,211,153,.55);pointer-events:none;transform:translate(-50%,-50%);
+ animation:pulsering 2.6s ease-out infinite;will-change:transform,opacity}
+@keyframes pulsering{0%{transform:translate(-50%,-50%) scale(1);opacity:.8}100%{transform:translate(-50%,-50%) scale(7.5);opacity:0}}
+.dot{animation:pulse 1.6s infinite,ring 1.6s infinite!important;animation-play-state:running!important}
+@media(prefers-reduced-motion:reduce){
+ .ticker .track{animation:tick 42s linear infinite!important}
+ .radarwrap .sweep{animation:sweep10 10s linear infinite!important}
+ .radarwrap .pulse-ring{animation:pulsering 2.6s ease-out infinite!important}
+ .dot{animation:pulse 1.6s infinite!important}}

@@ -38,10 +38,10 @@ const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Motion gate: ambient loops (radar, ticker, bubbles) pause when the tab is
 // hidden or the dossier drawer covers the page — no CPU/GPU burn off-screen.
 let drawerOpen=false,radarKick:(()=>void)|null=null;
-const motionPaused=()=>document.hidden; // continuous motion: pause ONLY when tab hidden, never drawer/view
-function syncMotion(){document.body.classList.toggle('paused',motionPaused());
- if(!motionPaused())radarKick?.()}
-document.addEventListener('visibilitychange',syncMotion);
+// ROOT FIX (device browser froze): NO visibility pause anywhere. The device
+// browser can report hidden while the user watches, freezing rAF + ticker.
+// Ambient motion runs regardless; ticker/sweep/pulse are CSS keyframes.
+const motionPaused=()=>false;
 function staggerIn(sel:string,root:ParentNode=document,dy=24,dur=.75){if(reducedMotion())return;const els=$$(sel,root);if(!els.length)return;
  gsap.fromTo(els,{y:dy,opacity:0,scale:.985},{y:0,opacity:1,scale:1,duration:dur,stagger:Math.min(.07,1.6/Math.max(els.length,1)),ease:'power3.out',clearProps:'transform,opacity',overwrite:'auto'})}
 let revealIO:IntersectionObserver|null=null;
@@ -217,7 +217,6 @@ function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
    ctx.fillText(v.toFixed(1)+'%',cx,cy+8);ctx.font='19px sans-serif';ctx.fillStyle='#8b95a5';
    ctx.fillText(n,cx,cy+r+30);x+=r*2+26*sc})};
  let bt=0,last=0;const anim=(ts=0)=>{if(reducedMotion()||!document.body.contains(cv))return;
-  if(document.hidden){requestAnimationFrame(anim);return}
   if(ts-last<33){requestAnimationFrame(anim);return}last=ts; // ~30fps is plenty for a float
   bt+=.06;draw(-1,Math.sin(bt)*7);requestAnimationFrame(anim)};anim();
  cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),mx=(e.clientX-r.left)*2;
@@ -431,7 +430,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    <div class="stat"><b style="color:var(--red)">${c.AVOID}</b><span>avoid</span></div>
    <div class="stat"><b>${c.hard}</b><span>hard rejects</span></div></div>
   <p style="margin-top:18px"><span class="live"><span class="dot"></span><span id="fresh">Last patrol ${ago}m ago</span> · ${new Date(D.patrolAt).toUTCString().slice(5,25)} UTC · hourly patrol pipeline</span></p></div>
-  <div><canvas id="radar" title="Radar: each blip is a token, colored by verdict. Click a blip."></canvas>
+  <div><div class="radarwrap"><canvas id="radar" title="Radar: each blip is a token, colored by verdict. Click a blip."></canvas><i class="sweep" aria-hidden="true"></i><i class="pulse-ring" aria-hidden="true"></i></div>
   <p class="dim hero-cap" style="text-align:center;font-size:12px">Radar: all ${c.n} enriched tokens by verdict · distance is layout only, color is the verdict · click a blip</p></div></div>
   <h2>Patrol feed</h2><div class="sub">One risk number per token, everywhere on this page — table, ticker, dossier and ledger read the same canonical dataset. Confidence = data completeness, not safety. Unknowns stay labeled unknown.</div>
   <div class="toolbar" id="filters">
