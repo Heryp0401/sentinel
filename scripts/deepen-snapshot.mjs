@@ -15,6 +15,7 @@ const HELPER = `${homedir()}/workspace/custom-connectors/custom.coingecko/bin/cg
 const snapUrl = new URL('../docs/snapshot.json', import.meta.url);
 const cacheUrl = new URL('../data/token-info-cache.json', import.meta.url);
 const ohlcvTop = Number(process.argv[process.argv.indexOf('--ohlcv-top') + 1]) || 20;
+const infoTop = Number(process.argv[process.argv.indexOf('--info-top') + 1]) || 0; // 0 = all UI tier
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const num = v => (v == null || v === '' ? null : Number(v));
 
@@ -41,7 +42,10 @@ const fetchedAt = new Date().toISOString();
 
 // --- 1. token info for every live token -----------------------------------
 let infoOk = 0, infoFail = 0;
-for (const v of verdicts) {
+const infoTargets = infoTop
+  ? [...verdicts].sort((a, b) => (b.evidence.volume24hUsd || 0) - (a.evidence.volume24hUsd || 0)).slice(0, infoTop)
+  : verdicts;
+for (const v of infoTargets) {
   if (!cache.info[v.mint]) {
     try {
       const j = fetchJson(`/onchain/networks/solana/tokens/${v.mint}/info`);
@@ -50,11 +54,11 @@ for (const v of verdicts) {
     } catch (e) {
       cache.failures[`info:${v.mint}`] = String(e.message || e).slice(0, 200);
     }
-    await sleep(350); // careful batching: ~3 req/s, well under Analyst 500 RPM
+    await sleep(120);
   }
   if (cache.info[v.mint]) infoOk++; else infoFail++;
 }
-console.log(`token info: ${infoOk}/${verdicts.length} ok, ${infoFail} failed`);
+console.log(`token info: ${infoOk}/${infoTargets.length} targets ok, ${infoFail} failed (universe ${verdicts.length})`);
 
 // --- 2. OHLCV for top pools by reserve ------------------------------------
 const byReserve = [...verdicts].sort((a, b) => (b.evidence.reserveUsd || 0) - (a.evidence.reserveUsd || 0));
@@ -146,7 +150,13 @@ const coverage = {
   ohlcvCandles: verdicts.filter(v => v.evidence.ohlcv1h?.length).length,
   hardRejects: verdicts.filter(v => v.hardRejects.length).length,
 };
-snap.live.coverage = { ...coverage, fetchedAt };
+snap.live.coverage = { ...coverage, fetchedAt,
+  scoredUniverse: snap.live.universeAll?.length ?? verdicts.length };
+// Sync enriched UI-tier verdicts back into the full scored universe.
+if (snap.live.universeAll) {
+  const byMint = Object.fromEntries(verdicts.map(v => [v.mint, v]));
+  snap.live.universeAll = snap.live.universeAll.map(v => byMint[v.mint] || v);
+}
 snap.live.note = `Live patrol universe: ${verdicts.length} unique Solana tokens (trending + new pools, deduped by mint). ` +
   `Token-info evidence (holders/authorities/GT) fetched for ${coverage.tokenInfo}/${coverage.tokens} live tokens ${fetchedAt}; ` +
   `real hourly OHLCV candles for ${coverage.ohlcvCandles} top pools. Unknowns stay labeled unknown.`;

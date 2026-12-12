@@ -107,15 +107,24 @@ for (const [kind, path] of lists) {
     verdicts.push(verdictFromPool(item, kind, at));
   }
 }
-snap.live.patrol = { ...snap.live.patrol, at, verdicts,
+// Full scored universe stays in snapshot + public API; UI patrol tier is
+// capped (trending+new first, then highest 24h volume) for page weight.
+const UI_CAP = 400;
+const uiVerdicts = verdicts.length <= UI_CAP ? verdicts : [
+  ...verdicts.filter(v => v.source === 'trending_pools' || v.source === 'new_pools'),
+  ...verdicts.filter(v => v.source !== 'trending_pools' && v.source !== 'new_pools')
+    .sort((a, b) => (b.evidence.volume24hUsd || 0) - (a.evidence.volume24hUsd || 0)),
+].slice(0, UI_CAP);
+snap.live.universeAll = verdicts;
+snap.live.patrol = { ...snap.live.patrol, at, verdicts: uiVerdicts,
   snapshotLabel: 'LIVE snapshot ' + at.slice(0,10),
-  universe: { trending: verdicts.filter(v => v.source === 'trending_pools').length,
+  universe: { scoredTotal: verdicts.length, uiTier: uiVerdicts.length, trending: verdicts.filter(v => v.source === 'trending_pools').length,
     newPools: verdicts.filter(v => v.source === 'new_pools').length,
     topPools: verdicts.filter(v => v.source === 'top_pools').length, total: verdicts.length } };
 snap.live.note = `Live patrol universe: ${verdicts.length} unique Solana tokens (trending + new + top pools by 24h volume, deduped by mint, wrapped SOL excluded), CoinGecko Analyst fetched ${at}. Run scripts/deepen-snapshot.mjs for holder/authority/GT + OHLCV enrichment; unknowns labeled.`;
 writeFileSync(snapUrl, JSON.stringify(snap, null, 1));
 const counts = {};
 verdicts.forEach(v => counts[v.verdict] = (counts[v.verdict] || 0) + 1);
-console.log(`patrol universe: ${verdicts.length} tokens`, counts,
+console.log(`patrol universe: ${verdicts.length} scored, ${uiVerdicts.length} UI tier`, counts,
   'hardRejects:', verdicts.filter(v => v.hardRejects.length).length);
 verdicts.forEach(v => console.log(v.source.padEnd(14), v.name.padEnd(22), v.verdict.padEnd(5), 'risk', v.risk, 'conf', v.confidence));

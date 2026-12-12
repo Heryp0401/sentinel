@@ -200,3 +200,15 @@ the market, Bubblemaps shows me holders, RugCheck gives me a score — but
 Sentinel patrols on its own, tells my agent whether to swap, simulates my
 exit, and publishes whether it was right." Every item above serves that
 sentence; anything that doesn't is parity work, not exceed work.
+
+## Data scale pull (2026-12-12)
+Paginated CoinGecko Analyst: trending 12p, new 12p, top-volume 20p,
+megafilter 12p, search 5 queries × 3p, 5 dexes × 5p = 96 calls, 0 failures,
+1,125 unique mints (1,124 scored after wrapped-SOL exclusion):
+45 CLEAR / 624 WATCH / 455 AVOID. Console tier: top 400; full universe in
+verdicts.json. Enrichment: token-info 311/400 console tier, holder
+distribution 191, GT 302, authorities 261, OHLCV candles 77 pools,
+recent-trades summary 19/20 top pools. Honest scale vs DexScreener:
+DexScreener indexes millions of pairs across chains with streaming;
+Sentinel's 1,124 is one deep patrol sweep, not an index — depth of
+judgment per token, not breadth of listing, is the differentiator.

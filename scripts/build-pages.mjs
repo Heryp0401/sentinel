@@ -40,7 +40,8 @@ live.patrol.verdicts.forEach(enrich);
 snap.patrol.verdicts.forEach(enrich);
 snap.ledger.entries.forEach(enrich);
 
-const injected = `const LIVE_SNAPSHOT=${JSON.stringify(live)};\nconst SNAPSHOT=${JSON.stringify(snap)};`;
+const { universeAll, ...liveUi } = live; // full universe served via verdicts.json, not inlined
+const injected = `const LIVE_SNAPSHOT=${JSON.stringify(liveUi)};\nconst SNAPSHOT=${JSON.stringify(snap)};`;
 writeFileSync(new URL('../docs/index.html', import.meta.url),
   template.replace('/*__PAGES_SNAPSHOT__*/', injected));
 copyFileSync(new URL('../public/gsap.min.js', import.meta.url), new URL('../docs/gsap.min.js', import.meta.url));

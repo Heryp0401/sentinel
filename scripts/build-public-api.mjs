@@ -11,7 +11,7 @@ const hash = o => createHash('sha256').update(JSON.stringify(o)).digest('hex').s
 export function writePublicApi(snap) {
   const generatedAt = new Date().toISOString();
   const entries = snap.snap.ledger.entries;
-  const verdicts = snap.live.patrol.verdicts.map(v => ({
+  const verdicts = (snap.live.universeAll || snap.live.patrol.verdicts).map(v => ({
     mint: v.mint, symbol: v.symbol, name: v.name, source: v.source,
     verdict: v.verdict, risk: v.risk, confidence: v.confidence,
     hardRejects: v.hardRejects, flags: (v.flags || []).map(f => f.code),

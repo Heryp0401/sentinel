@@ -1,11 +1,11 @@
 {
  "schema": "sentinel-public-api/1",
- "generatedAt": "2026-12-12T03:00:57.796Z",
- "patrolAt": "2026-12-12T02:57:08.680Z",
+ "generatedAt": "2026-12-12T03:08:18.647Z",
+ "patrolAt": "2026-12-12T03:03:25.677Z",
  "cadence": "regenerated each refresh-live patrol; generatedAt is the honesty stamp",
  "attribution": "Data by CoinGecko; verdicts/scores/accuracy are Sentinel computation",
- "realEntries": 56,
- "realPending": 56,
+ "realEntries": 400,
+ "realPending": 400,
  "overall": {
   "graded": 0,
   "correct": 0,

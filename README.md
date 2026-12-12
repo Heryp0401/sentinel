@@ -75,7 +75,7 @@ The console is an app shell with six switchable views (Patrol / Market / Trace /
 The console's decision-ledger section is Sentinel's public scoreboard:
 
 - **Verdict breakdown (live patrol 2026-12-12):** 6 CLEAR · 18 WATCH · 32 AVOID across the 56-token universe (19 trending + 20 new + 17 top pools), 1 live hard-reject. Demo fixtures (labeled): 3 CLEAR · 2 WATCH · 5 AVOID, including 3 hard-reject honeypots.
-- **Graded outcomes:** every verdict is re-checked at +1h/+6h/+24h. AVOID is correct only if price fell ≥30% or liquidity ≥40%; CLEAR only if it held; WATCH is ungraded. **56 real live verdicts are seeded pending** with baseline price/reserve and pre-registered grading rules — no real outcome claimed yet. Demo ledger: 4/4 graded correct (simulated, marked `(demo)`), kept separate.
+- **Graded outcomes:** every verdict is re-checked at +1h/+6h/+24h. AVOID is correct only if price fell ≥30% or liquidity ≥40%; CLEAR only if it held; WATCH is ungraded. **400 real live verdicts are seeded pending** (from a 1,124-token scored universe) with baseline price/reserve and pre-registered grading rules — no real outcome claimed yet. Demo ledger: 4/4 graded correct (simulated, marked `(demo)`), kept separate.
 - **Confidence calibration:** confidence reflects data completeness, not certainty, and is capped below 100% while LP status is unverified. Token-info coverage is now 56/56; remaining gaps (holder distribution null on newborn pools, authorities unreported on 7) lower confidence explicitly. As graded outcomes accumulate, verdict bands should be recalibrated against the ledger, not vibes.
 
 Alerts: `src/alert.mjs` formats any verdict or patrol digest as Telegram (MarkdownV2) or Discord markdown — pipe it to your own bot/webhook.

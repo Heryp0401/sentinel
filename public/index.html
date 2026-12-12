@@ -1023,7 +1023,7 @@ async function patrol(fresh){
   catch(e){
     if(PAGES){
       d={...LIVE_SNAPSHOT.patrol,snapshot:true,liveSnapshot:true};
-      try{const sr=await fetch('snapshot.json?v=20261212.6'); if(sr.ok){const sj=await sr.json();
+      try{const sr=await fetch('snapshot.json?v=20261212.7'); if(sr.ok){const sj=await sr.json();
         if(sj.live?.patrol?.verdicts?.length)d={...sj.live.patrol,snapshot:true,liveSnapshot:true};}}catch(_){}
     } else {
       $('feed').innerHTML=`<tr class="skelrow"><td colspan="13">⚠ Patrol failed (${e.message}). <button class="btn" onclick="patrol(true)">Retry</button></td></tr>`;
@@ -1050,7 +1050,7 @@ async function patrol(fresh){
   $('feed').removeAttribute('aria-busy');
   renderFeed(!!fresh); renderMarket(); populateSelectors(); renderChips(); renderTicker(); startHeroRadar(); renderWatch();
   const nT=FEED.filter(v=>v.source==='trending_pools').length, nN=FEED.filter(v=>v.source==='new_pools').length, nTop=FEED.filter(v=>v.source==='top_pools').length;
-  if(FEED.length)$('feedSub').textContent=`${FEED.length} live verdicts — ${nT} trending + ${nN} new + ${nTop} top-volume pools, one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier. Scores and verdicts are Sentinel's own computation.`; if(CURRENT_VIEW==='trace')runTrace();
+  if(FEED.length)$('feedSub').textContent=`${FEED.length} live verdicts in console (1,124 scored universe in verdicts.json) — ${nT} trending + ${nN} new + ${nTop} top-volume + megafilter/search/dex pools, one ranked universe. Filter by source, star tokens to your watchlist, click any row for the full dossier. Scores and verdicts are Sentinel's own computation.`; if(CURRENT_VIEW==='trace')runTrace();
   btn.disabled=false; btn.textContent='Run patrol';
   loadLedger();
 }
