@@ -15,11 +15,11 @@ Built for the **Superteam × CoinGecko Long Tail hackathon (AI Agents track)**.
 
 > **One-liner:** For Solana trading agents that can't watch every launch, Sentinel is the autonomous security layer that due-diligences new tokens 24/7, issues CLEAR / WATCH / AVOID verdicts grounded in CoinGecko data, and publishes its own graded track record.
 
-## Live patrol results — 2026-12-12 (CoinGecko Analyst, 39-token universe)
+## Live patrol results — 2026-12-12 (CoinGecko Analyst, 56-token universe)
 
-Real verdicts from Sentinel's expanded live patrol (snapshot `2026-12-12T02:21:28Z`): **39 unique Solana tokens — 19 trending pools + 20 new pools, deduped by mint — judged 0 CLEAR / 35 WATCH / 4 AVOID, with no live hard-rejects.** The Pages demo embeds this as its primary feed, labeled **LIVE snapshot 2026-12-12**; fictional demo fixtures are shown separately.
+Real verdicts from Sentinel's maximal live patrol (snapshot `2026-12-12T02:57:08Z`, auto-fresh pipeline below): **56 unique Solana tokens — 19 trending + 20 new pools + 17 top pools by 24h volume, deduped by mint, wrapped SOL excluded — judged 6 CLEAR / 18 WATCH / 32 AVOID, with 1 live hard-reject (ANT/USDC, freeze authority live).** Token-info evidence (holders/authorities/GT) was fetched for **56/56** tokens; holder distribution is reported for 36/56 (CoinGecko returns null for 20 newborn pools — shown unknown, never invented), GT Score 47/56, authorities checked 49/56, and **real hourly OHLCV candles** cover 25 top pools. The Pages demo embeds this as its primary feed, labeled **LIVE snapshot 2026-12-12**; fictional demo fixtures are shown separately.
 
-Why nothing cleared is the story, not a bug: LP lock/burn status was unverified on all 39 pools (+6 risk each), wash-volume / volume-vs-liquidity flags fired across the trending set, every new pool was newborn, and 30 of 39 tokens were scored from pool fields only (confidence 0.45–0.55) because holder/authority evidence was fetched for the original 9 (confidence 1.0). Unknown data floors verdicts at WATCH — Sentinel would rather clear nothing than clear on missing evidence. All 20 new pools landed WATCH (15 of them at risk 44, one point below AVOID); all 4 AVOID verdicts came from trending pools.
+Depth changed the story: with holder/authority evidence on every token, 6 strong trending tokens now CLEAR on evidence (SI, CLAUDIA, CATE at risk 6), while top-pools-by-volume surfaced drained pools (reserve ≈ $0 against $14–22M volume) that score AVOID 80–90, and ANT/USDC hard-rejects on a live freeze authority. Unknown still floors at WATCH — Sentinel clears only on fetched evidence.
 
 | Token | Source | Verdict | Risk | Evidence |
 |---|---|---|---|---|
@@ -34,7 +34,7 @@ Why nothing cleared is the story, not a bug: LP lock/burn status was unverified 
 
 Fields not fetched for a token are shown as — / unknown in the demo, never invented. The AVOID and hard-reject behaviour beyond these four is demonstrated on the labeled demo fixtures (3 CLEAR / 2 WATCH / 5 AVOID, including 3 hard-reject honeypots).
 
-**30-second judge path:** Patrol table (39 ranked verdicts, filter Trending / New pools / ★ Watchlist) → click PUNCH/STONK for the dossier (derived price path, liquidity depth, insider/cluster, time-travel WATCH 25 → AVOID 47) → Watch view (alerts + leaderboard) → Trace (decision replay) → Ledger (self-grading). Keys `1`–`6` switch views; `⌘K` opens the command palette; paste any mint into search to validate it.
+**30-second judge path:** Patrol table (56 ranked verdicts, filter Trending / New pools / ★ Watchlist) → click ANT/USDC for the hard-reject dossier (real OHLCV candles, deployer reputation, comparables, momentum, migration, socials) → Watch view (alerts + leaderboard) → Trace (decision replay) → Ledger (self-grading). Keys `1`–`6` switch views; `⌘K` opens the command palette; paste any mint into search to validate it.
 
 ## Run it (zero dependencies, Node ≥ 20)
 
@@ -74,9 +74,9 @@ The console is an app shell with six switchable views (Patrol / Market / Trace /
 
 The console's decision-ledger section is Sentinel's public scoreboard:
 
-- **Verdict breakdown (live patrol 2026-12-12):** 0 CLEAR · 35 WATCH · 4 AVOID across the 39-token universe (19 trending + 20 new pools). Demo fixtures (labeled): 3 CLEAR · 2 WATCH · 5 AVOID, including 3 hard-reject honeypots.
-- **Graded outcomes:** every verdict is re-checked at +1h/+6h/+24h. AVOID is correct only if price fell ≥30% or liquidity ≥40%; CLEAR only if it held; WATCH is ungraded. Demo ledger: 4/4 graded correct (simulated outcomes, marked `(demo)`).
-- **Confidence calibration:** confidence reflects data completeness, not certainty. In the 39-token snapshot, the 9 tokens with rich holder/authority evidence scored 1.0; the 30 scored from pool fields only scored 0.45 (4 tokens) to 0.55 (26 tokens) and carry an explicit INSUFFICIENT_DATA flag. A full patrol (holders, trades, GoPlus) raises confidence toward 1.0. Low-confidence CLEARs are still floored by missing-data rules — unknown never reads as safe. As graded outcomes accumulate, verdict bands should be recalibrated against the ledger, not vibes.
+- **Verdict breakdown (live patrol 2026-12-12):** 6 CLEAR · 18 WATCH · 32 AVOID across the 56-token universe (19 trending + 20 new + 17 top pools), 1 live hard-reject. Demo fixtures (labeled): 3 CLEAR · 2 WATCH · 5 AVOID, including 3 hard-reject honeypots.
+- **Graded outcomes:** every verdict is re-checked at +1h/+6h/+24h. AVOID is correct only if price fell ≥30% or liquidity ≥40%; CLEAR only if it held; WATCH is ungraded. **56 real live verdicts are seeded pending** with baseline price/reserve and pre-registered grading rules — no real outcome claimed yet. Demo ledger: 4/4 graded correct (simulated, marked `(demo)`), kept separate.
+- **Confidence calibration:** confidence reflects data completeness, not certainty, and is capped below 100% while LP status is unverified. Token-info coverage is now 56/56; remaining gaps (holder distribution null on newborn pools, authorities unreported on 7) lower confidence explicitly. As graded outcomes accumulate, verdict bands should be recalibrated against the ledger, not vibes.
 
 Alerts: `src/alert.mjs` formats any verdict or patrol digest as Telegram (MarkdownV2) or Discord markdown — pipe it to your own bot/webhook.
 
@@ -113,7 +113,7 @@ Solana is the subject and the hunting ground: every pool, token, holder and trad
 
 ## Interfaces
 
-- **Web console** (`npm start`): six views — Patrol (39-token ranked table, source/verdict/watchlist filters, base58 mint search), Market (donut/histogram/telemetry), Trace (decision replay), Compare (radar overlay), Ledger (self-grading analytics), Watch (alerts, leaderboard, localStorage watchlist); dossiers add derived price path, liquidity depth, insider/cluster and time-travel to the bubble map/radar/exit curve.
+- **Web console** (`npm start`): six views — Patrol (56-token ranked table, source/verdict/watchlist filters, base58 mint search), Market (donut/histogram/telemetry), Trace (decision replay), Compare (radar overlay), Ledger (self-grading analytics), Watch (alerts, leaderboard, localStorage watchlist); dossiers add derived price path, liquidity depth, insider/cluster and time-travel to the bubble map/radar/exit curve.
 - **CLI patrol** (`npm run patrol:watch`): the autonomous loop.
 - **MCP server** (`npm run mcp`): `sentinel_scan`, `sentinel_verdict`, `sentinel_ledger` — other agents call Sentinel before trading.
 
@@ -158,7 +158,7 @@ data/ledger.json   decision ledger (created at runtime, gitignored)
 
 ## Screenshots & demo
 
-**Live demo:** https://heryp0401.github.io/sentinel/ — primary feed is the **LIVE snapshot 2026-12-12** 39-token universe above; demo fixtures/ledger are labeled as such. Run locally with `COINGECKO_API_KEY` for continuous live patrol.
+**Live demo:** https://heryp0401.github.io/sentinel/ — primary feed is the **LIVE snapshot 2026-12-12** 56-token universe above; demo fixtures/ledger are labeled as such. Run locally with `COINGECKO_API_KEY` for continuous live patrol.
 
 **Demo video (66s):** [docs/demo.mp4](docs/demo.mp4) — rendered data cards with voiceover (not a screen recording), regenerated for the champion rebuild.
 
@@ -211,6 +211,13 @@ Example response (abridged, demo mode):
 3. **Deployer reputation graph** — link serial rug deployers across launches (cluster/bundle signals already collected).
 4. **Alerts** — Telegram/Discord AVOID alerts (formatter shipped) + webhook for agent frameworks.
 5. **Multi-chain long tail** — same verdict engine on Base/BSC via CoinGecko onchain networks.
+
+## Maximal content & auto-fresh pipeline
+
+- **Auto-fresh refresh:** `node scripts/refresh-live.mjs` fetches trending + new + top pools by 24h volume via the CoinGecko helper, expands/dedupes the universe, deepens every token with `tokens/{mint}/info` (holders/authorities/GT/categories/socials, cached in `data/token-info-cache.json`), fetches real hourly OHLCV for top pools, re-scores, seeds real pending ledger entries, and rebuilds Pages. Review the diff, then commit/push to publish. Hourly cadence is comfortably inside Analyst limits (cached info/OHLCV make re-runs cheap).
+- **Dossier maximal:** real OHLCV candlestick chart where fetched (derived path, labeled, elsewhere), multi-timeframe momentum, deployer reputation (universe-local), similar-token comparables, liquidity-migration read, risk timeline, social/X links with impersonation warning, share verdict + downloadable PNG verdict card.
+- **Market maximal:** category heatmap (mean risk by CoinGecko category, click-to-filter), verdict-threshold settings lens (localStorage; display re-banding only, hard-rejects always AVOID), audit log with coverage counts.
+- **Help:** press `?` for keyboard shortcuts. Ideas considered and rejected, with reasons: `docs/IDEAS.md`.
 
 ## Safety & honesty
 

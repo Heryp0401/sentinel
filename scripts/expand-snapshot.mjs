@@ -1,16 +1,21 @@
 // Expand live patrol universe from fetched CoinGecko pool payloads.
-// Usage: node scripts/expand-snapshot.mjs /tmp/cg-trending2.json /tmp/cg-newpools.json
+// Usage: node scripts/expand-snapshot.mjs trending_pools=/tmp/t.json new_pools=/tmp/n.json top_pools=/tmp/top.json
+// (legacy two-positional-arg form still works)
 // Preserves rich token-info evidence already in docs/snapshot.json for known
 // tokens; scores every other pool from pool fields only, unknowns stay unknown.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { scoreToken } from '../src/score.mjs';
 
-const [trendPath, newPath] = process.argv.slice(2);
-if (!trendPath || !newPath) { console.error('usage: expand-snapshot.mjs <trending.json> <newpools.json>'); process.exit(1); }
+const args = process.argv.slice(2);
+const lists = args.every(a => a.includes('='))
+  ? args.map(a => { const i = a.indexOf('='); return [a.slice(0, i), a.slice(i + 1)]; })
+  : [['trending_pools', args[0]], ['new_pools', args[1]]];
+if (!lists.length || lists.some(([, p]) => !p)) { console.error('usage: expand-snapshot.mjs <label=path>...'); process.exit(1); }
 const snapUrl = new URL('../docs/snapshot.json', import.meta.url);
 const snap = JSON.parse(readFileSync(snapUrl, 'utf8'));
 const old = snap.live.patrol.verdicts;
-const oldByName = Object.fromEntries(old.map(v => [v.name, v]));
+const oldByMint = Object.fromEntries(old.map(v => [v.mint, v]));
+const EXCLUDE_MINTS = new Set(['So11111111111111111111111111111111111111112']); // wrapped SOL: not a long-tail launch
 const num = v => v == null ? null : Number(v);
 const WINDOWS = ['m5', 'm15', 'm30', 'h1', 'h6', 'h24'];
 
@@ -55,7 +60,7 @@ function verdictFromPool(item, kind, at) {
   const name = a.name;
   const symbol = name.split('/')[0].trim().replace(/^\$/, '');
   const ageH = a.pool_created_at ? Math.max(0, (Date.parse(at) - Date.parse(a.pool_created_at)) / 36e5) : null;
-  const prev = oldByName[name];
+  const prev = oldByMint[item.relationships.base_token.data.id.replace(/^solana_/, '')];
   const fresh = poolEvidence(a, `CoinGecko Analyst API — ${kind} (fetched ${new Date().toISOString().slice(0,10)})`);
   // Rich token-info evidence (holders/authorities/GT) survives; pool fields refresh.
   const evidence = prev ? { ...prev.evidence, ...fresh,
@@ -91,14 +96,13 @@ function verdictFromPool(item, kind, at) {
   };
 }
 
-const trend = JSON.parse(readFileSync(trendPath, 'utf8')).data;
-const fresh = JSON.parse(readFileSync(newPath, 'utf8')).data;
 const at = new Date().toISOString(); // patrol refresh time
 const seen = new Set(); const verdicts = [];
-for (const [items, kind] of [[trend, 'trending_pools'], [fresh, 'new_pools']]) {
+for (const [kind, path] of lists) {
+  const items = JSON.parse(readFileSync(path, 'utf8')).data;
   for (const item of items) {
     const mint = item.relationships.base_token.data.id.replace(/^solana_/, '');
-    if (seen.has(mint)) continue; // dedupe: same token, multiple pools -> first (top) pool
+    if (seen.has(mint) || EXCLUDE_MINTS.has(mint)) continue; // dedupe by mint; skip wrapped SOL
     seen.add(mint);
     verdicts.push(verdictFromPool(item, kind, at));
   }
@@ -106,8 +110,9 @@ for (const [items, kind] of [[trend, 'trending_pools'], [fresh, 'new_pools']]) {
 snap.live.patrol = { ...snap.live.patrol, at, verdicts,
   snapshotLabel: 'LIVE snapshot ' + at.slice(0,10),
   universe: { trending: verdicts.filter(v => v.source === 'trending_pools').length,
-    newPools: verdicts.filter(v => v.source === 'new_pools').length, total: verdicts.length } };
-snap.live.note = `Live patrol universe: ${verdicts.length} unique Solana tokens (trending + new pools, deduped by mint), CoinGecko Analyst fetched ${at}. Rich holder/authority evidence for the original 9; other pools scored from pool fields with unknowns labeled.`;
+    newPools: verdicts.filter(v => v.source === 'new_pools').length,
+    topPools: verdicts.filter(v => v.source === 'top_pools').length, total: verdicts.length } };
+snap.live.note = `Live patrol universe: ${verdicts.length} unique Solana tokens (trending + new + top pools by 24h volume, deduped by mint, wrapped SOL excluded), CoinGecko Analyst fetched ${at}. Run scripts/deepen-snapshot.mjs for holder/authority/GT + OHLCV enrichment; unknowns labeled.`;
 writeFileSync(snapUrl, JSON.stringify(snap, null, 1));
 const counts = {};
 verdicts.forEach(v => counts[v.verdict] = (counts[v.verdict] || 0) + 1);
