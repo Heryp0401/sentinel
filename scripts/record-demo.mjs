@@ -28,8 +28,8 @@ await page.addInitScript(()=>{addEventListener('DOMContentLoaded',()=>{
 async function moveTo(sel){const el=page.locator(sel).first();
   await el.scrollIntoViewIfNeeded().catch(()=>{});
   const b=await el.boundingBox();if(!b)return;
-  await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:28});await wait(350)}
-async function click(sel){await moveTo(sel);await page.locator(sel).first().click();await wait(600)}
+  await page.mouse.move(b.x+b.width/2,b.y+b.height/2,{steps:14});await wait(180)}
+async function click(sel){await moveTo(sel);await page.locator(sel).first().click();await wait(950)}
 async function smoothScroll(y,ms=1400){await page.evaluate(([y,ms])=>new Promise(res=>{
   const from=scrollY,to=y,t0=performance.now();
   const step=t=>{const p=Math.min(1,(t-t0)/ms),e=1-Math.pow(1-p,3);
@@ -37,26 +37,30 @@ async function smoothScroll(y,ms=1400){await page.evaluate(([y,ms])=>new Promise
   requestAnimationFrame(step)}),[y,ms]);await wait(400)}
 
 await page.goto(URL,{waitUntil:'networkidle',timeout:60000});
-await wait(3400);                                   // hero: radar sweep, count-up, ticker
-await moveTo('#radar');await wait(1600);            // hover radar blips
-await smoothScroll(560,1600);await wait(1400);      // patrol table stagger
-await page.mouse.wheel(0,420);await wait(1100);
-await click('#tbody tr:nth-child(3)');await wait(2600); // dossier drawer
+await wait(5600);                                   // hero entrance + count-up + radar sweep (10s/rev)
+await moveTo('#radar');await wait(1800);            // hover radar blips
+await moveTo('.hero .btn');await wait(650);         // button hover shine/lift
+await moveTo('#filters .chip:nth-child(2)');await wait(450);
+await smoothScroll(560,1200);await wait(900);      // patrol table stagger
+await page.mouse.wheel(0,420);await wait(800);
+await click('#tbody tr:nth-child(3)');await wait(2200); // dossier drawer
 await smoothScroll(0,600);
 await page.evaluate(()=>{document.querySelector('#sheet').scrollTo({top:520,behavior:'smooth'})});
-await wait(2200);                                   // candles / flags / axes
+await wait(1800);                                   // candles / flags / axes
 await page.evaluate(()=>{document.querySelector('#sheet').scrollTo({top:1150,behavior:'smooth'})});
-await wait(2000);                                   // simulation / comparables
+await wait(1600);                                   // simulation / comparables
 await page.keyboard.press('Escape');await wait(800);
 for(const v of ['market','trace','compare','watch','ledger','method']){
-  await click(`.nav[data-view="${v}"]`);await wait(1900);
-  await smoothScroll(430,1300);await wait(1100);
-  await smoothScroll(0,900);await wait(500);
+  await click(`.nav[data-view="${v}"]`);await wait(1500);
+  await smoothScroll(430,1000);await wait(800);
+  await smoothScroll(0,700);await wait(350);
 }
 await page.keyboard.press('Control+k');await wait(1100); // Cmd-K palette
 await page.keyboard.type('PYUSD',{delay:110});await wait(1500);
 await page.keyboard.press('Escape');await wait(500);await page.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));await wait(600);
 await click('.nav[data-view="patrol"]');await wait(2600); // back home, radar alive
+await page.evaluate(()=>scrollTo({top:document.body.scrollHeight,behavior:'smooth'}));await wait(2600); // footer build hash
+await smoothScroll(0,1000);await wait(2400);
 const video=page.video();
 await ctx.close();await browser.close();
 console.log('VIDEO',await video.path());

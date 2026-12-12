@@ -1,3 +1,4 @@
+declare const __BUILD_HASH__:string;
 import './style.css';
 import gsap from 'gsap';
 import * as echarts from 'echarts/core';
@@ -11,8 +12,16 @@ const $=(s:string,r:ParentNode=document)=>r.querySelector(s) as HTMLElement;
 const $$=(s:string,r:ParentNode=document)=>[...r.querySelectorAll(s)] as HTMLElement[];
 const esc=(s:any)=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]!));
 const VC:any={CLEAR:'#34d399',WATCH:'#fbbf24',AVOID:'#fb7185'};
-const usd=(n:number|null)=>n==null||n===0?'—':n>=1e9?'$'+(n/1e9).toFixed(2)+'B':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':n>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(0);
-const price=(n:number|null)=>n==null||n===0?'—':n>=1000?'$'+n.toLocaleString(undefined,{maximumFractionDigits:0}):n>=1?'$'+n.toFixed(2):n>=0.01?'$'+n.toFixed(4):'$'+n.toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
+const usd=(n:number|null)=>n==null||n===0?'—':Math.abs(n)>=1e9?'$'+(n/1e9).toFixed(2)+'B':Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(2)+'M':Math.abs(n)>=1e3?'$'+(n/1e3).toFixed(1)+'K':'$'+n.toFixed(2);
+const SUB='₀₁₂₃₄₅₆₇₈₉';
+const price=(n:number|null)=>{if(n==null||n===0||!isFinite(n))return '—';const a=Math.abs(n);
+ if(a>=1000)return '$'+n.toLocaleString(undefined,{maximumFractionDigits:2});
+ if(a>=1)return '$'+n.toFixed(2);
+ if(a>=0.01)return '$'+n.toFixed(4);
+ if(a>=0.0001)return '$'+n.toFixed(6).replace(/0+$/,'').replace(/\.$/,'');
+ // tiny prices: Dexscreener-style subscript zeros, 3 significant digits, never $0 / e-notation
+ const zeros=Math.ceil(-Math.log10(a))-1, sig=(a*Math.pow(10,zeros+1)).toFixed(2).replace('.','').replace(/0+$/,'');
+ return '$0.'+String(zeros).split('').map(d=>SUB[+d]).join('')+sig};
 const pct=(n:number|null)=>n==null?'—':`<span class="${n>=0?'pos':'neg'}">${n>=0?'+':''}${n.toFixed(1)}%</span>`;
 const num=(n:number|null)=>n==null?'—':n.toLocaleString();
 const short=(m:string)=>m.slice(0,4)+'…'+m.slice(-4);
@@ -25,8 +34,8 @@ const SEGS:any={hard:(t:Tok)=>t.hardRejects.length>0,asset:(t:Tok)=>!!t.assetCla
  imp:(t:Tok)=>t.flags.some((f:any)=>f.code==='IMPERSONATION_RISK')};
 const toast=(m:string)=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function staggerIn(sel:string,root:ParentNode=document,dy=14){if(reducedMotion())return;const els=$$(sel,root);if(!els.length)return;
- gsap.fromTo(els,{y:dy,opacity:0},{y:0,opacity:1,duration:.5,stagger:Math.min(.045,1.1/Math.max(els.length,1)),ease:'power3.out',clearProps:'transform,opacity',overwrite:'auto'})}
+function staggerIn(sel:string,root:ParentNode=document,dy=24,dur=.75){if(reducedMotion())return;const els=$$(sel,root);if(!els.length)return;
+ gsap.fromTo(els,{y:dy,opacity:0,scale:.985},{y:0,opacity:1,scale:1,duration:dur,stagger:Math.min(.07,1.6/Math.max(els.length,1)),ease:'power3.out',clearProps:'transform,opacity',overwrite:'auto'})}
 function revealScan(){if(reducedMotion())return;const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.08});
  $$('.card,.heat button,details,.tile').forEach(el=>{if(!el.classList.contains('reveal')){el.classList.add('reveal');io.observe(el)}})}
 
@@ -93,12 +102,12 @@ function renderTable(){const a=filtered(),pages=Math.max(1,Math.ceil(a.length/PE
  $('#tblmeta').textContent=`${a.length} of ${T.length} enriched tokens${seg?' · segment: '+seg:''} · page ${page+1}/${pages}`;
  $('#pager').innerHTML=`<button class="chip" id="prev" ${page===0?'disabled':''}>← Prev</button><span>Page ${page+1} of ${pages}</span><button class="chip" id="next" ${page>=pages-1?'disabled':''}>Next →</button>`;
  const pv=$('#prev'),nx=$('#next');if(pv)pv.onclick=()=>{page--;renderTable()};if(nx)nx.onclick=()=>{page++;renderTable()};
- bindRows($('#tbody'));staggerIn('#tbody tr:nth-child(-n+18)',document,10)}
+ bindRows($('#tbody'));staggerIn('#tbody tr:nth-child(-n+18)',document,22,.7)}
 function bindRows(r:ParentNode){$$('tr[data-mint]',r).forEach(tr=>tr.onclick=e=>{if((e.target as HTMLElement).dataset.star)return;openDossier(tr.dataset.mint!)});
  $$('[data-star]',r).forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.dataset.star!;
   watch.has(m)?watch.delete(m):watch.add(m);saveWatch();renderTable();renderWatch();const nb=$(`[data-star="${m}"]`);if(nb)nb.classList.add('pop');toast(watch.has(m)?'Added to watchlist':'Removed from watchlist')})}
 
-function chart(el:HTMLElement,opt:any){echarts.getInstanceByDom(el)?.dispose();const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1100,animationDurationUpdate:650,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
+function chart(el:HTMLElement,opt:any){echarts.getInstanceByDom(el)?.dispose();const c=echarts.init(el,null,{renderer:'canvas'});c.setOption({animation:!reducedMotion(),animationDuration:1600,animationDurationUpdate:800,animationEasing:'cubicOut',animationEasingUpdate:'cubicOut',...opt});return c}
 const axis={axisLine:{lineStyle:{color:'rgba(255,255,255,.12)'}},axisLabel:{color:'#8b95a5',fontFamily:'monospace',fontSize:10},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
 const tip={backgroundColor:'#10141b',borderColor:'rgba(255,255,255,.15)',textStyle:{color:'#e8ecf1',fontSize:12}};
 
@@ -147,7 +156,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  <button class="btn" id="share">Share verdict</button>
  <button class="btn ghost" id="star2">${watch.has(t.mint)?'★ Watching':'☆ Watch'}</button></div>`;
  $('#drawer').classList.add('open');$('#sheet').scrollTop=0;
- staggerIn('#sheet .tile, #sheet .flag',document,12);
+ staggerIn('#sheet .tile, #sheet .flag',document,26,.7);
  $('#close').onclick=closeDossier;
  $('#copymint').onclick=()=>{navigator.clipboard?.writeText(t.mint);toast('Mint copied')};
  $('#star2').onclick=()=>{watch.has(t.mint)?watch.delete(t.mint):watch.add(t.mint);saveWatch();renderTable();renderWatch();openDossier(t.mint)};
@@ -179,7 +188,7 @@ function openDossier(mint:string){const t=T.find(x=>x.mint===mint);if(!t)return;
  if(t.dist)bubbles($('#dbubble') as HTMLCanvasElement,t);
 }
 function closeDossier(){const d=$('#drawer');if(reducedMotion()){d.classList.remove('open');return}
- gsap.to('#sheet',{x:90,opacity:0,duration:.26,ease:'power2.in',onComplete:()=>{d.classList.remove('open');gsap.set('#sheet',{clearProps:'all'})}})}
+ gsap.to('#sheet',{x:160,opacity:0,duration:.4,ease:'power2.in',onComplete:()=>{d.classList.remove('open');gsap.set('#sheet',{clearProps:'all'})}})}
 
 function bubbles(cv:HTMLCanvasElement,t:Tok){const ctx=cv.getContext('2d')!;
  const bands=[['Top 10 holders',t.dist.top10,'#fb7185'],['Next band',t.dist.b11||0,'#fbbf24'],['Everyone else',t.dist.rest||0,'#34d399']];
@@ -326,20 +335,24 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
   ctx.strokeStyle='rgba(255,255,255,.14)';
   for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(cx,cy);
    ctx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);ctx.stroke()}
-  const g=ctx.createConicGradient?.(ang,cx,cy);
-  if(g){g.addColorStop(0,'rgba(52,211,153,.55)');g.addColorStop(.1,'rgba(52,211,153,.12)');g.addColorStop(.22,'transparent');g.addColorStop(1,'transparent');
-   ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,0,6.29);ctx.fill()}
-  ctx.strokeStyle='rgba(110,255,190,.95)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,cy);
-  ctx.lineTo(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);ctx.stroke();
+  // trailing sweep wedge (drawn as slices so it is unmistakable on any browser)
+  for(let i=0;i<28;i++){const a0=ang-(i+1)*.045,a1=ang-i*.045;
+   ctx.fillStyle=`rgba(52,211,153,${(.34*(1-i/28)).toFixed(3)})`;
+   ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R,a0,a1);ctx.closePath();ctx.fill()}
+  ctx.strokeStyle='rgba(150,255,210,1)';ctx.lineWidth=5;ctx.shadowColor='#34d399';ctx.shadowBlur=18;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(ang)*R,cy+Math.sin(ang)*R);ctx.stroke();ctx.shadowBlur=0;
+  const pulse=((performance.now()%2600)/2600);ctx.strokeStyle=`rgba(52,211,153,${(.5*(1-pulse)).toFixed(3)})`;
+  ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,R*pulse,0,6.29);ctx.stroke();
   blips.forEach(b=>{let d=(ang-b.a)%6.283;if(d<0)d+=6.283;
-   const glow=Math.max(0,1-d/2.4);ctx.globalAlpha=.55+.45*glow;ctx.fillStyle=b.c;
+   const glow=Math.max(0,1-d/3.2);ctx.globalAlpha=.5+.5*glow;ctx.fillStyle=b.c;
    ctx.shadowColor=b.c;ctx.shadowBlur=glow*22;
    const bx=cx+Math.cos(b.a)*R*b.r,by=cy+Math.sin(b.a)*R*b.r;
-   ctx.beginPath();ctx.arc(bx,by,b===hover?11:6.5,0,6.29);ctx.fill();ctx.shadowBlur=0;
+   ctx.beginPath();ctx.arc(bx,by,(b===hover?12:6.5)+glow*4,0,6.29);ctx.fill();ctx.shadowBlur=0;
    if(b===hover){ctx.globalAlpha=1;ctx.fillStyle='#e8ecf1';ctx.font='700 25px monospace';ctx.textAlign='center';
     ctx.fillText(`${b.s} ${b.v} ${b.risk}`,Math.min(Math.max(bx,90),w-90),Math.max(by-24,30))}});
   ctx.globalAlpha=1;ctx.fillStyle='#34d399';ctx.beginPath();ctx.arc(cx,cy,7,0,6.29);ctx.fill();
-  ang+=.011;if(!reduced)requestAnimationFrame(draw)};
+  ang=reduced?ang:((performance.now()/10000)%1)*6.2832; // exactly 10s per revolution, frame-rate independent
+  if(!reduced)requestAnimationFrame(draw)};
  draw();
  const nearest=(e:MouseEvent)=>{const r=cv.getBoundingClientRect();
   const cx=r.width/2,cy=r.height/2,R=Math.min(r.width,r.height)*.47;
@@ -354,10 +367,10 @@ function radar(){const cv=$('#radar') as HTMLCanvasElement,ctx=cv.getContext('2d
  cv.onclick=e=>{const b=nearest(e);if(b)openDossier(b.m)}}
 
 function setView(v:string){view=v;$$('.nav').forEach(n=>n.classList.toggle('on',n.dataset.view===v));
- $$('.view').forEach(s=>s.classList.toggle('on',s.id==='view-'+v));location.hash=v;
+ $$('.view').forEach(s=>s.classList.remove('on'));const sec=$('#view-'+v);void sec.offsetWidth;sec.classList.add('on');location.hash=v;
  if(v==='market')renderMarket();if(v==='watch')renderWatch();if(v==='ledger')renderLedger();if(v==='trace')renderTrace();if(v==='compare')renderCompare();
  scrollTo({top:0,behavior:reducedMotion()?'auto':'smooth'});
- staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,16);
+ staggerIn('#view-'+v+' .card, #view-'+v+' .heat button, #view-'+v+' .alert',document,28,.8);
  requestAnimationFrame(revealScan)}
 
 async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const c=D.denominators.console;
@@ -432,7 +445,7 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
   <div class="card"><h2 style="margin-top:0">Honest limits</h2><p class="mut">Snapshot patrol, not second-by-second streaming. No wallet funding-graph — CoinGecko does not expose it, so Sentinel does not draw one. Ledger outcomes are pending until rechecks mature; no accuracy claim is made on tiny samples. Parity with references is measured per core job, not by feature count.</p></div>
   </div></section>
  <footer>Data by CoinGecko API · Verdicts, scores and accuracy are Sentinel computation · Not financial advice.<br>
- Public API: <a href="accuracy.json">accuracy.json</a> · <a href="ledger.json">ledger.json</a> · <a href="verdicts.json">verdicts.json</a> · Patrol ${esc(D.patrolAt)} · Dataset ${esc(D.schema)}</footer>
+ Public API: <a href="accuracy.json">accuracy.json</a> · <a href="ledger.json">ledger.json</a> · <a href="verdicts.json">verdicts.json</a> · Patrol ${esc(D.patrolAt)} · Dataset ${esc(D.schema)} · Build <span class="num" id="buildhash">${__BUILD_HASH__}</span></footer>
  </main></div>
  <div class="drawer" id="drawer"><div class="sheet" id="sheet"></div></div>
  <dialog id="keys"><h2 style="margin-top:0">Keyboard shortcuts</h2><div class="keys">
@@ -488,11 +501,18 @@ async function boot(){D=await(await fetch('data.json')).json();T=D.tokens;const 
    :`Last patrol ${ageMin}m ago · refresh due (hourly cadence) — snapshot age is shown, never hidden`};
  fresh();setInterval(fresh,30000);
  renderTable();radar();setView(['patrol','market','trace','compare','watch','ledger','method'].includes(location.hash.slice(1))?location.hash.slice(1):'patrol');
- staggerIn('.rail .nav',document,10);staggerIn('.hero > div',document,26);
- staggerIn('.hero .eyebrow,.hero h1,.hero .lede,.hero .search,.hero .stat',document,18);
- const stats=$$('.stat b');const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const reduced=reducedMotion();
+ if(!reduced){const tl=gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.fromTo('.rail .nav',{x:-26,opacity:0},{x:0,opacity:1,duration:.7,stagger:.07,clearProps:'transform,opacity'},0)
+    .fromTo('.hero .eyebrow',{y:34,opacity:0},{y:0,opacity:1,duration:.8,clearProps:'transform,opacity'},.05)
+    .fromTo('.hero h1',{y:48,opacity:0},{y:0,opacity:1,duration:.9,clearProps:'transform,opacity'},.18)
+    .fromTo('.hero .lede',{y:38,opacity:0},{y:0,opacity:1,duration:.85,clearProps:'transform,opacity'},.36)
+    .fromTo('.hero .search',{y:32,opacity:0},{y:0,opacity:1,duration:.8,clearProps:'transform,opacity'},.52)
+    .fromTo('.hero .stat',{y:30,opacity:0},{y:0,opacity:1,duration:.75,stagger:.1,clearProps:'transform,opacity'},.66)
+    .fromTo('#radar',{scale:.92,opacity:0},{scale:1,opacity:1,duration:.95,clearProps:'transform,opacity'},.3)}
+ const stats=$$('.stat b');
  stats.forEach(el=>{const final=el.textContent!;const end=parseInt(final.replace(/\D/g,''));if(!end||reduced)return;
-  const o={v:0};gsap.to(o,{v:end,duration:1.1,ease:'power2.out',
+  const o={v:0};el.textContent='0';gsap.to(o,{v:end,duration:1.7,delay:.75,ease:'power2.out',
    onUpdate:()=>el.textContent=Math.round(o.v).toLocaleString(),
    onComplete:()=>{el.textContent=final}})}); // land on the exact canonical value
 }

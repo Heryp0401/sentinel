@@ -212,3 +212,21 @@ footer a,.sub a{transition:opacity .2s}footer a:hover,.sub a:hover{opacity:.75;t
 .drawer{display:block;visibility:hidden;pointer-events:none;transition:opacity .28s,visibility .28s}
 .drawer.open{visibility:visible;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* undeniable motion pass */
+.view.on{animation:viewin .68s var(--ease)}
+@keyframes viewin{from{opacity:0;transform:translateY(26px) scale(.994)}to{opacity:1;transform:none}}
+.sheet{animation:slide .58s var(--ease)}
+@keyframes slide{from{transform:translateX(160px);opacity:0}to{transform:none;opacity:1}}
+.drawer{transition:opacity .42s,visibility .42s}
+.ticker .track{animation-duration:46s}
+.card:hover{transform:translateY(-4px)}
+tbody tr:hover{transform:translateX(4px)}
+.chip:hover{transform:translateY(-2px) scale(1.04)}
+.nav:hover{transform:translateX(5px)}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.tile:hover{transform:translateY(-4px) scale(1.025)}
+.heat button:hover{transform:translateY(-4px) scale(1.03)}
+.alert:hover{transform:translateX(5px)}
+dialog[open]{animation:dlg .45s var(--ease2)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
