@@ -99,10 +99,18 @@ data/ledger.json   decision ledger (created at runtime, gitignored)
 | Design & demo | Console leads with self-graded accuracy; 3-min demo script below; hard-rejects and confidence visible on every card |
 | Autonomous + grounded (track lens) | Patrol loop runs unattended (`patrol:watch`); deterministic scoring, every flag cites its evidence number, unknown data floors at WATCH instead of CLEAR |
 
-## Screenshots
+## Screenshots & demo
 
-<!-- TODO before submit: 2-4 screenshots of patrol feed, dossier, ledger -->
-_Patrol feed · Token dossier · Decision ledger with accuracy — coming with the demo video._
+**Live demo (static snapshot):** https://heryp0401.github.io/sentinel/ — embedded demo snapshot; run locally with `COINGECKO_API_KEY` for live CoinGecko data.
+
+**Demo video (72s):** [docs/demo.mp4](docs/demo.mp4)
+
+![Sentinel hero](docs/screenshots/01-hero.png)
+![Patrol feed — live Punch/PENGUIN verdicts plus labeled demo snapshot](docs/screenshots/02-patrol-feed.png)
+![Token dossier — hard-reject honeypot](docs/screenshots/03-dossier-hard-reject.png)
+![Decision ledger and MCP tools](docs/screenshots/04-ledger-mcp.png)
+
+_Cards rendered from real patrol verdict data (Punch CLEAR risk 6, PENGUIN WATCH risk 21, live 2026-12-12) and the labeled demo snapshot._
 
 ## Demo script (≤3 min)
 
