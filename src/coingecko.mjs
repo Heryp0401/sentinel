@@ -23,14 +23,31 @@ export class CoinGeckoClient {
     this.mode = this.apiKey ? 'live' : 'demo';
   }
 
-  async get(path) {
+  async get(path, { ttlMs = 60000 } = {}) {
     if (!this.apiKey) throw new Error('no-key');
-    const res = await fetch(`${BASE}${path}`, {
-      headers: { 'x-cg-pro-api-key': this.apiKey, accept: 'application/json' },
-      signal: AbortSignal.timeout(15000),
-    });
-    if (!res.ok) throw new Error(`CoinGecko ${path} -> HTTP ${res.status}`);
-    return res.json();
+    this._cache ??= new Map();
+    const hit = this._cache.get(path);
+    if (hit && Date.now() - hit.at < ttlMs) return hit.data;
+    let lastErr;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const res = await fetch(`${BASE}${path}`, {
+          headers: { 'x-cg-pro-api-key': this.apiKey, accept: 'application/json' },
+          signal: AbortSignal.timeout(15000),
+        });
+        if (res.status === 429 || res.status >= 500) throw new Error(`CoinGecko ${path} -> HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`CoinGecko ${path} -> HTTP ${res.status} (not retryable)`);
+        const data = await res.json();
+        this._cache.set(path, { at: Date.now(), data });
+        return data;
+      } catch (e) {
+        lastErr = e;
+        if (String(e.message).includes('not retryable')) break;
+        await new Promise(r => setTimeout(r, 500 * 2 ** attempt)); // 0.5s, 1s backoff
+      }
+    }
+    if (hit) return hit.data; // stale-on-error beats a dead screen
+    throw lastErr;
   }
 
   // Raw endpoint wrappers (documented in README endpoint table)
@@ -49,7 +66,7 @@ export class CoinGeckoClient {
     try {
       const [fresh, trending] = await Promise.allSettled([this.newPools(), this.trendingPools()]);
       const pools = [];
-      for (const r of [fresh, trending]) if (r.status === 'fulfilled') pools.push(...(r.value.data || []));
+      for (const r of [fresh, trending]) if (r.status === 'fulfilled' && Array.isArray(r.value?.data)) pools.push(...r.value.data);
       const seen = new Map();
       for (const p of pools) {
         const rel = p.relationships?.base_token?.data?.id || '';
@@ -60,8 +77,16 @@ export class CoinGeckoClient {
           mint, poolAddress: a.address, name: a.name?.split(' / ')[0] || mint.slice(0, 6),
           symbol: a.name?.split(' / ')[0] || '', priceUsd: num(a.base_token_price_usd),
           reserveUsd: num(a.reserve_in_usd), marketCapUsd: num(a.market_cap_usd ?? a.fdv_usd),
-          volume24hUsd: num(a.volume_usd?.h24), buys24h: a.transactions?.h24?.buys ?? null,
+          fdvUsd: num(a.fdv_usd), marketCapIsFdv: a.market_cap_usd == null && a.fdv_usd != null,
+          volume1hUsd: num(a.volume_usd?.h1), volume24hUsd: num(a.volume_usd?.h24),
+          buys1h: a.transactions?.h1?.buys ?? null, sells1h: a.transactions?.h1?.sells ?? null,
+          buyers1h: a.transactions?.h1?.buyers ?? null, sellers1h: a.transactions?.h1?.sellers ?? null,
+          uniqueTraders1h: a.transactions?.h1?.unique_traders ?? null,
+          uniqueTraders24h: a.transactions?.h24?.unique_traders ?? null,
+          buys24h: a.transactions?.h24?.buys ?? null,
           sells24h: a.transactions?.h24?.sells ?? null,
+          priceChange1hPct: num(a.price_change_percentage?.h1),
+          priceChange24hPct: num(a.price_change_percentage?.h24),
           poolAgeHours: a.pool_created_at ? (Date.now() - new Date(a.pool_created_at)) / 36e5 : null,
           mode: 'live',
         });
@@ -115,6 +140,17 @@ export class CoinGeckoClient {
       ev.reserveUsd = num(topPool.reserve_in_usd) ?? ev.reserveUsd;
       ev.buys24h = topPool.transactions?.h24?.buys ?? ev.buys24h;
       ev.sells24h = topPool.transactions?.h24?.sells ?? ev.sells24h;
+      ev.buys1h = topPool.transactions?.h1?.buys ?? ev.buys1h;
+      ev.sells1h = topPool.transactions?.h1?.sells ?? ev.sells1h;
+      ev.buyers1h = topPool.transactions?.h1?.buyers ?? ev.buyers1h;
+      ev.sellers1h = topPool.transactions?.h1?.sellers ?? ev.sellers1h;
+      ev.uniqueTraders1h = topPool.transactions?.h1?.unique_traders ?? ev.uniqueTraders1h;
+      ev.uniqueTraders24h = topPool.transactions?.h24?.unique_traders ?? ev.uniqueTraders24h;
+      ev.volume1hUsd = num(topPool.volume_usd?.h1) ?? ev.volume1hUsd;
+      ev.volume24hUsd = num(topPool.volume_usd?.h24) ?? ev.volume24hUsd;
+      ev.fdvUsd = num(topPool.fdv_usd) ?? ev.fdvUsd;
+      ev.priceChange1hPct = num(topPool.price_change_percentage?.h1) ?? ev.priceChange1hPct;
+      ev.priceChange24hPct = num(topPool.price_change_percentage?.h24) ?? ev.priceChange24hPct;
       ev.poolAddress = topPool.address || ev.poolAddress;
       if (topPool.pool_created_at) ev.poolAgeHours = (Date.now() - new Date(topPool.pool_created_at)) / 36e5;
     }

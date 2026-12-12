@@ -170,6 +170,40 @@ _Cards rendered from real patrol verdict data (Punch CLEAR risk 6, PENGUIN WATCH
 3. **1:45–2:30** — Ledger: past verdicts vs outcomes, accuracy on screen.
 4. **2:30–3:00** — Another agent calls `sentinel_verdict` via MCP before swapping. CoinGecko data in, grounded verdict out.
 
+## MCP API — tool schemas & examples
+
+`npm run mcp` serves JSON-RPC 2.0 over stdio. Tools:
+
+| Tool | Input schema | Returns |
+|---|---|---|
+| `sentinel_scan` | `{ limit?: number }` (default 12) | `{ mode, verdicts[] }` — mint, symbol, verdict, risk, flag codes, evidence, sources |
+| `sentinel_verdict` | `{ mint: string }` (required, base58 32–44) | `{ mode, evidence, verdict, risk, confidence, hardRejects, flags, exitSlippage, breakdown }` |
+| `sentinel_ledger` | `{}` | `{ mode, accuracy {graded, correct, pct, byVerdict}, entries[] }` |
+
+Example call:
+```json
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"sentinel_verdict","arguments":{"mint":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"}}}
+```
+Example response (abridged, demo mode):
+```json
+{"mode":"demo","verdict":"WATCH","risk":29,"confidence":0.09,"hardRejects":[],"flags":[{"code":"INSUFFICIENT_DATA"}]}
+```
+
+## Security, performance & error handling
+
+- **Security:** API key server-side only (`.env`, gitignored); mint params validated against base58 before reaching any API path; `nosniff`/`no-referrer` headers; no key or secret in client, repo, or logs.
+- **Performance:** zero dependencies; 60s TTL response cache + stale-on-error; static Pages demo; hand-rolled canvas charts (no chart library payload).
+- **Error handling:** 429/5xx retried with exponential backoff (0.5s, 1s); malformed API payloads fall back to labeled demo data; a failed patrol serves the last good patrol labeled **STALE**; missing fields render `—` and floor verdicts at WATCH — unknown is never safe.
+- **Testing:** `npm test` covers scoring, patrol/ledger grading, GoPlus mapping, alerts, and edge cases (malformed payloads, missing fields, mint validation, backoff/cache).
+
+## Roadmap (post-hackathon)
+
+1. **Continuous public ledger** — hosted patrol publishing graded accuracy daily; confidence bands recalibrated against real outcomes.
+2. **Pre-trade guardrail SDK** — one-line check for Solana trading agents/wallets, paid per call (x402-style) over MCP.
+3. **Deployer reputation graph** — link serial rug deployers across launches (cluster/bundle signals already collected).
+4. **Alerts** — Telegram/Discord AVOID alerts (formatter shipped) + webhook for agent frameworks.
+5. **Multi-chain long tail** — same verdict engine on Base/BSC via CoinGecko onchain networks.
+
 ## Safety & honesty
 
 - API key lives only in `.env` (gitignored), never in client code or repo.

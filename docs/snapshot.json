@@ -30,12 +30,12 @@
       "usd10000": 0.05329392499127555
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.0027546190047442565,
+      "marketCapUsd": 2753745.55042517,
       "reserveUsd": 355277,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 3383519.7395456,
+      "buys24h": 18116,
+      "sells24h": 15378,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 16.0,
@@ -43,7 +43,7 @@
       "holderCount": 32603,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 16.0,
@@ -51,7 +51,17 @@
        "band21_40": 10.0,
        "rest": 67.1
       },
-      "poolAgeHours": 7431.9
+      "poolAgeHours": 7431.9,
+      "fdvUsd": 2753745.14224727,
+      "volume1hUsd": 44653.905841654,
+      "buys1h": 457,
+      "sells1h": 426,
+      "buyers1h": 232,
+      "sellers1h": 260,
+      "uniqueTraders1h": 437,
+      "uniqueTraders24h": 8375,
+      "priceChange1hPct": -9.173,
+      "priceChange24hPct": 88.663
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -89,12 +99,12 @@
       "usd10000": 0.1388902066097241
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.0005227511307731135,
+      "marketCapUsd": 522690.708220354,
       "reserveUsd": 123999,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 527217.418159185,
+      "buys24h": 3699,
+      "sells24h": 2990,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 43.7,
@@ -102,7 +112,7 @@
       "holderCount": 38303,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 43.7,
@@ -110,7 +120,17 @@
        "band21_40": 7.9,
        "rest": 40.1
       },
-      "poolAgeHours": 7901.5
+      "poolAgeHours": 7901.5,
+      "fdvUsd": 522690.708220354,
+      "volume1hUsd": 13493.6969509974,
+      "buys1h": 84,
+      "sells1h": 127,
+      "buyers1h": 51,
+      "sellers1h": 73,
+      "uniqueTraders1h": 112,
+      "uniqueTraders24h": 1788,
+      "priceChange1hPct": 12.133,
+      "priceChange24hPct": 97.34
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -153,12 +173,12 @@
       "usd10000": 0.32168110235275693
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.0001782402570175372,
+      "marketCapUsd": 175173.74574193,
       "reserveUsd": 42173,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 4920379.23891063,
+      "buys24h": 49605,
+      "sells24h": 39234,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 33.1,
@@ -166,7 +186,7 @@
       "holderCount": 3681,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 33.1,
@@ -174,7 +194,18 @@
        "band21_40": 13.3,
        "rest": 42.9
       },
-      "poolAgeHours": 23.9
+      "poolAgeHours": 23.9,
+      "fdvUsd": 175173.74574193,
+      "volume1hUsd": 15968.0769674082,
+      "buys1h": 165,
+      "sells1h": 188,
+      "buyers1h": 103,
+      "sellers1h": 121,
+      "uniqueTraders1h": 198,
+      "uniqueTraders24h": 12605,
+      "priceChange1hPct": 19.661,
+      "priceChange24hPct": 310.703,
+      "marketCapIsFdv": true
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -212,12 +243,12 @@
       "usd10000": 0.2972699447665903
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.0002042075873997391,
+      "marketCapUsd": 197274.37259735,
       "reserveUsd": 47279,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 999677.54320582,
+      "buys24h": 10138,
+      "sells24h": 6806,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 30.5,
@@ -225,7 +256,7 @@
       "holderCount": 3506,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 30.5,
@@ -233,7 +264,18 @@
        "band21_40": 12.0,
        "rest": 47.7
       },
-      "poolAgeHours": 49.6
+      "poolAgeHours": 49.6,
+      "fdvUsd": 197274.37259735,
+      "volume1hUsd": 23097.4482061481,
+      "buys1h": 229,
+      "sells1h": 127,
+      "buyers1h": 97,
+      "sellers1h": 82,
+      "uniqueTraders1h": 157,
+      "uniqueTraders24h": 3373,
+      "priceChange1hPct": -3.043,
+      "priceChange24hPct": -43.066,
+      "marketCapIsFdv": true
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -266,12 +308,12 @@
       "usd10000": 0.17482890017840877
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.0013259477278581297,
+      "marketCapUsd": 1259222.31610638,
       "reserveUsd": 94398,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 2078960.62265069,
+      "buys24h": 15462,
+      "sells24h": 14314,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 16.4,
@@ -279,7 +321,7 @@
       "holderCount": 7181,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 16.4,
@@ -287,7 +329,17 @@
        "band21_40": 11.3,
        "rest": 64.0
       },
-      "poolAgeHours": 60.8
+      "poolAgeHours": 60.8,
+      "fdvUsd": 1259222.21476212,
+      "volume1hUsd": 101159.684388348,
+      "buys1h": 720,
+      "sells1h": 823,
+      "buyers1h": 360,
+      "sellers1h": 433,
+      "uniqueTraders1h": 676,
+      "uniqueTraders24h": 5904,
+      "priceChange1hPct": 2.31,
+      "priceChange24hPct": -20.645
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -325,12 +377,12 @@
       "usd10000": 0.16064795295530726
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.0010701090599779576,
+      "marketCapUsd": 1069392.90183104,
       "reserveUsd": 104496,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 5276467.56235348,
+      "buys24h": 47861,
+      "sells24h": 39973,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 17.8,
@@ -338,7 +390,7 @@
       "holderCount": 4660,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 17.8,
@@ -346,7 +398,18 @@
        "band21_40": 12.7,
        "rest": 60.0
       },
-      "poolAgeHours": 4.8
+      "poolAgeHours": 4.8,
+      "fdvUsd": 1069392.90183104,
+      "volume1hUsd": 352289.399293266,
+      "buys1h": 2436,
+      "sells1h": 1889,
+      "buyers1h": 960,
+      "sellers1h": 857,
+      "uniqueTraders1h": 1440,
+      "uniqueTraders24h": 11596,
+      "priceChange1hPct": -27.098,
+      "priceChange24hPct": 2526.369,
+      "marketCapIsFdv": true
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -389,12 +452,12 @@
       "usd10000": 0.5026635980696039
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 8.242827258307499e-05,
+      "marketCapUsd": 82428.27258,
       "reserveUsd": 19788,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 762229.839355758,
+      "buys24h": 6620,
+      "sells24h": 5153,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 59.4,
@@ -402,7 +465,7 @@
       "holderCount": 873,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 59.4,
@@ -410,7 +473,18 @@
        "band21_40": 8.8,
        "rest": 24.5
       },
-      "poolAgeHours": 15.8
+      "poolAgeHours": 15.8,
+      "fdvUsd": 82428.27258,
+      "volume1hUsd": 5586.3329646894,
+      "buys1h": 49,
+      "sells1h": 52,
+      "buyers1h": 42,
+      "sellers1h": 35,
+      "uniqueTraders1h": 60,
+      "uniqueTraders24h": 2369,
+      "priceChange1hPct": 4.453,
+      "priceChange24hPct": 32.352,
+      "marketCapIsFdv": true
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -448,12 +522,12 @@
       "usd10000": 0.4508051620247511
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.00012978703417122165,
+      "marketCapUsd": 123326.377649704,
       "reserveUsd": 24365,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 130780.041697245,
+      "buys24h": 1496,
+      "sells24h": 1429,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 29.1,
@@ -461,7 +535,7 @@
       "holderCount": 899,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 29.1,
@@ -469,7 +543,17 @@
        "band21_40": 14.9,
        "rest": 44.9
       },
-      "poolAgeHours": 67.2
+      "poolAgeHours": 67.2,
+      "fdvUsd": 123326.355051171,
+      "volume1hUsd": 2520.388303747,
+      "buys1h": 43,
+      "sells1h": 35,
+      "buyers1h": 34,
+      "sellers1h": 32,
+      "uniqueTraders1h": 60,
+      "uniqueTraders24h": 796,
+      "priceChange1hPct": 0.782,
+      "priceChange24hPct": 10.438
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -502,12 +586,12 @@
       "usd10000": 0.04101208918438387
      },
      "evidence": {
-      "priceUsd": null,
-      "marketCapUsd": null,
+      "priceUsd": 0.015169394701337258,
+      "marketCapUsd": 15074257.9267079,
       "reserveUsd": 467661,
-      "volume24hUsd": null,
-      "buys24h": null,
-      "sells24h": null,
+      "volume24hUsd": 332650.834393731,
+      "buys24h": 607,
+      "sells24h": 739,
       "mintAuthority": null,
       "freezeAuthority": null,
       "top10HolderPct": 19.3,
@@ -515,7 +599,7 @@
       "holderCount": 50525,
       "lpStatus": "unknown",
       "sources": [
-       "CoinGecko Analyst API — trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
+       "CoinGecko Analyst API \u2014 trending_pools + tokens/{mint}/info (live patrol 2026-12-12)"
       ],
       "holderDistribution": {
        "top10": 19.3,
@@ -523,7 +607,17 @@
        "band21_40": 12.7,
        "rest": 57.2
       },
-      "poolAgeHours": 1953.2
+      "poolAgeHours": 1953.2,
+      "fdvUsd": 15074000.1502207,
+      "volume1hUsd": 3217.6323777459,
+      "buys1h": 29,
+      "sells1h": 4,
+      "buyers1h": 22,
+      "sellers1h": 1,
+      "uniqueTraders1h": 23,
+      "uniqueTraders24h": 480,
+      "priceChange1hPct": -1.543,
+      "priceChange24hPct": 4.908
      },
      "sources": [
       "coingecko:onchain/networks/solana/trending_pools",
@@ -533,7 +627,7 @@
     }
    ]
   },
-  "note": "Live patrol fetched 2026-12-12 via CoinGecko Analyst API (trending Solana pools + token info). Fields not fetched in that patrol are shown as —, never invented."
+  "note": "Live patrol fetched 2026-12-12 via CoinGecko Analyst API (trending Solana pools + token info). Price/mcap/FDV/volume/tape/unique traders/price-change from trending_pools attributes of the same patrol. Fields not fetched are shown as \u2014, never invented."
  },
  "snap": {
   "patrol": {
@@ -557,7 +651,7 @@
      "flags": [
       {
        "code": "FREEZE_AUTHORITY_LIVE",
-       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "detail": "Creator can freeze holder wallets \u2014 classic Solana honeypot",
        "weight": 50
       },
       {
@@ -577,7 +671,7 @@
       },
       {
        "code": "HHI_VERY_HIGH",
-       "detail": "Holder HHI 0.284 — supply dominated by few wallets",
+       "detail": "Holder HHI 0.284 \u2014 supply dominated by few wallets",
        "weight": 12
       },
       {
@@ -592,7 +686,7 @@
       },
       {
        "code": "LP_DEPLOYER_HELD",
-       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "detail": "LP tokens held unlocked by deployer \u2014 pool can be pulled",
        "weight": 20
       },
       {
@@ -612,17 +706,17 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 100.0x pool liquidity — manufactured flow",
+       "detail": "24h volume is 100.0x pool liquidity \u2014 manufactured flow",
        "weight": 12
       },
       {
        "code": "UNIQUE_TRADERS_VERY_LOW",
-       "detail": "Unique-trader ratio 0.12 — same wallets round-tripping",
+       "detail": "Unique-trader ratio 0.12 \u2014 same wallets round-tripping",
        "weight": 12
       },
       {
        "code": "BUNDLE_CLUSTER",
-       "detail": "7 wallets bought in the same slot — coordinated bundle",
+       "detail": "7 wallets bought in the same slot \u2014 coordinated bundle",
        "weight": 20
       },
       {
@@ -711,7 +805,7 @@
       },
       {
        "code": "LP_DEPLOYER_HELD",
-       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "detail": "LP tokens held unlocked by deployer \u2014 pool can be pulled",
        "weight": 20
       },
       {
@@ -731,17 +825,17 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 118.2x pool liquidity — manufactured flow",
+       "detail": "24h volume is 118.2x pool liquidity \u2014 manufactured flow",
        "weight": 12
       },
       {
        "code": "UNIQUE_TRADERS_LOW",
-       "detail": "Unique-trader ratio 0.18 — wash-trading signature",
+       "detail": "Unique-trader ratio 0.18 \u2014 wash-trading signature",
        "weight": 8
       },
       {
        "code": "BUNDLE_CLUSTER",
-       "detail": "5 wallets bought in the same slot — coordinated bundle",
+       "detail": "5 wallets bought in the same slot \u2014 coordinated bundle",
        "weight": 20
       },
       {
@@ -873,7 +967,7 @@
       },
       {
        "code": "LP_SHORT_LOCK",
-       "detail": "LP locked only short-term — protection expires soon",
+       "detail": "LP locked only short-term \u2014 protection expires soon",
        "weight": 10
       },
       {
@@ -888,7 +982,7 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 17.6x pool liquidity — manufactured flow",
+       "detail": "24h volume is 17.6x pool liquidity \u2014 manufactured flow",
        "weight": 12
       },
       {
@@ -947,7 +1041,7 @@
      "flags": [
       {
        "code": "FREEZE_AUTHORITY_LIVE",
-       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "detail": "Creator can freeze holder wallets \u2014 classic Solana honeypot",
        "weight": 50
       },
       {
@@ -1009,12 +1103,12 @@
       },
       {
        "code": "POOL_NEWBORN",
-       "detail": "Pool is 12 min old — fraud pools often die within the hour",
+       "detail": "Pool is 12 min old \u2014 fraud pools often die within the hour",
        "weight": 8
       },
       {
        "code": "INSUFFICIENT_DATA",
-       "detail": "Core inputs missing (reserveUsd, top10HolderPct, gtScore) — unknown is not safe",
+       "detail": "Core inputs missing (reserveUsd, top10HolderPct, gtScore) \u2014 unknown is not safe",
        "weight": 15
       }
      ],
@@ -1076,7 +1170,7 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 19.8x pool liquidity — manufactured flow",
+       "detail": "24h volume is 19.8x pool liquidity \u2014 manufactured flow",
        "weight": 12
       }
      ],
@@ -1454,7 +1548,7 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 19.8x pool liquidity — manufactured flow",
+       "detail": "24h volume is 19.8x pool liquidity \u2014 manufactured flow",
        "weight": 12
       }
      ],
@@ -1511,12 +1605,12 @@
       },
       {
        "code": "POOL_NEWBORN",
-       "detail": "Pool is 12 min old — fraud pools often die within the hour",
+       "detail": "Pool is 12 min old \u2014 fraud pools often die within the hour",
        "weight": 8
       },
       {
        "code": "INSUFFICIENT_DATA",
-       "detail": "Core inputs missing (reserveUsd, top10HolderPct, gtScore) — unknown is not safe",
+       "detail": "Core inputs missing (reserveUsd, top10HolderPct, gtScore) \u2014 unknown is not safe",
        "weight": 15
       }
      ],
@@ -1570,7 +1664,7 @@
      "flags": [
       {
        "code": "FREEZE_AUTHORITY_LIVE",
-       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "detail": "Creator can freeze holder wallets \u2014 classic Solana honeypot",
        "weight": 50
       },
       {
@@ -1637,7 +1731,7 @@
       },
       {
        "code": "LP_SHORT_LOCK",
-       "detail": "LP locked only short-term — protection expires soon",
+       "detail": "LP locked only short-term \u2014 protection expires soon",
        "weight": 10
       },
       {
@@ -1652,7 +1746,7 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 17.6x pool liquidity — manufactured flow",
+       "detail": "24h volume is 17.6x pool liquidity \u2014 manufactured flow",
        "weight": 12
       },
       {
@@ -1796,7 +1890,7 @@
       },
       {
        "code": "LP_DEPLOYER_HELD",
-       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "detail": "LP tokens held unlocked by deployer \u2014 pool can be pulled",
        "weight": 20
       },
       {
@@ -1816,17 +1910,17 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 118.2x pool liquidity — manufactured flow",
+       "detail": "24h volume is 118.2x pool liquidity \u2014 manufactured flow",
        "weight": 12
       },
       {
        "code": "UNIQUE_TRADERS_LOW",
-       "detail": "Unique-trader ratio 0.18 — wash-trading signature",
+       "detail": "Unique-trader ratio 0.18 \u2014 wash-trading signature",
        "weight": 8
       },
       {
        "code": "BUNDLE_CLUSTER",
-       "detail": "5 wallets bought in the same slot — coordinated bundle",
+       "detail": "5 wallets bought in the same slot \u2014 coordinated bundle",
        "weight": 20
       },
       {
@@ -1890,7 +1984,7 @@
      "flags": [
       {
        "code": "FREEZE_AUTHORITY_LIVE",
-       "detail": "Creator can freeze holder wallets — classic Solana honeypot",
+       "detail": "Creator can freeze holder wallets \u2014 classic Solana honeypot",
        "weight": 50
       },
       {
@@ -1910,7 +2004,7 @@
       },
       {
        "code": "HHI_VERY_HIGH",
-       "detail": "Holder HHI 0.284 — supply dominated by few wallets",
+       "detail": "Holder HHI 0.284 \u2014 supply dominated by few wallets",
        "weight": 12
       },
       {
@@ -1925,7 +2019,7 @@
       },
       {
        "code": "LP_DEPLOYER_HELD",
-       "detail": "LP tokens held unlocked by deployer — pool can be pulled",
+       "detail": "LP tokens held unlocked by deployer \u2014 pool can be pulled",
        "weight": 20
       },
       {
@@ -1945,17 +2039,17 @@
       },
       {
        "code": "VOL_LIQ_MANUFACTURED",
-       "detail": "24h volume is 100.0x pool liquidity — manufactured flow",
+       "detail": "24h volume is 100.0x pool liquidity \u2014 manufactured flow",
        "weight": 12
       },
       {
        "code": "UNIQUE_TRADERS_VERY_LOW",
-       "detail": "Unique-trader ratio 0.12 — same wallets round-tripping",
+       "detail": "Unique-trader ratio 0.12 \u2014 same wallets round-tripping",
        "weight": 12
       },
       {
        "code": "BUNDLE_CLUSTER",
-       "detail": "7 wallets bought in the same slot — coordinated bundle",
+       "detail": "7 wallets bought in the same slot \u2014 coordinated bundle",
        "weight": 20
       },
       {

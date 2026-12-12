@@ -20,7 +20,7 @@ Every verdict is deterministic and explainable: mint/freeze authority, Token-202
 
 **Proof it works on live data:** Sentinel's first live patrol (2026-12-12, CoinGecko Analyst API, trending Solana pools) judged 9 tokens — 6 CLEAR, 3 WATCH, 0 AVOID. Punch/SOL came back CLEAR risk 6 (GT Score 84.3, top-10 holders 16.0%, $355k reserve); PENGUIN/SOL and PUNCH/STONK were flagged WATCH for holder concentration. The live demo embeds this snapshot as its primary feed. Fictional demo fixtures — clearly labeled — demonstrate the AVOID/hard-reject behaviour and the self-grading ledger.
 
-Three interfaces: an analytics console (market-context donut/histogram, animated decision trace, 6-axis risk radars, holder bubble maps, exit-slippage curves, tape badges, token comparison, ledger analytics), a CLI patrol loop, a CLI patrol loop that runs unattended, and an MCP server (`sentinel_scan`, `sentinel_verdict`, `sentinel_ledger`) so other trading agents can check a mint with Sentinel before they swap. Zero dependencies — fresh clone runs with two commands, and a clearly-labeled demo mode works without an API key.
+Three interfaces: an analytics console (market-context donut/histogram, animated decision trace, 6-axis risk radars, holder bubble maps, exit-slippage curves, tape badges, token comparison, ledger analytics), a CLI patrol loop that runs unattended, and an MCP server (`sentinel_scan`, `sentinel_verdict`, `sentinel_ledger`) so other trading agents can check a mint with Sentinel before they swap. Zero dependencies — fresh clone runs with two commands, and a clearly-labeled demo mode works without an API key.
 
 ## How it maps to the judging criteria
 - **Usefulness:** Rug avoidance is Solana's #1 retail pain. The verdict plus exit-slippage simulation answers "can I actually sell this?" before buying.
@@ -43,6 +43,16 @@ Everything: the verdict engine (hard-rejects, explainable flags, confidence), Co
 - The Pages demo's primary feed is a labeled LIVE snapshot from 2026-12-12; continuous live patrol runs locally with an Analyst key.
 - Demo fixtures and the demo ledger are fictional and labeled everywhere they appear; simulated outcomes are marked `(demo)`.
 - Verdicts are risk signals, not financial advice. A CLEAR token can still go to zero.
+
+## Judge Q&A prep (FAQ)
+
+- **Is the accuracy real?** The demo ledger is simulated and labeled; live verdicts grade at +1h/+6h/+24h as windows mature. Accuracy is computed by `computeAccuracy`, never hardcoded.
+- **Why is confidence only 36–55% live?** Confidence = data completeness. The snapshot patrol used trending + token-info; full patrols add top holders, trades and GoPlus, raising it. Low confidence floors verdicts at WATCH.
+- **What if CoinGecko is down?** Backoff retry, then stale-on-error cache, then labeled demo fallback — the console never shows a dead screen or unlabeled fake data.
+- **How is this not a reskinned recipe?** Original concept and code: autonomous patrol + hard-reject Token-2022 model + self-grading decision ledger + MCP guardrail interface.
+- **Can other agents actually use it?** Yes — MCP stdio server with three documented tools; schemas and example call/response in README.
+- **Is my API key safe?** Server-side only, gitignored `.env`, never in client/repo/logs; mint input validated base58.
+- **What does CLEAR guarantee?** Nothing — it means no major rug mechanics in the evidence. Not financial advice, stated in UI.
 
 ## Build-in-public X post (DRAFT — do not post without approval)
 

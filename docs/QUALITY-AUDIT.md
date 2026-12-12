@@ -49,3 +49,12 @@ Every aspect checked; findings fixed in the same pass. Standard: champion class,
 - `npm test` green (alert, goplus, patrol, score, breakdown).
 - JS syntax checked for both consoles; Pages build regenerated from public template via `scripts/build-pages.mjs` (single source of truth).
 - Fresh-clone test and Pages 200 check after push (see commit).
+
+## Final elevation pass (2026-12-12)
+- Data depth: live snapshot enriched from same patrol payload (price, mcap/FDV, volume 1h/24h, 1h tape, unique traders, price change); client+patrol capture same fields live.
+- Design/animation: spacing scale tokens, hover elevation, animated risk bars, radar draw-in, trace reveal, modal pop, skeleton shimmer; reduced-motion respected; bubble caption overlap fixed.
+- Decision trace: wall-clock timestamps, endpoint-tagged evidence, confidence evolution inline.
+- Presentation: How-it-works 3-step strip + verdict glossary tooltips (30-second judge path).
+- Security/performance/errors: base58 mint validation, security headers, TTL cache + stale-on-error, 429/5xx backoff, malformed-payload fallback, STALE labeling.
+- Testing: edge suite added (malformed payloads, missing fields, mint validation, backoff/cache).
+- Docs: MCP schemas + examples, roadmap, judge FAQ; screenshots + 77s video regenerated with voiceover.

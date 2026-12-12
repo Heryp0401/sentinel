@@ -62,6 +62,23 @@ footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(
 .skel{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel);color:var(--mut)}
 .skel .bar{height:14px;border-radius:6px;background:linear-gradient(90deg,#1c1c30,#2a2a48,#1c1c30);background-size:200% 100%;animation:sh 1.4s infinite;margin:10px 0}
 @keyframes sh{to{background-position:-200% 0}}
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:36px;--radius:16px;--shadow:0 10px 34px rgba(0,0,0,.42)}
+.card{box-shadow:0 2px 10px rgba(0,0,0,.25);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.card:hover{box-shadow:var(--shadow);transform:translateY(-4px)}
+.panel,.acc{box-shadow:0 2px 12px rgba(0,0,0,.22)}
+.riskbar i{transition:width .9s cubic-bezier(.22,1,.36,1)}
+dialog{animation:pop .26s cubic-bezier(.22,1,.36,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.trace li{transform:translateX(-6px);transition:opacity .45s ease,transform .45s ease}
+.trace li.on{transform:none}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.step{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.step .n{font-size:26px;font-weight:800;color:var(--teal)}
+.step h3{margin:4px 0 6px}.step p{margin:0;color:var(--mut);font-size:14px}
+.gloss{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.gloss span{border:1px solid var(--line);background:#14142a;border-radius:999px;padding:6px 12px;font-size:13px;color:var(--mut);cursor:help}
+.gloss b{color:var(--txt)}
+.chg-up{color:var(--teal);font-weight:700}.chg-dn{color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:640px){
   .wrap{padding:20px 14px 44px}h1{font-size:27px;letter-spacing:2px}
@@ -81,6 +98,19 @@ footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(
 </div><button id="patrolBtn" aria-label="Run a new Sentinel patrol" onclick="patrol(true)">▶ Run patrol now</button></header>
 
 <div class="acc" id="heroStats" style="margin-top:24px"><div><div class="big" id="hsAcc">—</div><div class="sub">self-graded verdict accuracy</div></div><div><div class="big" style="color:var(--red)" id="hsAvoid">—</div><div class="sub">AVOID calls that actually bled</div></div><div><div class="big" style="color:var(--vio)" id="hsMode">—</div><div class="sub">data mode</div></div><div><div class="big" id="hsScanned" style="color:var(--blue)">—</div><div class="sub">tokens due-diligenced</div></div></div>
+
+<div class="how" aria-label="How Sentinel works">
+<div class="step"><div class="n">1 · Patrol</div><h3>Discovers every launch</h3><p>New + trending Solana pools from the CoinGecko API, screened automatically — no human in the loop.</p></div>
+<div class="step"><div class="n">2 · Judge</div><h3>Evidence → verdict</h3><p>Authority, holders, liquidity, tape and Token-2022 traps scored on 6 axes. Honeypots hard-rejected; unknown data never reads as safe.</p></div>
+<div class="step"><div class="n">3 · Prove</div><h3>Grades itself</h3><p>Every call re-checked at +1h/+6h/+24h in a public ledger. Other agents query Sentinel over MCP before they swap.</p></div>
+</div>
+<div class="gloss" aria-label="Verdict glossary">
+<span title="No major rug mechanics detected in the evidence. Still not financial advice."><b style="color:var(--green)">CLEAR</b> no major rug mechanics</span>
+<span title="Mixed or incomplete evidence. Wait, or size tiny. WATCH is a wait signal, not a bet, so it is not graded."><b style="color:var(--amber)">WATCH</b> mixed evidence — wait</span>
+<span title="Rug mechanics present or hard-reject honeypot traits. Correct only if the token actually bleeds."><b style="color:var(--red)">AVOID</b> rug mechanics present</span>
+<span title="Confidence measures data completeness, not certainty. More endpoints fetched = higher confidence."><b>Confidence</b> = data completeness</span>
+<span title="Risk 0-100 is Sentinel's own computation from cited evidence, not a CoinGecko field."><b>Risk</b> 0–100, Sentinel's computation</span>
+</div>
 
 <section><h2>Market context — what the patrol sees</h2>
 <p class="sub">Verdict distribution and risk-score histogram across every token Sentinel has due-diligenced in this view (live snapshot + labeled demo fixtures on the static build). When AVOID starts clustering, launch quality is deteriorating — that shift is the signal.</p>
@@ -132,6 +162,7 @@ footer{margin-top:50px;color:var(--mut);font-size:13px;border-top:1px solid var(
 const PAGES = typeof LIVE_SNAPSHOT !== 'undefined' && LIVE_SNAPSHOT !== null;
 const $=id=>document.getElementById(id), fmt$=v=>v==null?'—':'$'+Number(v).toLocaleString(undefined,{maximumFractionDigits:v<1?6:0});
 const riskColor=r=>r>=45?'#ff4d6d':r>=15?'#ffb020':'#14f195';
+const chg=v=>v==null?'—':`<span class="${v>=0?'chg-up':'chg-dn'}">${v>0?'+':''}${v.toFixed(1)}%</span>`;
 const AXES=[['authority','Authority'],['concentration','Concentration'],['liquidity','Liquidity'],['age','Pool age'],['flow','Flow / wash'],['dataGaps','Data gaps']];
 const AXIS_CODES={authority:['FREEZE_AUTHORITY_LIVE','PERMANENT_DELEGATE','NON_TRANSFERABLE','DEFAULT_FROZEN','TRANSFER_HOOK','BALANCE_MUTABLE_AUTHORITY','TRANSFER_FEE_CONFISCATORY','TRANSFER_FEE_HIGH','MINT_AUTHORITY_LIVE','MINT_AUTHORITY_COMPOUND','CLOSABLE_MINT','METADATA_MUTABLE'],
 concentration:['HOLDER_CONCENTRATION_EXTREME','HOLDER_CONCENTRATION_HIGH','HOLDER_CONCENTRATION_ELEVATED','TOP1_WHALE','TOP1_ELEVATED','HHI_VERY_HIGH','HHI_HIGH','NAKAMOTO_LOW','NAKAMOTO_MODERATE'],
@@ -153,7 +184,11 @@ function breakdownOf(v){
 let ALL=[], FEED=[], LEDGER=null;
 
 /* ---------- hand-rolled charts (canvas, zero libs) ---------- */
-function radar(cv, series, size){
+function radar(cv, series, size, animate=false){
+  if(animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){ const t0=performance.now(); const step=now=>{const k=Math.min(1,(now-t0)/650); drawRadar(cv,series.map(s=>({color:s.color,values:Object.fromEntries(Object.entries(s.values).map(([a,b])=>[a,b*k]))})),size); if(k<1)requestAnimationFrame(step);}; requestAnimationFrame(step); return; }
+  drawRadar(cv,series,size);
+}
+function drawRadar(cv, series, size){
   const dpr=Math.min(2,window.devicePixelRatio||1);
   cv.width=size*dpr; cv.height=size*dpr;
   cv.style.width=size+'px'; cv.style.height=size+'px'; cv.style.aspectRatio='1/1';
@@ -247,7 +282,7 @@ function holderBar(v){
 
 /* ---------- tape badge: buy/sell COUNT (tape) beats dollar volume ---------- */
 function tapeBadge(v){
-  const b=v.evidence?.buys24h, s=v.evidence?.sells24h;
+  const b=v.evidence?.buys1h??v.evidence?.buys24h, s=v.evidence?.sells1h??v.evidence?.sells24h; const win=v.evidence?.buys1h!=null?'1h tape':'24h tape';
   if(b==null||s==null||b+s===0) return '<span class="badge mode">tape unknown</span>';
   const ratio=b/(b+s);
   if(ratio>=0.58) return `<span class="badge CLEAR">▲ Accumulating · ${b.toLocaleString()} buys / ${s.toLocaleString()} sells</span>`;
@@ -315,7 +350,7 @@ function bubbleMap(cv, v){
     known.some((a,i)=>known.some((b,j)=>j>i&&Math.abs(a.share-b.share)<=2&&a.share>=8));
   ctx.textAlign='left';ctx.font='12px system-ui';
   ctx.fillStyle=equalBags?'#ff4d6d':'#9a9ab5';
-  ctx.fillText(equalBags?'⚠ Equal-sized bags linked — possible coordinated cluster':'Bubble size = supply share · dashed links = equal-sized bags',10,H-10);
+  ctx.fillStyle='rgba(10,10,18,.82)';ctx.fillRect(6,H-26,Math.min(W-12,ctx.measureText('Bubble size = supply share · dashed links = equal-sized bags').width+14),20);ctx.fillStyle=equalBags?'#ff4d6d':'#9a9ab5';ctx.fillText(equalBags?'⚠ Equal-sized bags linked — possible coordinated cluster':'Bubble size = supply share · dashed links = equal-sized bags',12,H-12);
 }
 
 /* ---------- cards / feed ---------- */
@@ -325,10 +360,13 @@ function cardHtml(v,i){
   <div class="cardtop"><div class="grow">
     <div style="display:flex;justify-content:space-between;align-items:start"><div><h3>${v.name}</h3><div class="sym">$${v.symbol} · ${v.dex||'solana'} · ${v.mode||''}</div></div>
     <span class="badge ${v.verdict}">${v.verdict}</span></div>
-    <div class="riskbar"><i style="width:${v.risk}%;background:${riskColor(v.risk)}"></i></div>
+    <div class="riskbar"><i data-w="${v.risk}" style="width:0;background:${riskColor(v.risk)}"></i></div>
     <div class="kv"><span>Risk score</span><b>${v.risk}/100</b><span>Confidence</span><b>${Math.round((v.confidence??0)*100)}%</b>
     <span>Liquidity</span><b>${fmt$(e.reserveUsd)}</b><span>Top-10 holders</span><b>${e.top10HolderPct==null?'—':e.top10HolderPct.toFixed(1)+'%'}</b>
-    <span>Exit $1k slippage</span><b>${v.exitSlippage?.usd1000==null?'—':(v.exitSlippage.usd1000*100).toFixed(2)+'%'}</b><span>GT Score</span><b>${e.gtScore??'—'}</b></div>
+    <span>Exit $1k slippage</span><b>${v.exitSlippage?.usd1000==null?'—':(v.exitSlippage.usd1000*100).toFixed(2)+'%'}</b><span>GT Score</span><b>${e.gtScore??'—'}</b>
+    <span>Price</span><b>${fmt$(e.priceUsd)}</b><span>${e.marketCapIsFdv?'FDV':'Market cap'}</span><b>${fmt$(e.marketCapUsd)}</b>
+    <span>Volume 1h / 24h</span><b>${fmt$(e.volume1hUsd)} / ${fmt$(e.volume24hUsd)}</b><span>Price 1h / 24h</span><b>${chg(e.priceChange1hPct)} / ${chg(e.priceChange24hPct)}</b>
+    <span>Unique traders 1h</span><b>${e.uniqueTraders1h?.toLocaleString()??'—'}</b><span>Buyers / sellers 1h</span><b>${e.buyers1h??'—'} / ${e.sellers1h??'—'}</b></div>
   </div><canvas class="miniRadar" data-mint="${v.mint}" width="118" height="118" role="img" aria-label="6-axis risk radar for ${v.symbol}"></canvas></div>
   ${v.hardRejects?.length?`<p class="badge AVOID" style="margin-top:10px">⛔ HARD REJECT: ${v.hardRejects.join(' · ')}</p>`:''}
   <p style="margin:10px 0 0">${tapeBadge(v)}</p>
@@ -347,7 +385,7 @@ async function patrol(fresh){
   catch(e){
     if(PAGES){
       d={...LIVE_SNAPSHOT.patrol, snapshot:true, liveSnapshot:true};
-      try{ const sr=await fetch('snapshot.json?v=20261212.2'); if(sr.ok){ const sj=await sr.json();
+      try{ const sr=await fetch('snapshot.json?v=20261212.3'); if(sr.ok){ const sj=await sr.json();
         if(sj.live?.patrol?.verdicts?.length) d={...sj.live.patrol, snapshot:true, liveSnapshot:true}; } }catch(_){/* embedded fallback */}
     }
     else { $('feed').innerHTML=`<p class="sub">⚠ Patrol failed (${e.message}). <button onclick="patrol(true)">Retry</button></p>`; $('mode').textContent='● connection error'; $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now'; return; }
@@ -355,7 +393,7 @@ async function patrol(fresh){
   FEED=d.verdicts||[];
   const demo=PAGES?SNAPSHOT.patrol.verdicts:[];
   ALL=[...FEED,...demo];
-  $('mode').textContent=d.liveSnapshot?'● LIVE snapshot 2026-12-12 — CoinGecko Analyst patrol (trending Solana pools)':d.mode==='live'?'● LIVE CoinGecko data':'● DEMO data (set COINGECKO_API_KEY for live)';
+  $('mode').textContent=d.stale?'● STALE patrol (API unreachable — last good data, labeled)':d.liveSnapshot?'● LIVE snapshot 2026-12-12 — CoinGecko Analyst patrol (trending Solana pools)':d.mode==='live'?'● LIVE CoinGecko data':'● DEMO data (set COINGECKO_API_KEY for live)';
   $('hsMode').textContent=d.liveSnapshot?'LIVE':d.mode==='live'?'LIVE':'DEMO';
   $('hsScanned').textContent=ALL.length;
   $('clock').textContent='last patrol '+new Date(d.at).toLocaleString();
@@ -363,7 +401,7 @@ async function patrol(fresh){
     $('pagesNote').textContent=' Static GitHub Pages build: LIVE snapshot 2026-12-12 (CoinGecko Analyst patrol) as primary feed, labeled demo fixtures below; run locally with COINGECKO_API_KEY for continuous live patrol.';
     $('demoSection').style.display=''; $('demoFeed').innerHTML=demo.map(cardHtml).join(''); }
   $('feed').removeAttribute('aria-busy'); $('feed').innerHTML=FEED.length?FEED.map(cardHtml).join(''):'<p class="sub">No pools returned this patrol. Try again in a minute.</p>';
-  drawMiniRadars(); renderMarket(); populateSelectors(); runTrace();
+  drawMiniRadars(); requestAnimationFrame(()=>document.querySelectorAll('.riskbar i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%')); renderMarket(); populateSelectors(); runTrace();
   $('patrolBtn').disabled=false; $('patrolBtn').textContent='▶ Run patrol now';
   loadLedger();
 }
@@ -390,13 +428,15 @@ function renderMarket(){
 /* ---------- decision trace ---------- */
 function traceSteps(v){
   const e=v.evidence||{}, src=(v.sources&&v.sources.length?v.sources:e.sources)||[];
+  const conf=Math.round((v.confidence??0)*100);
+  const confAt=f=>Math.round(conf*f)+'%';
   const steps=[
     ['DISCOVER',`Pool surfaced in Solana ${v.mode==='live'?'trending/new pools':'demo patrol feed'} — ${v.name} ($${v.symbol}) on ${v.dex||'solana'}`],
     ['SCREEN',`Liquidity ${fmt$(e.reserveUsd)} · market cap ${fmt$(e.marketCapUsd)} · pool age ${e.poolAgeHours==null?'unknown':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'} — passes minimum-evidence screen`],
   ];
   const epNames=src.length?src:['demo-fixture (labeled)'];
-  epNames.forEach(s=>steps.push(['EVIDENCE',`GET <span class="ep">${s}</span>`]));
-  steps.push(['ANALYZE',`Authority ${e.mintAuthority||e.freezeAuthority?'⚠ LIVE flag present':'revoked/checked'} · top-10 holders ${e.top10HolderPct==null?'unknown':e.top10HolderPct.toFixed(1)+'%'} · GT ${e.gtScore??'—'} · exit $1k ${v.exitSlippage?.usd1000==null?'unknown':(v.exitSlippage.usd1000*100).toFixed(2)+'% slippage'}`]);
+  epNames.forEach(s=>steps.push(['EVIDENCE',`GET <span class="ep">${s}</span> <span class="t">· evidence tagged to this endpoint</span>`]));
+  steps.push(['ANALYZE',`Confidence ${confAt(.55)} → ${confAt(.85)} as evidence lands · Authority ${e.mintAuthority||e.freezeAuthority?'⚠ LIVE flag present':'revoked/checked'} · top-10 holders ${e.top10HolderPct==null?'unknown':e.top10HolderPct.toFixed(1)+'%'} · GT ${e.gtScore??'—'} · exit $1k ${v.exitSlippage?.usd1000==null?'unknown':(v.exitSlippage.usd1000*100).toFixed(2)+'% slippage'}`]);
   steps.push(['SCORE',`${(v.flags||[]).length} risk flag(s) fired${v.hardRejects?.length?' · ⛔ hard reject: '+v.hardRejects.join(', '):''} → risk ${v.risk}/100 at ${Math.round((v.confidence??0)*100)}% confidence`]);
   steps.push(['VERDICT',`<span class="badge ${v.verdict}">${v.verdict}</span> ${v.verdict==='AVOID'?'Do not ape — rug mechanics present.':v.verdict==='WATCH'?'Mixed evidence — wait or size tiny.':'No major rug mechanics detected.'}`]);
   steps.push(['LEDGER',`Verdict + evidence bundle written to decision ledger · outcome re-checks scheduled +1h / +6h / +24h · alert formatter armed for AVOID`]);
@@ -425,7 +465,7 @@ function renderCompare(){
   const A=ALL.find(v=>v.mint===$('cmpA').value), B=ALL.find(v=>v.mint===$('cmpB').value);
   if(!A||!B)return;
   $('cmpNameA').textContent=A.symbol; $('cmpNameB').textContent=B.symbol;
-  radar($('cmpRadar'),[{values:breakdownOf(A),color:'#14c8f1'},{values:breakdownOf(B),color:'#ff4d6d'}],340);
+  radar($('cmpRadar'),[{values:breakdownOf(A),color:'#14c8f1'},{values:breakdownOf(B),color:'#ff4d6d'}],340,true);
   $('cmpLegend').innerHTML=`<span><i style="background:#14c8f1"></i>${A.name} (${A.verdict} ${A.risk})</span><span><i style="background:#ff4d6d"></i>${B.name} (${B.verdict} ${B.risk})</span>`;
   const rows=[
     ['Verdict',A.verdict,B.verdict,null],['Risk score ↓',A.risk,B.risk,'low'],
@@ -506,19 +546,21 @@ async function showDossier(mint){
   </div>
   <div class="kv" style="margin-top:16px"><span>Risk score (Sentinel)</span><b>${d.risk}/100</b><span>Price</span><b>${fmt$(e.priceUsd)}</b>
   <span>Market cap</span><b>${fmt$(e.marketCapUsd)}</b><span>Liquidity reserve</span><b>${fmt$(e.reserveUsd)}</b>
-  <span>24h volume</span><b>${fmt$(e.volume24hUsd)}</b><span>Buys / sells 24h</span><b>${e.buys24h??'—'} / ${e.sells24h??'—'}</b>
+  <span>Volume 1h / 24h</span><b>${fmt$(e.volume1hUsd)} / ${fmt$(e.volume24hUsd)}</b><span>Buys / sells 1h</span><b>${e.buys1h??'—'} / ${e.sells1h??'—'}</b>
+  <span>Buys / sells 24h</span><b>${e.buys24h??'—'} / ${e.sells24h??'—'}</b><span>Unique traders 1h / 24h</span><b>${e.uniqueTraders1h??'—'} / ${e.uniqueTraders24h??'—'}</b>
+  <span>Price change 1h / 24h</span><b>${chg(e.priceChange1hPct)} / ${chg(e.priceChange24hPct)}</b><span>FDV</span><b>${fmt$(e.fdvUsd)}</b>
   <span>Mint authority</span><b>${e.mintAuthority?'⚠ LIVE':'revoked / checked'}</b><span>Freeze authority</span><b>${e.freezeAuthority?'⚠ LIVE':'revoked / checked'}</b>
   <span>LP status</span><b>${e.lpStatus??'unknown'}</b><span>Pool age</span><b>${e.poolAgeHours==null?'—':e.poolAgeHours<48?e.poolAgeHours.toFixed(1)+'h':Math.round(e.poolAgeHours/24)+'d'}</b>
   <span>GT Score</span><b>${e.gtScore??'—'}</b><span>Confidence</span><b>${Math.round((d.confidence??0)*100)}%</b>
   ${d.hardRejects?.length?`<span>Hard rejects</span><b style="color:var(--red)">⛔ ${d.hardRejects.join(', ')}</b>`:''}</div>
   <h3>Why this verdict</h3>
   <ul class="flags">${d.flags?.length?d.flags.map(f=>`<li>⚠ <b>${f.code}</b> — ${f.detail} (+${f.weight})</li>`).join(''):'<li class="ok">✓ No major risk flags</li>'}</ul>
-  <h3>Decision trace</h3><ol class="trace">${traceSteps(d).map(([k,body],i)=>`<li class="on"><span class="t">T+${(i*0.7).toFixed(1)}s</span> <b>${k}</b><br>${body}</li>`).join('')}</ol>
+  <h3>Decision trace</h3><ol class="trace">${traceSteps(d).map(([k,body],i)=>`<li class="on"><span class="t">+${(i*0.7).toFixed(1)}s</span> <b>${k}</b><br>${body}</li>`).join('')}</ol>
   <p class="src">Evidence sources: ${(e.sources||d.sources||[]).join(' · ')||'demo fixture'}<br>Data provided by CoinGecko. Score, breakdown &amp; verdict are Sentinel's own computation.</p>`;
   const dlg=$('dossier'); if(!dlg.open)dlg.showModal();
   dlg.scrollTop=0; $('dossierBody').scrollTop=0;
   requestAnimationFrame(()=>{dlg.scrollTop=0; $('dossierTitle')?.focus({preventScroll:true});});
-  radar($('dRadar'),[{values:bd,color:riskColor(d.risk)}],320);
+  radar($('dRadar'),[{values:bd,color:riskColor(d.risk)}],320,true);
   slippageChart($('dSlip'),d);
   bubbleMap($('dBubbles'),d);
 }

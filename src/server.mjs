@@ -12,25 +12,28 @@ const client = new CoinGeckoClient();
 seedDemoLedger();
 let lastPatrol = null;
 
-const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+const json = (res, code, obj) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(JSON.stringify(obj)); };
+// Solana mint = base58, 32-44 chars. Reject anything else before it reaches an API path.
+export const MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   try {
     if (url.pathname === '/' || url.pathname === '/index.html') {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
       return res.end(readFileSync(`${ROOT}/public/index.html`, 'utf8'));
     }
     if (url.pathname === '/api/health') return json(res, 200, { ok: true, mode: client.mode, agent: 'sentinel' });
     if (url.pathname === '/api/patrol') {
       if (!lastPatrol || req.method === 'POST' || url.searchParams.has('fresh')) {
-        lastPatrol = await runPatrol(client);
-        await recheckOutcomes(client);
+        try { lastPatrol = await runPatrol(client); await recheckOutcomes(client); }
+        catch (e) { if (!lastPatrol) throw e; lastPatrol = { ...lastPatrol, stale: true, staleReason: String(e.message || e) }; }
       }
       return json(res, 200, lastPatrol);
     }
     if (url.pathname.startsWith('/api/token/')) {
       const mint = decodeURIComponent(url.pathname.slice('/api/token/'.length));
+      if (!MINT_RE.test(mint)) return json(res, 400, { error: 'invalid mint address' });
       const ev = await client.tokenEvidence(mint);
       return json(res, 200, { evidence: ev, ...scoreToken(ev), mode: client.mode });
     }
