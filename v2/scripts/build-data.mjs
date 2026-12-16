@@ -111,7 +111,7 @@ function canon(v,symCount){
   return {mint:v.mint,symbol:clean(v.symbol),name:clean((v.name||'').replace(/\s*\/.*$/,'')),pair:clean(v.name),dex:v.dex,source:v.source,
     verdict:band(risk),risk,confidence:r(Math.min(v.confidence??0.55,0.95),2),hardRejects:hard,assetClass:asset?asset[0]:null,
     flags,breakdown:(()=>{const b=v.breakdown||{},ks=Object.keys(b),sum=ks.reduce((a,k)=>a+(b[k]||0),0);if(!sum||!risk)return Object.fromEntries(ks.map(k=>[k,0]));const o={};let acc=0;ks.forEach((k,i)=>{o[k]=i===ks.length-1?risk-acc:Math.round((b[k]||0)/sum*risk);acc+=o[k]});return o})(),exitSlippage:{k100:r(v.exitSlippage?.usd100,6),k1k:r(v.exitSlippage?.usd1000,6),k10k:r(v.exitSlippage?.usd10000,6)},
-    price:r(e.priceUsd,10),mcap:e.marketCapUsd>0?r(e.marketCapUsd,0):null,rankScore:r((e.reserveUsd||0)*(flags.some(f=>f.code==='HEADLINE_WASH')?0.001:1)*(ageH!=null&&ageH<1?0.05:1),0),fdv:r(e.fdvUsd,0),reserve:r(e.reserveUsd,0),vol24:r(e.volume24hUsd,0),vol1:r(e.volume1hUsd,0),
+    price:r(e.priceUsd,10),mcap:e.marketCapUsd>=1?r(e.marketCapUsd,0):null,rankScore:r((e.reserveUsd||0)*(flags.some(f=>f.code==='HEADLINE_WASH')?0.001:1)*(ageH!=null&&ageH<1?0.05:1),0),fdv:r(e.fdvUsd,0),reserve:r(e.reserveUsd,0),vol24:r(e.volume24hUsd,0),vol1:r(e.volume1hUsd,0),
     ch1:r(e.priceChange1hPct,2),ch24:r(e.priceChange24hPct,2),buys24:e.buys24h??null,sells24:e.sells24h??null,
     traders24:e.uniqueTraders24h??null,top10:r(e.top10HolderPct,2),gt:r(e.gtScore,1),holders:e.holderCount??null,
     mintAuth:e.mintAuthority??null,freezeAuth:e.freezeAuthority??null,authKnown:!!e.authoritiesKnown,lp:e.lpStatus||'unknown',

@@ -1,19 +1,172 @@
 {
  "schema": "sentinel-public-api/1",
- "generatedAt": "2026-12-12T04:47:57.358Z",
- "patrolAt": "2026-12-12T04:45:08.090Z",
+ "generatedAt": "2026-12-16T11:26:33.237Z",
+ "patrolAt": "2026-12-16T11:23:28.847Z",
  "cadence": "regenerated each refresh-live patrol; generatedAt is the honesty stamp",
  "attribution": "Data by CoinGecko; verdicts/scores/accuracy are Sentinel computation",
- "realEntries": 400,
- "realPending": 400,
+ "realEntries": 1285,
+ "realPending": 961,
  "overall": {
-  "graded": 0,
-  "correct": 0,
-  "pct": null,
-  "note": "counts only — percentage suppressed below n=30"
+  "graded": 134,
+  "correct": 99,
+  "pct": 73.9
  },
- "byVerdict": {},
- "byRiskBand": {},
- "byFlag": {},
+ "byVerdict": {
+  "WATCH": {
+   "graded": 0,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "CLEAR": {
+   "graded": 116,
+   "correct": 98,
+   "pct": 84.5
+  },
+  "AVOID": {
+   "graded": 18,
+   "correct": 1,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  }
+ },
+ "byRiskBand": {
+  "15-44": {
+   "graded": 0,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "0-14": {
+   "graded": 116,
+   "correct": 98,
+   "pct": 84.5
+  },
+  "45-69": {
+   "graded": 16,
+   "correct": 1,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "70-100": {
+   "graded": 2,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  }
+ },
+ "byFlag": {
+  "LP_UNKNOWN": {
+   "graded": 134,
+   "correct": 99,
+   "pct": 73.9
+  },
+  "VOLUME_ELEVATED": {
+   "graded": 5,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "VOL_LIQ_MANUFACTURED": {
+   "graded": 9,
+   "correct": 1,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "HOLDER_CONCENTRATION_HIGH": {
+   "graded": 18,
+   "correct": 10,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "LIQ_MCAP_THIN": {
+   "graded": 30,
+   "correct": 26,
+   "pct": 86.7
+  },
+  "POOL_YOUNG": {
+   "graded": 10,
+   "correct": 3,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "HOLDER_CONCENTRATION_ELEVATED": {
+   "graded": 54,
+   "correct": 44,
+   "pct": 81.5
+  },
+  "VOL_LIQ_ELEVATED": {
+   "graded": 18,
+   "correct": 9,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "SHALLOW_LIQUIDITY": {
+   "graded": 4,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "WASH_VOLUME_SUSPECT": {
+   "graded": 8,
+   "correct": 1,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "MINT_AUTHORITY_LIVE": {
+   "graded": 6,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "HOLDER_CONCENTRATION_EXTREME": {
+   "graded": 18,
+   "correct": 7,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "ISSUER_MINT_AUTHORITY": {
+   "graded": 5,
+   "correct": 4,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "LOW_GT_SCORE": {
+   "graded": 8,
+   "correct": 2,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "ISSUER_FREEZE_AUTHORITY": {
+   "graded": 0,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "LIQ_MCAP_CRITICAL": {
+   "graded": 24,
+   "correct": 17,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "SELL_PRESSURE": {
+   "graded": 2,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "THIN_LIQUIDITY": {
+   "graded": 8,
+   "correct": 1,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  },
+  "MINT_AUTHORITY_COMPOUND": {
+   "graded": 5,
+   "correct": 0,
+   "pct": null,
+   "note": "counts only — percentage suppressed below n=30"
+  }
+ },
  "rules": "AVOID correct iff price ≤−30% or liquidity ≤−40% vs baseline; CLEAR iff neither; WATCH ungraded. Rechecks +1h/+6h/+24h."
 }

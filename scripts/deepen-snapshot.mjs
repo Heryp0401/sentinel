@@ -189,6 +189,15 @@ const realEntries = verdicts.map(v => ({
   },
   outcomes: {},
 }));
+// Preserve prior REAL entries across patrols: replacing them each refresh
+// would wipe pending +6h/+24h grading. Seed only mints with no real entry
+// in the last 24h, so hourly patrols don't duplicate the same cohort.
+const priorReal = (snap.snap.ledger.entries || []).filter(e => e.real);
+const recentMints = new Set(priorReal
+  .filter(e => Date.parse(seedAt) - Date.parse(e.at) < 24 * 36e5)
+  .map(e => e.mint));
+const newSeeds = realEntries.filter(e => !recentMints.has(e.mint));
+const allReal = [...priorReal, ...newSeeds];
 const demoEntries = (snap.snap.ledger.entries || []).filter(e => e.mode === 'demo');
 const gradedDemo = demoEntries.filter(e => {
   const o = e.outcomes?.h24 || e.outcomes?.h6 || e.outcomes?.h1;
@@ -200,10 +209,12 @@ for (const e of gradedDemo) {
   if (byVerdict[e.verdict]) { byVerdict[e.verdict].graded++; if (o.correct) byVerdict[e.verdict].correct++; }
 }
 snap.snap.ledger = {
-  entries: [...realEntries, ...demoEntries],
+  entries: [...allReal, ...demoEntries],
   real: {
-    seededAt: seedAt, pending: realEntries.length, graded: 0,
-    note: 'Real live verdicts seeded pending; no real outcome is claimed until +1h/+6h/+24h rechecks mature.',
+    seededAt: seedAt, total: allReal.length, newSeeds: newSeeds.length,
+    pending: allReal.filter(e => !e.outcomes?.h1).length,
+    graded: allReal.filter(e => e.outcomes?.h1 || e.outcomes?.h6 || e.outcomes?.h24).length,
+    note: 'Real live verdicts preserved across patrols; outcomes append at +1h/+6h/+24h rechecks, never overwritten.',
   },
   accuracy: {
     graded: gradedDemo.length,
@@ -212,6 +223,6 @@ snap.snap.ledger = {
     byVerdict, scope: 'demo-only (simulated outcomes, labeled); real entries pending',
   },
 };
-console.log(`ledger: ${realEntries.length} real pending + ${demoEntries.length} demo entries`);
+console.log(`ledger: ${allReal.length} real (${newSeeds.length} new seeds, ${priorReal.length} preserved) + ${demoEntries.length} demo entries`);
 writeFileSync(snapUrl, JSON.stringify(snap, null, 1));
 console.log('snapshot updated');
